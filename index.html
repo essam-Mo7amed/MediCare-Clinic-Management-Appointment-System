@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCare Prototype</title>
+    <meta name="description" content="MediCare UI/UX prototype for the clinic operations and care-record system." />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <link rel="stylesheet" href="assets/prototype.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="prototype-banner" aria-live="polite">Prototype demo only — simulated UI for MediCare design review; no backend verification or live integrations.</div>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MC</div>
+          <div>
+            <h1>MediCare</h1>
+            <small>Design prototype</small>
+          </div>
+        </div>
+
+        <div class="role-switcher" aria-label="Role switcher">
+          <button class="role-btn active" type="button" data-role="patient">Patient</button>
+          <button class="role-btn" type="button" data-role="receptionist">Receptionist</button>
+          <button class="role-btn" type="button" data-role="doctor">Doctor</button>
+          <button class="role-btn" type="button" data-role="manager">Manager</button>
+        </div>
+
+        <div id="navItems" aria-label="Role navigation"></div>
+      </aside>
+
+      <main class="page-content">
+        <div class="topbar">
+          <h2 id="pageTitle">Patient dashboard</h2>
+          <div class="top-actions">
+            <button class="btn btn-secondary" type="button" id="themeToggle">Dark mode</button>
+            <button class="btn btn-primary" type="button" data-open-modal="dialog-booking">Quick book</button>
+          </div>
+        </div>
+
+        <section id="patient-dashboard" class="page-section active">
+          <div class="grid grid-3">
+            <div class="metric-card">
+              <span class="label">Upcoming visits</span>
+              <span class="value">3</span>
+              <span class="trend">Next: Tue 10:30</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Follow-ups</span>
+              <span class="value">1</span>
+              <span class="trend">Eligible</span>
+            </div>
+            <div class="metric-card">
+              <span class="label">Inbox</span>
+              <span class="value">6</span>
+              <span class="trend">2 unread</span>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <h3>Doctors and availability</h3>
+            <div class="toolbar">
+              <button class="btn btn-outline" type="button" data-open-modal="dialog-directory">Filter</button>
+              <button class="btn btn-primary" type="button" data-open-modal="dialog-booking">Book a visit</button>
+            </div>
+          </div>
+
+          <div class="doctor-list">
+            <article class="doctor-card">
+              <div class="avatar" aria-label="Doctor avatar">YK</div>
+              <div class="doctor-meta">
+                <h4>Dr. Yasmine Karim</h4>
+                <small>Cardiology · 2 slots today · Single clinic location</small>
+                <div class="slot-grid">
+                  <button class="slot-pill selected" type="button" data-slot="Tue 10:30 – 11:00">Tue 10:30</button>
+                  <button class="slot-pill" type="button" data-slot="Tue 11:15 – 11:45">Tue 11:15</button>
+                  <button class="slot-pill" type="button" data-slot="Wed 09:15 – 09:45">Wed 09:15</button>
+                </div>
+              </div>
+              <div>
+                <span class="badge info">Consultation</span>
+                <div style="margin-top: 0.7rem; font-weight: 700;">EGP 500</div>
+              </div>
+            </article>
+
+            <article class="doctor-card">
+              <div class="avatar" aria-label="Doctor avatar">AA</div>
+              <div class="doctor-meta">
+                <h4>Dr. Ahmed Ali</h4>
+                <small>Dermatology · 5 slots available · Consultation and follow-up</small>
+                <div class="slot-grid">
+                  <button class="slot-pill" type="button" data-slot="Wed 09:00 – 09:30">Wed 09:00</button>
+                  <button class="slot-pill" type="button" data-slot="Wed 10:00 – 10:30">Wed 10:00</button>
+                  <button class="slot-pill" type="button" data-slot="Wed 11:00 – 11:30">Wed 11:00</button>
+                </div>
+              </div>
+              <div>
+                <span class="badge success">Follow-up</span>
+                <div style="margin-top: 0.7rem; font-weight: 700;">EGP 300</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="profile" class="page-section">
+          <div class="content-panel">
+            <div class="section-header">
+              <h3>Patient profile</h3>
+              <button class="btn btn-primary" type="button">Update contact details</button>
+            </div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Full name</label><input class="input" value="Mariam Hassan" /></div>
+              <div class="field"><label class="label-text">Date of birth</label><input class="input" value="1991-02-15" /></div>
+              <div class="field"><label class="label-text">Email</label><input class="input" value="mariam@example.com" /></div>
+              <div class="field"><label class="label-text">Phone</label><input class="input" value="+966 555 888 111" /></div>
+              <div class="full field"><label class="label-text">Address</label><input class="input" value="Cairo, Egypt" /></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="directory" class="page-section">
+          <div class="content-panel">
+            <div class="section-header">
+              <h3>Doctor directory</h3>
+              <div class="toolbar">
+                <select class="select" style="max-width: 180px;"><option>All specializations</option><option>Cardiology</option><option>Dermatology</option></select>
+                <button class="btn btn-primary" type="button" data-open-modal="dialog-directory">Search slots</button>
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div class="card">
+                <h4>Supported types</h4>
+                <div class="slot-grid">
+                  <span class="badge info">Consultation</span>
+                  <span class="badge neutral">Follow-up</span>
+                </div>
+                <p>Clinic address: Single clinic location, Cairo. Published schedules only. No patient names shown in directory.</p>
+              </div>
+              <div class="card">
+                <h4>Availability</h4>
+                <div class="status-box">
+                  <strong>Clinic schedule:</strong> Sunday–Thursday, 09:00–17:00<br />
+                  <strong>Break:</strong> 13:00–14:00<br />
+                  <strong>Booking window:</strong> 2 hours to 30 days
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="appointments" class="page-section">
+          <div class="content-panel">
+            <div class="section-header">
+              <h3>Appointments</h3>
+              <button class="btn btn-primary" type="button" data-open-modal="dialog-booking">Add booking</button>
+            </div>
+            <div class="list-stack">
+              <div class="list-row">
+                <div><strong>Tue 10:30 – 11:00</strong><small>Cardiology · Consultation</small></div>
+                <div><strong>MC-24091</strong><small>Confirmed</small></div>
+                <div><strong>EGP 500</strong><small>Fee snapshot</small></div>
+                <div><button class="btn btn-secondary" type="button" data-open-modal="dialog-cancel">Cancel</button></div>
+              </div>
+              <div class="list-row">
+                <div><strong>Thu 09:15 – 09:45</strong><small>Follow-up · Dr. Ahmed Ali</small></div>
+                <div><strong>MC-24104</strong><small>Booked</small></div>
+                <div><strong>EGP 300</strong><small>Ready for review</small></div>
+                <div><button class="btn btn-secondary" type="button" data-open-modal="dialog-reschedule">Reschedule</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="records" class="page-section">
+          <div class="content-panel">
+            <div class="section-header">
+              <h3>Records &amp; follow-up</h3>
+              <button class="btn btn-secondary" type="button">View release history</button>
+            </div>
+            <div class="status-box">
+              <strong>Finalized records</strong>
+              <p>Patient can view own finalized records, prescriptions and released documents. Draft records remain private to the author.</p>
+            </div>
+            <div class="timeline" style="margin-top: 1rem;">
+              <div class="timeline-item">
+                <h4>Follow-up recommendation</h4>
+                <p>Recommendation created by the author of a completed consultation and linked to the patient and doctor.</p>
+              </div>
+              <div class="timeline-item">
+                <h4>Prescription</h4>
+                <p>Issued by the attending doctor and available in print view without navigation controls.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="inbox" class="page-section">
+          <div class="content-panel">
+            <div class="section-header">
+              <h3>Inbox</h3>
+              <select class="select" id="notificationFilter" style="max-width: 160px;"><option value="all">All</option><option value="urgent">Urgent</option><option value="failed">Delivery failed</option></select>
+            </div>
+            <div class="list-stack">
+              <div class="list-row">
+                <div><strong>Booking confirmed</strong><small>MC-24091 · Patient reminder queued</small></div>
+                <div><span class="badge info">Queued</span></div>
+                <div><small>2 mins ago</small></div>
+                <div><button class="btn btn-secondary" type="button">Open</button></div>
+              </div>
+              <div class="list-row">
+                <div><strong>External delivery failure</strong><small>SMS accepted by provider but failed to deliver</small></div>
+                <div><span class="badge danger">Failed</span></div>
+                <div><small>1 hour ago</small></div>
+                <div><button class="btn btn-secondary" type="button">Review</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reception-dashboard" class="page-section">
+          <div class="grid grid-3">
+            <div class="metric-card"><span class="label">Checked in</span><span class="value">4</span><span class="trend">in queue</span></div>
+            <div class="metric-card"><span class="label">Waiting list</span><span class="value">7</span><span class="trend">ordered by scheduled time</span></div>
+            <div class="metric-card"><span class="label">Collections</span><span class="value">EGP 3,200</span><span class="trend">manual</span></div>
+          </div>
+          <div class="section-header"><h3>Reception desk</h3><button class="btn btn-primary" type="button">Lookup patient</button></div>
+          <div class="list-stack">
+            <div class="list-row"><div><strong>Salma Youssef</strong><small>Check-in at 09:05 · Consultation</small></div><div><span class="badge warning">Late arrival</span></div><div><small>10:30</small></div><div><button class="btn btn-secondary" type="button" data-open-modal="dialog-checkin">Check in</button></div></div>
+            <div class="list-row"><div><strong>Omar Ali</strong><small>No-show review pending</small></div><div><span class="badge neutral">Not arrived</span></div><div><small>11:00</small></div><div><button class="btn btn-secondary" type="button">Record attendance</button></div></div>
+          </div>
+        </section>
+
+        <section id="reception" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Assisted registration &amp; booking</h3><button class="btn btn-primary" type="button">Register patient</button></div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Patient search</label><input class="input" value="Search existing identity/contact record" /></div>
+              <div class="field"><label class="label-text">Verification status</label><select class="select"><option>Verified</option><option>Pending review</option></select></div>
+              <div class="full field"><label class="label-text">Reason for assisted booking</label><textarea class="textarea" rows="3">Patient requests a same-day follow-up and is assisted by reception because staffing constraints changed after confirmation.</textarea></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="waitlist" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Waiting list</h3><button class="btn btn-primary" type="button">Sort by scheduled time</button></div>
+            <table>
+              <thead><tr><th>Patient</th><th>Scheduled</th><th>Arrival</th><th>Status</th><th>Queue note</th></tr></thead>
+              <tbody>
+                <tr><td>Salma Youssef</td><td>10:30</td><td>10:10</td><td>Checked in</td><td>Early arrival</td></tr>
+                <tr><td>Ali Nasser</td><td>10:45</td><td>10:42</td><td>Checked in</td><td>Waiting</td></tr>
+                <tr><td>Farah Sami</td><td>11:00</td><td>—</td><td>Not arrived</td><td>At risk of no-show</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="collections" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Collections</h3><button class="btn btn-primary" type="button">Record payment</button></div>
+            <div class="list-stack">
+              <div class="list-row"><div><strong>Visit charge</strong><small>MC-24091 · Consultation complete</small></div><div><strong>EGP 500</strong><small>charge</small></div><div><span class="badge success">Collected EGP 300</span></div><div><button class="btn btn-secondary" type="button">Adjust</button></div></div>
+              <div class="list-row"><div><strong>Refund</strong><small>Reason required</small></div><div><strong>EGP 100</strong><small>reversal</small></div><div><span class="badge info">Net 200</span></div><div><button class="btn btn-secondary" type="button">Review</button></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="doctor-dashboard" class="page-section">
+          <div class="grid grid-3">
+            <div class="metric-card"><span class="label">Today's schedule</span><span class="value">6</span><span class="trend">2 pending approvals</span></div>
+            <div class="metric-card"><span class="label">Assigned consultations</span><span class="value">3</span><span class="trend">1 in progress</span></div>
+            <div class="metric-card"><span class="label">Leave requests</span><span class="value">2</span><span class="trend">1 awaiting manager</span></div>
+          </div>
+          <div class="content-panel" style="margin-top: 1rem;">
+            <div class="section-header"><h3>Daily schedule</h3><button class="btn btn-primary" type="button">Submit leave</button></div>
+            <div class="status-box">Published working hours remain distinct from pending leave proposals. A pending proposal does not block booking until manager approval.</div>
+          </div>
+        </section>
+
+        <section id="schedule" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Schedule &amp; leave management</h3><button class="btn btn-primary" type="button">Approve leave</button></div>
+            <div class="list-stack">
+              <div class="list-row"><div><strong>Doctor leave request</strong><small>Dr. Yasmine Karim · Thu 13:00–15:00</small></div><div><span class="badge warning">Pending</span></div><div><small>Affects 2 unstarted bookings</small></div><div><button class="btn btn-secondary" type="button">Impact review</button></div></div>
+              <div class="list-row"><div><strong>Approved schedule</strong><small>Published working interval</small></div><div><span class="badge success">Approved</span></div><div><small>Clinic-wide availability</small></div><div><button class="btn btn-secondary" type="button">View</button></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="consultation" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Assigned consultation</h3><button class="btn btn-primary" type="button">Start consultation</button></div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Patient</label><input class="input" value="Salma Youssef" /></div>
+              <div class="field"><label class="label-text">Visit state</label><input class="input" value="Checked in / in consultation" /></div>
+              <div class="full field"><label class="label-text">Symptoms</label><textarea class="textarea" rows="3">Chest pain, intermittent dizziness, mild shortness of breath.</textarea></div>
+              <div class="full field"><label class="label-text">Diagnosis</label><textarea class="textarea" rows="3">Assessment in progress; not finalised yet.</textarea></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="notes" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Clinical notes</h3><button class="btn btn-primary" type="button">Finalize note</button></div>
+            <div class="alert info">Draft notes are author-only until the original author finalizes them. Finalization freezes the version and allows patient-authorized access.</div>
+            <div class="timeline">
+              <div class="timeline-item"><h4>Original note</h4><p>Symptoms, diagnosis and treatment plan captured in draft.</p></div>
+              <div class="timeline-item"><h4>Amendment</h4><p>Attributable amendment preserves original and records reason, author and timestamp.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="followup" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Follow-up recommendation</h3><button class="btn btn-primary" type="button">Create recommendation</button></div>
+            <div class="list-row">
+              <div><strong>Recommendation ID</strong><small>FUR-5043</small></div>
+              <div><strong>Doctor</strong><small>Dr. Yasmine Karim</small></div>
+              <div><span class="badge info">Active</span></div>
+              <div><button class="btn btn-secondary" type="button">Book follow-up</button></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="management" class="page-section">
+          <div class="grid grid-3">
+            <div class="metric-card"><span class="label">Clinic operations</span><span class="value">96%</span><span class="trend">on schedule</span></div>
+            <div class="metric-card"><span class="label">Staff approvals</span><span class="value">4</span><span class="trend">pending</span></div>
+            <div class="metric-card"><span class="label">Collections</span><span class="value">EGP 86.4k</span><span class="trend">current month</span></div>
+          </div>
+          <div class="section-header"><h3>Manager overview</h3><button class="btn btn-primary" type="button">Review impact</button></div>
+          <div class="status-box">Clinic cancellations, collections and leave approvals remain separated from clinical access and consultation timestamps.</div>
+        </section>
+
+        <section id="finances" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Financials</h3><button class="btn btn-primary" type="button">Record refund</button></div>
+            <div id="reportBars"></div>
+            <div class="alert warning">Charges, collections and refunds are distinct entries. Net collections and balance are computed from recorded activity and never from scheduled fee alone.</div>
+          </div>
+        </section>
+
+        <section id="reports" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Reports &amp; exports</h3><button class="btn btn-primary" type="button">Simulate PDF export</button></div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Period</label><select class="select"><option>Current month</option><option>Previous month</option></select></div>
+              <div class="field"><label class="label-text">Type</label><select class="select"><option>Appointments</option><option>Financial totals</option></select></div>
+            </div>
+            <div class="table-wrap" style="margin-top: 1rem;">
+              <table>
+                <thead><tr><th>Status</th><th>Numerator</th><th>Denominator</th><th>Rate</th></tr></thead>
+                <tbody>
+                  <tr><td>Patient requests</td><td>7</td><td>198</td><td>3.5%</td></tr>
+                  <tr><td>Clinic cancellations</td><td>4</td><td>198</td><td>2.0%</td></tr>
+                  <tr><td>No-show</td><td>9</td><td>166</td><td>5.4%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="settings" class="page-section">
+          <div class="content-panel">
+            <div class="section-header"><h3>Clinic settings</h3><button class="btn btn-primary" type="button">Save changes</button></div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Clinic time zone</label><input class="input" value="Africa/Cairo" /></div>
+              <div class="field"><label class="label-text">Currency</label><input class="input" value="EGP" /></div>
+              <div class="field"><label class="label-text">Minimum notice</label><input class="input" value="2 hours" /></div>
+              <div class="field"><label class="label-text">Max horizon</label><input class="input" value="30 days" /></div>
+            </div>
+          </div>
+        </section>
+
+        <div id="dialog-booking" class="modal-backdrop" aria-label="Booking flow modal" role="dialog" aria-modal="true">
+          <div class="modal">
+            <div class="modal-header">
+              <h3>Book an appointment</h3>
+              <button class="btn btn-secondary" type="button" data-close-modal>Close</button>
+            </div>
+            <div class="alert info">Booking window is 2 hours to 30 days; published schedules only; recheck availability at confirmation.</div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Doctor</label><select class="select"><option>Dr. Yasmine Karim</option><option>Dr. Ahmed Ali</option></select></div>
+              <div class="field"><label class="label-text">Appointment type</label><select class="select"><option>Consultation</option><option>Follow-up</option></select></div>
+              <div class="field"><label class="label-text">Suggested date</label><input class="input" value="Tue 10:30" /></div>
+              <div class="field"><label class="label-text">Booking reference</label><input class="input" value="MC-24091" /></div>
+              <div class="full field"><label class="label-text">Terms and fee</label><textarea class="textarea" rows="3">Start: Tue 10:30. End: Tue 11:00. Fee: EGP 500. Terms remain locked to the accepted version and are displayed before confirmation.</textarea></div>
+            </div>
+            <div id="bookingResult" class="alert success" style="margin-top: 1rem;">
+              <strong>Booking confirmed.</strong> Appointment saved with reference MC-24091. Start/end and fee terms are shown and locked to the accepted version.
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" type="button" data-demo-action="terms">Reconfirm after fee change</button>
+              <button class="btn btn-danger" type="button" data-demo-action="conflict">Simulate conflict</button>
+              <button class="btn btn-primary" type="button" data-demo-action="success">Confirm booking</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dialog-directory" class="modal-backdrop" aria-label="Doctor filter modal" role="dialog" aria-modal="true">
+          <div class="modal">
+            <div class="modal-header"><h3>Doctor search</h3><button class="btn btn-secondary" type="button" data-close-modal>Close</button></div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Specialization</label><select class="select"><option>Cardiology</option><option>Dermatology</option></select></div>
+              <div class="field"><label class="label-text">Availability</label><select class="select"><option>Any time</option><option>Today</option><option>Tomorrow</option></select></div>
+            </div>
+            <div class="alert warning" style="margin-top: 1rem;">No matching slots from published schedules are shown when none qualify; no inferred availability beyond approved timetable.</div>
+            <div class="modal-footer"><button class="btn btn-primary" type="button">Apply filters</button></div>
+          </div>
+        </div>
+
+        <div id="dialog-cancel" class="modal-backdrop" aria-label="Cancellation modal" role="dialog" aria-modal="true">
+          <div class="modal">
+            <div class="modal-header"><h3>Cancel appointment</h3><button class="btn btn-secondary" type="button" data-close-modal>Close</button></div>
+            <div class="alert warning">Self-service cancellation is allowed only before the stored cutoff (24 hours before original start) and is denied when the cutoff has passed. Late staff-assisted cancellation requires a recorded reason.</div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Reason</label><textarea class="textarea" rows="3">Patient requested cancellation after a schedule change. Confirmation preserves the appointment history and releases the slot.</textarea></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-danger" type="button" data-confirm="cancel">Confirm cancellation</button></div>
+          </div>
+        </div>
+
+        <div id="dialog-reschedule" class="modal-backdrop" aria-label="Rescheduling modal" role="dialog" aria-modal="true">
+          <div class="modal">
+            <div class="modal-header"><h3>Reschedule appointment</h3><button class="btn btn-secondary" type="button" data-close-modal>Close</button></div>
+            <div class="alert info">Self-service rescheduling keeps the same doctor and appointment type. A different doctor or type moves to assisted cancellation + new booking.</div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">New time</label><input class="input" value="Thu 10:00 – 10:30" /></div>
+              <div class="field"><label class="label-text">Original preserved</label><input class="input" value="Tue 10:30 – 11:00" /></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary" type="button" data-confirm="reschedule">Apply reschedule</button></div>
+          </div>
+        </div>
+
+        <div id="dialog-checkin" class="modal-backdrop" aria-label="Check-in modal" role="dialog" aria-modal="true">
+          <div class="modal">
+            <div class="modal-header"><h3>Record check-in</h3><button class="btn btn-secondary" type="button" data-close-modal>Close</button></div>
+            <div class="alert success">Check-in is only valid for a confirmed appointment on the clinic-local appointment date. A late arrival remains visible without silent cancellation.</div>
+            <div class="form-grid">
+              <div class="field"><label class="label-text">Arrival time</label><input class="input" value="10:12" /></div>
+              <div class="field"><label class="label-text">Queue status</label><select class="select"><option>Waiting</option><option>In consultation</option></select></div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary" type="button">Confirm arrival</button></div>
+          </div>
+        </div>
+
+        <div id="confirmationToast" aria-live="polite" class="alert success" style="position: fixed; right: 1rem; bottom: 1rem; max-width: 360px; display: block; box-shadow: var(--shadow);">Booking remains confirmed when external delivery fails and persistent inbox history is preserved.</div>
+      </main>
+    </div>
+
+    <script src="assets/app.js"></script>
+  </body>
+</html>
