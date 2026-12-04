@@ -28,5 +28,9 @@ namespace DepiProject.DTOs
 
         [Required]
         public int SpecializationId { get; set; }
+
+        [Required]
+        [MaxLength(100)]
+        public string City { get; set; } = null!;
     }
 }

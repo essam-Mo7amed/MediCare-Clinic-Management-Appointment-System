@@ -21,6 +21,10 @@ namespace DepiProject.Data
 
         public DbSet<PasswordResetOtp> PasswordResetOtps { get; set; }
 
+        public DbSet<WorkingHour> WorkingHours { get; set; }
+        public DbSet<DoctorVacation> DoctorVacations { get; set; }
+
+        public DbSet<Appointment> Appointments { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
@@ -56,6 +60,19 @@ namespace DepiProject.Data
                 .HasIndex(d => d.UserId)
                 .IsUnique();
 
+            // Doctor - WorkingHours
+            builder.Entity<WorkingHour>()
+                .HasOne(w => w.Doctor)
+                .WithMany()
+                .HasForeignKey(w => w.DoctorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<DoctorVacation>()
+                .HasOne(v => v.Doctor)
+                .WithMany()
+                .HasForeignKey(v => v.DoctorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             // Patient UserId
             builder.Entity<Patient>()
                 .HasIndex(p => p.UserId)
@@ -78,10 +95,22 @@ namespace DepiProject.Data
                 .HasIndex(x => x.UserId);
 
             builder.Entity<Doctor>()
-          .HasOne(d => d.ReviewedByManager)
-          .WithMany()
-          .HasForeignKey(d => d.ReviewedByUserId)
-          .OnDelete(DeleteBehavior.Restrict);
+                .HasOne(d => d.ReviewedByManager)
+                .WithMany()
+                .HasForeignKey(d => d.ReviewedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Appointment>()
+                .HasOne(a => a.Doctor)
+                .WithMany()
+                .HasForeignKey(a => a.DoctorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Appointment>()
+                .HasOne(a => a.Patient)
+                .WithMany()
+                .HasForeignKey(a => a.PatientId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
