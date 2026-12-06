@@ -1,0 +1,40 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #0b2a2c;
+  background: #f2f9f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f2f9f9;
+}
+
+.welcome-mark {
+  display: grid;
+  width: 3rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, #0f766e, #0891b2);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.welcome-copy {
+  max-width: 54rem;
+}
+
+.welcome-copy h1 {
+  max-width: 14ch;
+  color: #0b2a2c;
+}
+
+.welcome-copy .btn-primary {
+  border-color: #0f766e;
+  background: #0f766e;
+}
