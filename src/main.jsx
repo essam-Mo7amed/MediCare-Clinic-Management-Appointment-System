@@ -10,12 +10,15 @@ import './styles/tokens.css';
 import './styles/bootstrap-overrides.css';
 import './styles/motion.css';
 import App from '@/App.jsx';
+import { DemoProvider } from '@/app/DemoContext.jsx';
 import { ThemeProvider } from '@/app/ThemeContext.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ThemeProvider>
-      <App />
+      <DemoProvider>
+        <App />
+      </DemoProvider>
     </ThemeProvider>
   </React.StrictMode>,
 );

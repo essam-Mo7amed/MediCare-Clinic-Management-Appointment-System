@@ -13,7 +13,9 @@ function getStoredTheme() {
 }
 
 function getPreferredTheme() {
-  const selectedTheme = getStoredTheme() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const selectedTheme =
+    getStoredTheme() ??
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.bsTheme = selectedTheme;
   return selectedTheme;
 }
@@ -37,18 +39,21 @@ export function ThemeProvider({ children }) {
     return () => mediaQuery.removeEventListener('change', syncSystemTheme);
   }, [theme]);
 
-  const value = useMemo(() => ({
-    theme,
-    toggleTheme() {
-      const nextTheme = theme === 'dark' ? 'light' : 'dark';
-      try {
-        window.localStorage.setItem(preferenceKey, nextTheme);
-      } catch {
-        // Theme still changes for this session when browser storage is unavailable.
-      }
-      setTheme(nextTheme);
-    },
-  }), [theme]);
+  const value = useMemo(
+    () => ({
+      theme,
+      toggleTheme() {
+        const nextTheme = theme === 'dark' ? 'light' : 'dark';
+        try {
+          window.localStorage.setItem(preferenceKey, nextTheme);
+        } catch {
+          // Theme still changes for this session when browser storage is unavailable.
+        }
+        setTheme(nextTheme);
+      },
+    }),
+    [theme],
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

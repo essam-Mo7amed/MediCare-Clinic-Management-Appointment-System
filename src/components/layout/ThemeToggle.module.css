@@ -1,0 +1,23 @@
+.toggle {
+  display: inline-flex;
+  min-width: 6.25rem;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  color: var(--text-primary);
+  font: 700 0.9rem var(--font-body);
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 300ms ease;
+}
+
+.toggle:hover {
+  transform: translateY(-2px);
+  background: var(--surface);
+}

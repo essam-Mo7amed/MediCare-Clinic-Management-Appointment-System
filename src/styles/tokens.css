@@ -19,7 +19,7 @@
   --radius-card: 16px;
   --radius-feature: 24px;
   --shadow-card: 0 24px 70px rgb(11 42 44 / 10%);
-  --page-gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --page-gutter: clamp(1.25rem, 4vw, 4rem);
 }
 
 :root[data-bs-theme='dark'] {
@@ -57,7 +57,9 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
-  transition: background-color 300ms ease, color 300ms ease;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
 }
 
 h1,

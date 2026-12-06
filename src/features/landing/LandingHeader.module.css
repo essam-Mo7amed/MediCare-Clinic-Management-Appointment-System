@@ -1,0 +1,13 @@
+.header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  width: min(100%, 1440px);
+  min-height: 5.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+  padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
+  padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
+    max(var(--page-gutter), env(safe-area-inset-right));
+}

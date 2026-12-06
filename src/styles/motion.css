@@ -27,7 +27,9 @@
 }
 
 .role-tile__glow {
-  transition: transform 220ms ease, opacity 220ms ease;
+  transition:
+    transform 220ms ease,
+    opacity 220ms ease;
 }
 
 .role-tile:hover .role-tile__glow {

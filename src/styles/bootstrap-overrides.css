@@ -41,7 +41,10 @@
   padding: 0.65rem 1rem;
   border-radius: var(--radius-control);
   font-weight: 700;
-  transition: transform 180ms ease, box-shadow 180ms ease, background-color 300ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background-color 300ms ease;
 }
 
 .btn:hover:not(:disabled) {
