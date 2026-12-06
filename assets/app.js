@@ -26,8 +26,10 @@ const demo = {
 
 const state = {
   role: 'patient',
-  page: 'home',
-  theme: localStorage.getItem('medicare-demo-theme') || 'light',
+  page: 'landing',
+  theme: localStorage.getItem('medicare-demo-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  collapsed: false,
+  moreOpen: false,
   busy: false,
   noteFinal: false,
   visit: 'Checked in',
@@ -47,30 +49,54 @@ const panel = (title, body, actions = '') => `<section class="panel"><div class=
 const field = (label, input, hint = '') => `<label class="field"><span>${label}</span>${input}${hint ? `<small>${hint}</small>` : ''}</label>`;
 const notice = (text, tone = 'info') => `<div class="notice ${tone}" role="note">${text}</div>`;
 const actionBar = (...items) => `<div class="actions">${items.join('')}</div>`;
+const icon = name => {
+  const paths = { home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-6h-4v6H4a1 1 0 0 1-1-1z"/>', access:'<circle cx="8" cy="8" r="4"/><path d="M14 8h7m-3 0v4m-3-4v3M3 21a7 7 0 0 1 10-6"/>', directory:'<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 14 0m3-12v6m-3-3h6"/>', appointments:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 4h3m-3 4h7"/>', records:'<path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M8 13h8m-8 4h8"/>', inbox:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h5l2 3h4l2-3h5"/>', profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', desk:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/>', registration:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0m4-13v8m-4-4h8"/>', waiting:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', contact:'<path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8m-8 4h5"/>', collections:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18m-13 5h4"/>', doctorSchedule:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18m-12 4v4m-2-2h4"/>', consultations:'<path d="M4 4h16v13H9l-5 4z"/><path d="M8 10h8m-8 3h5"/>', clinical:'<path d="M6 3h12v18H6z"/><path d="M9 8h6m-6 4h6m-6 4h4"/>', followup:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12m-16 0 2.5 5a7 7 0 0 0 12-2"/>', operations:'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/>', managerSchedule:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18m-12 5 2 2 4-4"/>', finance:'<path d="M4 19V5m0 14h17M8 15l4-4 3 3 5-7"/>', reports:'<path d="M4 20V4m0 16h17M8 16v-4m4 4V8m4 8v-6m4 6V5"/>', settings:'<circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2H9v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h6v2l2 1 2-1 2 4-2 1z"/>' };
+  if (name === 'info') paths.info = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>';
+  return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.home}</svg>`;
+};
 
 function render() {
-  const role = roles[state.role];
   document.body.dataset.theme = state.theme;
+  if (state.page === 'landing') { app.innerHTML = landingPage(); bindCurrentView(); return; }
+  const role = roles[state.role];
+  const mainTabs = role.nav.slice(0, 4);
+  const moreTabs = role.nav.slice(4);
+  const navButton = ([id, label]) => `<button type="button" class="nav-item ${state.page === id ? 'current' : ''}" data-page="${id}" aria-label="${esc(label)}" title="${esc(label)}" ${state.page === id ? 'aria-current="page"' : ''}>${icon(id)}<span>${esc(label)}</span></button>`;
   app.innerHTML = `
-    <div class="demo-ribbon" role="status">Prototype demo only · Synthetic local data · No backend, database, external messages, or real appointments</div>
-    <div class="layout">
+    <div class="layout ${state.collapsed ? 'sidebar-collapsed' : ''}">
       <aside class="sidebar" aria-label="Primary navigation">
-        <a class="brand" href="#" data-action="home" aria-label="MediCare prototype home"><span class="brand-symbol" aria-hidden="true">M</span><span><strong>MediCare</strong><small>Design proposal</small></span></a>
+        <a class="brand" href="#" data-action="landing" aria-label="MediCare home"><span class="brand-symbol" aria-hidden="true">M</span><span><strong>MediCare</strong><small>Care, made clearer</small></span></a>
+        <button type="button" class="collapse-nav" data-action="collapse-nav" aria-label="${state.collapsed ? 'Expand' : 'Collapse'} navigation">${icon('home')}<span>${state.collapsed ? 'Expand' : 'Collapse'} menu</span></button>
         <label class="role-label" for="roleSelect">Demo role</label>
         <select id="roleSelect" class="control" aria-label="Choose a demonstration role">${Object.entries(roles).map(([key, item]) => `<option value="${key}" ${key === state.role ? 'selected' : ''}>${item.label}</option>`).join('')}</select>
-        <nav class="main-nav" aria-label="${role.label} navigation">${role.nav.map(([id, label]) => `<button type="button" class="nav-item ${state.page === id ? 'current' : ''}" data-page="${id}" ${state.page === id ? 'aria-current="page"' : ''}>${label}</button>`).join('')}</nav>
+        <nav class="main-nav" aria-label="${role.label} navigation">${role.nav.length > 5 ? '<p class="nav-group-label">Workspace</p>' : ''}${role.nav.map(navButton).join('')}</nav>
         <div class="sidebar-foot">One clinic · prototype values only<br><span>Africa/Cairo · INITIAL SETTING</span></div>
       </aside>
       <main class="main-area">
-        <header class="topbar"><div><p class="eyebrow">${role.label} workspace</p><h1>${pageTitle()}</h1></div><div class="top-actions">${button(state.theme === 'dark' ? 'Light theme' : 'Dark theme', 'theme', 'secondary', 'aria-pressed="' + (state.theme === 'dark') + '"')}${state.role === 'patient' ? button('Book appointment', 'open-booking', 'primary') : ''}</div></header>
+        <header class="topbar"><div><p class="eyebrow">${role.label} workspace</p><h1>${pageTitle()}</h1></div><div class="top-actions"><button class="demo-pill" type="button" data-action="about">${icon('info')}<span>Demo</span></button>${button(state.theme === 'dark' ? 'Light theme' : 'Dark theme', 'theme', 'secondary', 'aria-pressed="' + (state.theme === 'dark') + '"')}${state.role === 'patient' ? button('Book a visit', 'open-booking', 'primary') : ''}</div></header>
         <div id="liveMessage" class="sr-only" aria-live="polite" aria-atomic="true"></div>
         ${renderPage()}
-        <footer class="app-footer">Visual and workflow prototype only. No live clinic, records, messages, transactions, integrations, tests, or deployment are represented.</footer>
+        <footer class="app-footer">For demonstration only. No real appointments, records, messages or payments.</footer>
       </main>
+      <nav class="mobile-tabs" aria-label="${role.label} quick navigation">${mainTabs.map(navButton).join('')}${moreTabs.length ? `<button type="button" class="nav-item more-toggle" data-action="more-menu" aria-expanded="${state.moreOpen}">${icon('settings')}<span>More</span></button>` : ''}</nav>
+      ${state.moreOpen && moreTabs.length ? `<div class="more-backdrop" data-action="more-close"><section class="more-sheet" role="dialog" aria-modal="true" aria-label="More navigation"><div class="more-sheet-head"><h2>More</h2><button class="icon-close" type="button" data-action="more-close" aria-label="Close navigation">×</button></div>${moreTabs.map(navButton).join('')}</section></div>` : ''}
     </div>
     <dialog id="actionDialog" class="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogDescription"><div id="dialogContent"></div></dialog>
   `;
   bindCurrentView();
+}
+
+function landingPage() {
+  const rolesIntro = { patient:'Explore care and your personal information.', receptionist:'Keep the clinic day moving smoothly.', doctor:'Manage your schedule and clinical work.', manager:'See the operation and make informed decisions.' };
+  return `<main class="landing">
+    <header class="landing-header"><a class="brand" href="#" data-action="landing" aria-label="MediCare home"><span class="brand-symbol" aria-hidden="true">M</span><span><strong>MediCare</strong><small>Care, made clearer</small></span></a><div class="landing-tools"><button class="demo-pill" type="button" data-action="about">${icon('info')}<span>Demo</span></button>${button(state.theme === 'dark' ? 'Light theme' : 'Dark theme','theme','secondary','aria-pressed="'+(state.theme === 'dark')+'"')}</div></header>
+    <section class="hero"><div class="hero-blobs" aria-hidden="true"><i></i><i></i><i></i></div><div class="hero-copy"><span class="eyebrow">A brighter kind of care</span><h1>Better care starts with a clearer next step.</h1><p>Find the right care, understand what comes next, and feel at home along the way.</p><div class="hero-actions">${button('Book a visit','landing-book','primary')}${button('I work at the clinic','landing-roles','secondary')}</div><svg class="ecg-art" viewBox="0 0 600 80" aria-hidden="true"><path class="ecg-path" d="M0 42h140l18 0 14-24 19 49 24-64 25 39h56l18 0 13-16 18 31 22-48 21 33h212"/></svg></div>
+      <div class="preview-wrap"><article class="booking-preview"><div class="preview-top"><span class="preview-icon">${icon('appointments')}</span><div><span class="eyebrow">Quick preview</span><h2>Pick a time to visit</h2></div></div><p>Choose an example day and time to see how booking works.</p><label class="field"><span>Day</span><select id="previewDay" class="control"><option>Sunday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option></select></label><div class="preview-times" role="group" aria-label="Choose an example time">${['10:30','11:00','12:00'].map((time,i)=>`<button class="slot ${i===0?'selected':''}" type="button" data-preview-time="${time}" aria-pressed="${i===0}">${time}</button>`).join('')}</div><button class="btn primary preview-confirm" type="button" data-action="preview-confirm">Confirm example</button><p class="preview-disclosure">This is a demo only. A displayed time is not reserved.</p><p class="preview-result" id="previewResult" role="status" aria-live="polite"></p></article></div>
+    </section>
+    <section class="role-section" id="roleTiles"><div class="section-intro"><span class="eyebrow">Choose your way in</span><h2>What brings you here?</h2><p>Pick a workspace to explore the prototype.</p></div><div class="role-grid">${Object.entries(roles).map(([key,item],i)=>`<button class="role-tile glow-${i+1}" type="button" data-role-entry="${key}"><span class="role-icon">${icon(['profile','desk','consultations','operations'][i])}</span><span class="role-tile-copy"><strong>${item.label}</strong><small>${rolesIntro[key]}</small></span><span class="role-arrow" aria-hidden="true">→</span></button>`).join('')}</div></section>
+    <footer class="landing-footer">MediCare · A local prototype with synthetic examples</footer>
+    <div id="liveMessage" class="sr-only" aria-live="polite" aria-atomic="true"></div><dialog id="actionDialog" class="dialog" aria-labelledby="dialogTitle" aria-describedby="dialogDescription"><div id="dialogContent"></div></dialog>
+  </main>`;
 }
 
 function pageTitle() {
@@ -140,12 +166,13 @@ function reportsPage() { return `${notice('Reports are current-state synthetic e
 function settingsPage() { return `${notice('All values below are INITIAL SETTING examples and must be confirmed. Existing appointments keep historical terms; these controls do not update a backend.')}${panel('Current configurable settings', `<form id="settingsForm" class="form-grid">${field('Clinic time zone', '<input class="control" value="Africa/Cairo" required>')}${field('Working hours', '<input class="control" value="Sun–Thu · 09:00–17:00" required>')}${field('Break', '<input class="control" value="13:00–14:00">')}${field('Minimum notice', '<input class="control" type="number" min="0" value="2" required>')}${field('Maximum horizon (days)', '<input class="control" type="number" min="1" value="30" required>')}${field('Currency', '<select class="control"><option>EGP (example)</option><option>Unsupported currency</option></select>')}<div class="form-actions">${button('Validate settings (simulation)', 'settings-save', 'primary')}</div></form><div class="subpanel"><h3>Historical terms</h3><p>Changing a 24h cutoff to 48h does not rewrite existing booking terms. A 30-minute duration changed to 40 minutes leaves an existing 09:00–09:30 appointment unchanged. Time-zone changes are blocked while future active appointments exist.</p></div>`) + panel('Staff and doctor administration', `<div class="appointment-list"><article class="record-card"><h3>Doctor application · pending</h3><p>Unprivileged until Manager approval. Rejection publishes nothing.</p>${button('Review application', 'staff-review')}</article><article class="record-card"><h3>Reception account provisioning</h3><p>Only Manager provisions reception accounts and assigns one supported operational role. Deactivation retains authored history.</p>${button('Provision account (demo)', 'staff-review')}</article><article class="record-card"><h3>Specializations / doctor profile</h3><p>Display-name, image and profile fields need data-schema confirmation.</p>${button('Review profile fields', 'staff-review')}</article></div>`)}`; }
 
 function bindCurrentView() {
-  app.querySelector('#roleSelect').addEventListener('change', event => { state.role = event.target.value; state.page = roles[state.role].nav[0][0]; render(); });
-  app.querySelectorAll('[data-page]').forEach(item => item.addEventListener('click', () => { state.page = item.dataset.page; render(); }));
+  app.querySelector('#roleSelect')?.addEventListener('change', event => { state.role = event.target.value; state.page = roles[state.role].nav[0][0]; render(); });
+  app.querySelectorAll('[data-page]').forEach(item => item.addEventListener('click', () => { state.page = item.dataset.page; state.moreOpen = false; render(); }));
+  app.querySelectorAll('[data-role-entry]').forEach(item => item.addEventListener('click', () => { state.role = item.dataset.roleEntry; state.page = roles[state.role].nav[0][0]; render(); }));
+  app.querySelectorAll('[data-preview-time]').forEach(item => item.addEventListener('click', () => { app.querySelectorAll('[data-preview-time]').forEach(slot => { slot.classList.remove('selected'); slot.setAttribute('aria-pressed','false'); }); item.classList.add('selected'); item.setAttribute('aria-pressed','true'); }));
   app.querySelectorAll('[data-access-tab]').forEach(tab => tab.addEventListener('click', () => setAccessMode(tab.dataset.accessTab)));
   app.querySelectorAll('[data-slot]').forEach(slot => slot.addEventListener('click', () => openDialog('booking', { doctor: slot.dataset.doctor, slot: slot.dataset.slot })));
   app.querySelectorAll('[data-action]').forEach(control => control.addEventListener('click', () => handleAction(control.dataset.action)));
-  app.querySelectorAll('[data-access-tab]').forEach(tab => tab.addEventListener('click', () => setAccessMode(tab.dataset.accessTab)));
   app.querySelectorAll('.not-assessed').forEach(toggle => toggle.addEventListener('change', event => {
     const reason = app.querySelector(`#reason-${event.target.dataset.section}`);
     reason.disabled = !event.target.checked;
@@ -154,8 +181,8 @@ function bindCurrentView() {
     section.required = !event.target.checked;
   }));
   const dialog = app.querySelector('#actionDialog');
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { const prior = dialog.dataset.opener; if (prior) app.querySelector(`[data-focus-key="${prior}"]`)?.focus(); });
+  dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog?.addEventListener('close', () => { const prior = dialog.dataset.opener; if (prior) app.querySelector(`[data-focus-key="${prior}"]`)?.focus(); });
 }
 
 function setAccessMode(mode) {
@@ -174,6 +201,14 @@ function setAccessMode(mode) {
 
 function handleAction(action) {
   if (action === 'theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('medicare-demo-theme', state.theme); return render(); }
+  if (action === 'landing') { state.page = 'landing'; state.moreOpen = false; return render(); }
+  if (action === 'about') return openDialog('about');
+  if (action === 'landing-book') { state.role = 'patient'; state.page = 'directory'; return render(); }
+  if (action === 'landing-roles') { app.querySelector('#roleTiles')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (action === 'preview-confirm') { const result = app.querySelector('#previewResult'); const time = app.querySelector('[data-preview-time].selected')?.dataset.previewTime || '10:30'; const day = app.querySelector('#previewDay')?.value || 'Sunday'; result.textContent = `Example selected: ${day} at ${time}. This is simulated only; no appointment was booked or reserved.`; return; }
+  if (action === 'collapse-nav') { state.collapsed = !state.collapsed; return render(); }
+  if (action === 'more-menu') { state.moreOpen = true; return render(); }
+  if (action === 'more-close') { state.moreOpen = false; return render(); }
   if (action.startsWith('go-')) { state.page = action.slice(3); return render(); }
   if (action === 'home') { state.page = roles[state.role].nav[0][0]; return render(); }
   if (action === 'open-booking') return openDialog('booking', { followup: false });
@@ -232,7 +267,7 @@ function openDialog(kind, data = {}) {
   const views = {
     booking: bookingDialog, cancel: cancelDialog, reschedule: rescheduleDialog, checkin: checkinDialog, attendance: attendanceDialog,
     contactAgreement: contactAgreementDialog, proposal: proposalDialog, 'leave-request': proposalDialog,
-    amendment: amendmentDialog, collection: collectionDialog, refund: refundDialog, prescriptionPrint: prescriptionPrintDialog
+    amendment: amendmentDialog, collection: collectionDialog, refund: refundDialog, prescriptionPrint: prescriptionPrintDialog, about: aboutDialog
   };
   const renderer = views[kind]; if (!renderer) return;
   content.innerHTML = renderer(data); dialog.dataset.kind = kind; dialog.dataset.data = JSON.stringify(data);
@@ -280,6 +315,9 @@ function amendmentDialog() { return dialogShell('Append note amendment', 'An ame
 function collectionDialog() { return dialogShell('Record manual collection', 'Only positive partial/full collections for completed visits; reject excess. This interface does not process a payment.', `${field('Amount (EGP example)', '<input class="control" id="collectionAmount" type="number" min="0.01" step="0.01" required>')}${field('Method label', '<input class="control" id="collectionMethod" required placeholder="Manual method label">')}`, `<button class="btn secondary" value="cancel" type="submit">Cancel</button><button class="btn primary" type="button" data-dialog-action="collection">Record in demo</button>`); }
 function refundDialog() { return dialogShell('Refund / adjustment', 'Manager action only; reason required. Originals remain preserved. Negative balances or refunds exceeding collected are rejected.', `${field('Refund (EGP example)', '<input class="control" id="refundAmount" type="number" min="0.01" step="0.01" required>')}${field('Reason', '<textarea class="control" id="refundReason" rows="3" required></textarea>')}`, `<button class="btn secondary" value="cancel" type="submit">Cancel</button><button class="btn danger" type="button" data-dialog-action="refund">Apply in demo</button>`); }
 function prescriptionPrintDialog() { return dialogShell('Prescription print preview · synthetic', 'This layout is an example only. No prescription has been created, finalized, released, or stored.', `<article class="print-sheet"><h3>MediCare · prototype</h3><p><strong>Patient:</strong> Synthetic demo patient</p><p><strong>Doctor:</strong> Synthetic author placeholder</p><p><strong>Issue date:</strong> Example date</p><p><strong>Instructions:</strong> [No real medication or instructions]</p><p><strong>Version/status:</strong> Example · Draft (not patient-visible)</p></article>`, `<button class="btn secondary" value="cancel" type="submit">Close</button><button class="btn primary" type="button" data-dialog-action="print">Print preview</button>`); }
+function aboutDialog() {
+  return dialogShell('About this prototype', 'This is a local interface demonstration, not a clinic service.', `<div class="about-copy"><p>All people, appointments, availability, clinical examples, reports and settings are synthetic. Nothing is authenticated or saved to a backend.</p><ul><li>No real appointments are booked or reserved.</li><li>No real messages are sent, and no files are uploaded or stored.</li><li>No real payments, collections, refunds or exports are processed.</li><li>Choosing a role is for demonstration only; it does not grant secure access.</li><li>Theme preference is the only value saved in this browser.</li></ul><h3>Example clinic settings</h3><p>Hours, schedules, durations, fees, currency, booking window and cutoffs are INITIAL SETTING examples only; actual clinic values have not been confirmed.</p><h3>Open decisions</h3><p>Still unresolved: team capacity and dates; integration accounts and credentials; booking concurrency and repeat submissions; secure clinical files and recovery; identity-link evidence and Manager cover; actual operating settings; and readiness for any real-patient pilot.</p></div>`, '<button class="btn primary" value="cancel" type="submit">Close</button>');
+}
 
 function dialogAction(action) {
   const dialog = app.querySelector('#actionDialog'); const kind = dialog.dataset.kind; const data = JSON.parse(dialog.dataset.data || '{}');
