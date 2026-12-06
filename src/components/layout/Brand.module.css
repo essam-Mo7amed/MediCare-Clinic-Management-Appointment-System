@@ -13,6 +13,10 @@
   color: var(--text-primary);
 }
 
+.compact {
+  justify-content: center;
+}
+
 .mark {
   display: grid;
   width: 2.85rem;

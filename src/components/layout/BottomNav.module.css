@@ -1,0 +1,105 @@
+.bottomNav {
+  position: fixed;
+  z-index: 20;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  min-height: calc(4.35rem + env(safe-area-inset-bottom));
+  align-items: flex-start;
+  justify-content: space-around;
+  gap: 0.15rem;
+  padding: 0.45rem max(0.35rem, env(safe-area-inset-left)) max(0.35rem, env(safe-area-inset-bottom))
+    max(0.35rem, env(safe-area-inset-right));
+  border-top: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: 0 -8px 26px rgb(11 42 44 / 7%);
+  backdrop-filter: blur(18px);
+}
+
+.navItem {
+  display: flex;
+  min-width: 0;
+  min-height: 3.25rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  overflow: hidden;
+  padding: 0.3rem 0.1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--text-muted);
+  font: 600 0.67rem var(--font-body);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.navItem svg {
+  flex: 0 0 auto;
+}
+
+.active,
+.active:hover {
+  background: var(--brand-gradient);
+  color: #fff;
+}
+
+:global([data-bs-theme='dark']) .active,
+:global([data-bs-theme='dark']) .active:hover {
+  color: #04201f;
+}
+
+.sheet {
+  height: min(72dvh, 38rem) !important;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-color: var(--border-subtle) !important;
+  border-radius: 1.5rem 1.5rem 0 0 !important;
+  background: var(--surface) !important;
+  color: var(--text-primary) !important;
+}
+
+.sheet :global(.offcanvas-header) {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sheet :global(.offcanvas-title) {
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.moreList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.moreList .navItem {
+  min-height: 3.8rem;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 0.65rem;
+  padding-inline: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+@media (min-width: 768px) {
+  .bottomNav {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .navItem {
+    font-size: 0.62rem;
+  }
+
+  .moreList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
