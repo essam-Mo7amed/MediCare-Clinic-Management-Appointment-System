@@ -1,0 +1,124 @@
+:root {
+  --bs-primary: var(--brand-primary);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-secondary: var(--brand-secondary);
+  --bs-secondary-rgb: 8, 145, 178;
+  --bs-success: var(--status-success);
+  --bs-warning: var(--status-warning);
+  --bs-danger: var(--status-danger);
+  --bs-info: var(--status-info);
+  --bs-body-bg: var(--page-background);
+  --bs-body-color: var(--text-primary);
+  --bs-secondary-color: var(--text-muted);
+  --bs-tertiary-bg: var(--surface);
+  --bs-border-color: var(--border-subtle);
+  --bs-border-radius: var(--radius-control);
+  --bs-border-radius-lg: var(--radius-card);
+  --bs-border-radius-xl: var(--radius-feature);
+  --bs-font-sans-serif: var(--font-body);
+  --bs-body-font-family: var(--font-body);
+  --bs-link-color: var(--brand-primary);
+  --bs-link-hover-color: var(--brand-secondary);
+  --bs-focus-ring-color: color-mix(in srgb, var(--brand-secondary) 35%, transparent);
+}
+
+:root[data-bs-theme='dark'] {
+  --bs-primary-rgb: 45, 212, 191;
+  --bs-secondary-rgb: 34, 211, 238;
+  --bs-success-rgb: 52, 211, 153;
+  --bs-warning-rgb: 251, 191, 36;
+  --bs-danger-rgb: 251, 113, 133;
+  --bs-info-rgb: 34, 211, 238;
+  --bs-emphasis-color: var(--text-primary);
+  --bs-secondary-bg: #173538;
+  --bs-tertiary-bg: var(--surface);
+  --bs-modal-bg: var(--surface);
+  --bs-dropdown-bg: var(--surface);
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 300ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  border: 0;
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--brand-primary) 24%, transparent);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-primary:focus-visible {
+  background: var(--brand-gradient);
+  color: #fff;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--brand-primary) 36%, transparent);
+}
+
+:root[data-bs-theme='dark'] .btn-primary,
+:root[data-bs-theme='dark'] .btn-primary:hover:not(:disabled),
+:root[data-bs-theme='dark'] .btn-primary:focus-visible {
+  color: #04201f;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brand-primary);
+  --bs-btn-border-color: var(--brand-primary);
+  --bs-btn-hover-bg: var(--brand-primary);
+  --bs-btn-hover-border-color: var(--brand-primary);
+  --bs-btn-hover-color: #fff;
+  font-weight: 700;
+}
+
+.form-control,
+.form-select {
+  min-height: 44px;
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--text-primary);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand-secondary);
+  box-shadow: 0 0 0 0.22rem color-mix(in srgb, var(--brand-secondary) 22%, transparent);
+}
+
+.card,
+.modal-content,
+.dropdown-menu,
+.offcanvas {
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  color: var(--text-primary);
+}
+
+.dropdown-item,
+.nav-link {
+  color: var(--text-primary);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus,
+.nav-link:hover {
+  background-color: color-mix(in srgb, var(--brand-primary) 10%, var(--surface));
+  color: var(--brand-primary);
+}
+
+.alert {
+  border-radius: var(--radius-card);
+}
+
+.text-muted,
+.form-text {
+  color: var(--text-muted) !important;
+}
