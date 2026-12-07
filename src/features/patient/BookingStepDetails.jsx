@@ -1,5 +1,6 @@
 import { Form } from 'react-bootstrap';
 import FormField from '@/components/ui/FormField.jsx';
+import { getDemoEndTime } from '@/logic/booking.js';
 import styles from './BookingStepDetails.module.css';
 
 export default function BookingStepDetails({ doctor, duration, fee, isStaff, onChange, values }) {
@@ -22,7 +23,7 @@ export default function BookingStepDetails({ doctor, duration, fee, isStaff, onC
           </strong>
         </p>
         <p>
-          {values.slot}–{getEndTime(values.slot, duration)} · {duration} min ·{' '}
+          {values.slot}–{getDemoEndTime(values.slot, duration)} · {duration} min ·{' '}
           {fee ?? 'Fee not configured'} EGP · INITIAL SETTING example
         </p>
         <p>Current example window: 2 hours minimum and 30 days maximum, inclusive.</p>
@@ -41,11 +42,4 @@ export default function BookingStepDetails({ doctor, duration, fee, isStaff, onC
       </section>
     </div>
   );
-}
-
-function getEndTime(slot, durationMinutes) {
-  if (!slot) return '—';
-  const [hours, minutes] = slot.split(' ').at(-1).split(':').map(Number);
-  const endMinutes = hours * 60 + minutes + durationMinutes;
-  return `${String(Math.floor(endMinutes / 60) % 24).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
 }

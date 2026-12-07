@@ -137,8 +137,13 @@ export function getDemoBoundaryStart(boundary) {
  * @returns {string} 24-hour time string.
  */
 export function getDemoEndTime(slot, durationMinutes) {
+  if (typeof slot !== 'string' || !Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+    return '—';
+  }
   const time = slot.split(' ').at(-1);
+  if (!/^\d{1,2}:\d{2}$/.test(time)) return '—';
   const [hours, minutes] = time.split(':').map(Number);
+  if (hours > 23 || minutes > 59) return '—';
   const endMinutes = hours * 60 + minutes + durationMinutes;
   return `${String(Math.floor(endMinutes / 60) % 24).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
 }
