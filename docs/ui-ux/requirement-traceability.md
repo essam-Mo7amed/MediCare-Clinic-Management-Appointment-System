@@ -72,6 +72,4 @@ The only detailed requirement text available in this workspace is the user-provi
 
 ## Source-code discrepancy notes
 
-The repository initially contained a static HTML/CSS/JavaScript demo and no backend, package manifest, ASP.NET project, tests, routes or integrations. Its previous visible mock included hard-coded apparent successful booking/payment states, external delivery claims, role navigation gaps and data/values without consistent synthetic/INITIAL SETTING labels. The active UI has been replaced by a single static prototype root, with local-only synthetic operations and explicit status disclosures. No backend/business/data files, credentials, deployment configuration or external services were present or changed.
-
-The full legacy HTML remains in the existing static entry point but is hidden from the active presentation; the previous asset stylesheet remains linked before the isolated prototype stylesheet. The codebase was not a production app with routes or verified data access, so there is no evidence about backend parity.
+The active application is a React/Vite single-page front end with four role routes, shared components, synthetic fixtures, pure rule helpers and unit tests. Booking, appointment, visit, clinical, financial and notification examples remain local demonstrations only. No backend/business-data service, credentials, deployment configuration, or external provider is connected. The original handoff and schema documents were not supplied, so backend parity and exact acceptance-criteria coverage cannot be verified.
