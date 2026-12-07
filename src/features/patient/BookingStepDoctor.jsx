@@ -5,6 +5,7 @@ import styles from './BookingStepDoctor.module.css';
 export default function BookingStepDoctor({
   doctors,
   firstField,
+  followupDoctor,
   followupEligible = false,
   onChange,
   values,
@@ -20,9 +21,10 @@ export default function BookingStepDoctor({
   return (
     <div className={styles.formGrid}>
       <FormField id="booking-doctor" label="Doctor" required>
-        <Form.Select ref={firstField} onChange={changeDoctor} value={values.doctor}>
+        <Form.Select disabled={Boolean(followupDoctor)} ref={firstField} onChange={changeDoctor} value={values.doctor}>
           {doctors
-            .filter((doctor) => doctor.fee != null)
+          .filter((doctor) => !followupDoctor || doctor.name === followupDoctor)
+          .filter((doctor) => doctor.fee != null)
             .map((doctor) => (
               <option key={doctor.name} value={doctor.name}>
                 {doctor.name} · {doctor.specialization}
@@ -31,9 +33,8 @@ export default function BookingStepDoctor({
         </Form.Select>
       </FormField>
       <FormField id="booking-type" label="Appointment type" required>
-        <Form.Select onChange={(event) => onChange('type', event.target.value)} value={values.type}>
-          <option value="Consultation">Consultation · 30 min</option>
-          {followupEligible && <option value="Follow-up">Follow-up · 15 min</option>}
+        <Form.Select disabled={followupEligible} onChange={(event) => onChange('type', event.target.value)} value={values.type}>
+          {followupEligible ? <option value="Follow-up">Follow-up · 15 min</option> : <option value="Consultation">Consultation · 30 min</option>}
         </Form.Select>
       </FormField>
       <FormField id="booking-slot" label="Published time" required>

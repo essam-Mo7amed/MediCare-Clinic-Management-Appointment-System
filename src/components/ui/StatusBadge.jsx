@@ -3,6 +3,7 @@ import styles from './StatusBadge.module.css';
 const tones = {
   Confirmed: 'success',
   Completed: 'success',
+  Finished: 'success',
   Finalized: 'success',
   Pending: 'warning',
   'Checked in': 'warning',
@@ -15,6 +16,7 @@ const tones = {
   Voided: 'danger',
   'In consultation': 'info',
   Released: 'info',
+  Current: 'neutral',
 };
 
 export default function StatusBadge({ status }) {

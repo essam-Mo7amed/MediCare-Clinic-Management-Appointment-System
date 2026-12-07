@@ -4,10 +4,11 @@ import { useDemo } from '@/app/DemoProvider.jsx';
 import { Button, Card, MetricTile, StatusBadge } from '@/components/ui/index.js';
 import styles from './PatientHome.module.css';
 
-export default function PatientHome({ onBook }) {
-  const { appointments } = useDemo();
+export default function PatientHome({ onBook, onBookFollowup }) {
+  const { appointments, followups } = useDemo();
   const confirmed = appointments.filter((item) => item.status === 'Confirmed');
   const nextAppointment = confirmed[0];
+  const followup = followups.find((item) => item.patient === 'Mariam Hassan' && item.status === 'Available');
 
   return (
     <div className={styles.page}>
@@ -54,6 +55,18 @@ export default function PatientHome({ onBook }) {
           <Button onClick={onBook} variant="primary">
             Book a visit
           </Button>
+        </Card>
+      )}
+      {followup && (
+        <Card className={styles.nextVisit} title="Recommended follow-up">
+          <div className={styles.visitBody}>
+            <div className={styles.visitInfo}>
+              <StatusBadge status="Available" />
+              <h3>{followup.doctor}</h3>
+              <p>{followup.durationMinutes} min · {followup.fee} EGP example · recommendation is bound to this doctor.</p>
+            </div>
+            <Button onClick={() => onBookFollowup(followup)} variant="primary">Book follow-up</Button>
+          </div>
         </Card>
       )}
       <div className={styles.links}>

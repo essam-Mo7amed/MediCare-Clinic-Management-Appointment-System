@@ -80,4 +80,23 @@ export const demoData = {
       attempts: 'No attempts recorded',
     },
   ],
+  visits: [
+    {
+      appointmentRef: 'DEMO-24108',
+      status: 'Checked in',
+      scheduledStart: 'Sun 11:00',
+      actualArrival: '10:24',
+      actualStart: null,
+      actualEnd: null,
+    },
+  ],
+  clinicalRecords: [],
+  followups: [],
+  finance: {
+    charge: 500,
+    collection: 300,
+    refund: 100,
+    collections: [{ amount: 300, method: 'Manual example', occurredAt: 'Example date' }],
+    refunds: [{ amount: 100, reason: 'Synthetic example', occurredAt: 'Example date' }],
+  },
 };

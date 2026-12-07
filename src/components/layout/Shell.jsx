@@ -14,11 +14,13 @@ export default function Shell() {
   const { roleId, pageId } = useParams();
   const role = findRole(roleId);
   const page = role.navigation.find((item) => item.id === pageId);
-  const { setRole, bookingOpen, openBooking, closeBooking } = useDemo();
+  const { setRole, bookingOpen, openBooking, closeBooking, data } = useDemo();
   const [collapsed, setCollapsed] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState('');
+  const [selectedPatient, setSelectedPatient] = useState('');
+  const [selectedFollowup, setSelectedFollowup] = useState(null);
 
   useEffect(() => setRole(role.id), [role.id, setRole]);
 
@@ -27,15 +29,28 @@ export default function Shell() {
   }
   if (!page) return <Navigate replace to={`/workspace/${role.id}/${role.firstPage}`} />;
 
-  function bookVisit() {
+  function bookVisit(patientName = '') {
+    const name = typeof patientName === 'string' ? patientName : '';
     setSelectedDoctor(null);
     setSelectedSlot(undefined);
+    setSelectedPatient(name);
+    setSelectedFollowup(null);
+    openBooking();
+  }
+
+  function bookFollowup(recommendation) {
+    setSelectedFollowup(recommendation);
+    setSelectedDoctor(data.doctors.find((item) => item.name === recommendation.doctor) ?? null);
+    setSelectedSlot(data.doctors.find((item) => item.name === recommendation.doctor)?.slots[0] ?? '');
+    setSelectedPatient(recommendation.patient);
     openBooking();
   }
 
   function chooseDoctor(doctor, slot) {
+    setSelectedFollowup(null);
     setSelectedDoctor(doctor);
     setSelectedSlot(slot);
+    setSelectedPatient('');
     openBooking();
   }
 
@@ -58,6 +73,7 @@ export default function Shell() {
         <main className={styles.content}>
           <WorkspaceContent
             onBook={bookVisit}
+            onBookFollowup={bookFollowup}
             onChooseDoctor={chooseDoctor}
             page={page}
             role={role}
@@ -68,6 +84,8 @@ export default function Shell() {
       <AboutDialog onHide={() => setAboutOpen(false)} show={aboutOpen} />
       <BookingDialog
         doctor={selectedDoctor}
+        followupRecommendation={selectedFollowup}
+        patientName={selectedPatient}
         onHide={closeBooking}
         show={bookingOpen}
         slot={selectedSlot}

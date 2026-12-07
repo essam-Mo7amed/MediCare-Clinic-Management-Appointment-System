@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { canApproveImpactReview, canCheckIn, canRecordNoShow } from './operational.js';
+import {
+  canApproveImpactReview,
+  canCheckIn,
+  canFinishConsultation,
+  canRecordNoShow,
+  canStartConsultation,
+} from './operational.js';
 
 describe('clinic-local check-in boundary', () => {
   it('allows a confirmed appointment only on its clinic-local date', () => {
@@ -34,6 +40,20 @@ describe('schedule impact freshness', () => {
   it('blocks approval until the affected set has been refreshed', () => {
     expect(canApproveImpactReview(false)).toBe(false);
     expect(canApproveImpactReview(true)).toBe(true);
+  });
+});
+
+describe('separate Visit lifecycle', () => {
+  it('starts only from Checked in and enforces one in-progress consultation', () => {
+    expect(canStartConsultation({ status: 'Checked in', anyVisitInProgress: false })).toBe(true);
+    expect(canStartConsultation({ status: 'Checked in', anyVisitInProgress: true })).toBe(false);
+    expect(canStartConsultation({ status: 'Confirmed', anyVisitInProgress: false })).toBe(false);
+  });
+
+  it('finishes only an In consultation visit', () => {
+    expect(canFinishConsultation('In consultation')).toBe(true);
+    expect(canFinishConsultation('Checked in')).toBe(false);
+    expect(canFinishConsultation('Finished')).toBe(false);
   });
 });
 

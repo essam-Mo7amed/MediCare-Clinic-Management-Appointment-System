@@ -15,6 +15,7 @@ const steps = ['Doctor and time', 'Details and terms', 'Review and confirm'];
 
 export default function BookingDialog({
   followupEligible = false,
+  patientName = '',
   show,
   doctor: initialDoctor,
   slot: initialSlot,
@@ -22,7 +23,7 @@ export default function BookingDialog({
 }) {
   const flow = useBookingFlow();
   const { reset, updateField } = flow;
-  const { role, data, addAppointment } = useDemo();
+  const { role, data, addAppointment, updateFollowup } = useDemo();
   const firstField = useRef(null);
   const previousShow = useRef(false);
   const submitLock = useRef(false);
@@ -30,19 +31,22 @@ export default function BookingDialog({
     data.doctors.find((item) => item.name === flow.values.doctor) ??
     initialDoctor ??
     data.doctors[0];
-  const duration = flow.values.type === 'Follow-up' ? 15 : 30;
-  const fee = flow.values.type === 'Follow-up' ? doctor?.followupFee : doctor?.fee;
+  const isFollowup = Boolean(followupRecommendation);
+  const duration = isFollowup ? followupRecommendation.durationMinutes : flow.values.type === 'Follow-up' ? 15 : 30;
+  const fee = isFollowup ? followupRecommendation.fee : flow.values.type === 'Follow-up' ? doctor?.followupFee : doctor?.fee;
   const isStaff = role.id !== 'patient';
 
   useEffect(() => {
     if (show && !previousShow.current) {
       submitLock.current = false;
       reset();
-      updateField('doctor', initialDoctor?.name ?? data.doctors[0].name);
-      updateField('slot', initialSlot ?? data.doctors[0].slots[0]);
+      updateField('doctor', followupRecommendation?.doctor ?? initialDoctor?.name ?? data.doctors[0].name);
+      updateField('slot', initialSlot || data.doctors.find((item) => item.name === (followupRecommendation?.doctor ?? initialDoctor?.name))?.slots[0] || data.doctors[0].slots[0]);
+      updateField('type', isFollowup ? 'Follow-up' : 'Consultation');
+      updateField('patient', followupRecommendation?.patient ?? (patientName || (role.id === 'patient' ? 'Mariam Hassan' : '')));
     }
     previousShow.current = show;
-  }, [data.doctors, initialDoctor, initialSlot, reset, show, updateField]);
+  }, [data.doctors, followupRecommendation, initialDoctor, initialSlot, isFollowup, patientName, reset, role.id, show, updateField]);
 
   function advance() {
     if (flow.blocked) return;
@@ -62,6 +66,10 @@ export default function BookingDialog({
 
   function confirm() {
     if (submitLock.current || flow.result) return;
+    if (isFollowup && (!followupRecommendation || doctor?.name !== followupRecommendation.doctor || flow.values.type !== 'Follow-up')) {
+      flow.showConflict('This follow-up must stay with its author, patient, and doctor. No booking was created.');
+      return;
+    }
     if (
       !isBookingSlotEligible({
         now: '2026-12-01T10:30:00.000Z',
@@ -85,15 +93,17 @@ export default function BookingDialog({
     submitLock.current = true;
     const appointment = {
       ref: `DEMO-${String(Date.now()).slice(-5)}`,
-      patient: isStaff ? flow.values.patient.trim() : 'Mariam Hassan',
+      patient: followupRecommendation?.patient ?? (isStaff ? flow.values.patient.trim() : 'Mariam Hassan'),
       doctor: doctor.name,
       type: flow.values.type,
       start: flow.values.slot,
       end: getEndTime(flow.values.slot, duration),
       status: 'Confirmed',
       fee,
+      ...(followupRecommendation ? { followupRef: followupRecommendation.ref } : {}),
     };
     addAppointment(appointment);
+    if (followupRecommendation) updateFollowup(followupRecommendation.ref, { status: 'Booked', bookingRef: appointment.ref });
     flow.confirm({ ...appointment, slot: appointment.start, duration });
   }
 
@@ -139,7 +149,8 @@ export default function BookingDialog({
           <BookingStepDoctor
             doctors={data.doctors}
             firstField={firstField}
-            followupEligible={followupEligible && role.id === 'patient'}
+            followupDoctor={isFollowup && role.id === 'patient' ? followupRecommendation.doctor : undefined}
+            followupEligible={isFollowup && role.id === 'patient'}
             onChange={flow.updateField}
             values={flow.values}
           />

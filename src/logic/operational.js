@@ -12,6 +12,24 @@ export function canCheckIn({ status, appointmentLocalDate, clinicLocalDate }) {
 }
 
 /**
+ * Check whether a visit may start without violating the one-in-progress guard.
+ * @param {{status: string, anyVisitInProgress: boolean}} visit Current visit state and clinic guard.
+ * @returns {boolean} Whether the consultation can start.
+ */
+export function canStartConsultation({ status, anyVisitInProgress }) {
+  return status === 'Checked in' && anyVisitInProgress !== true;
+}
+
+/**
+ * Check whether an in-progress visit may be finished explicitly.
+ * @param {string} status Current visit lifecycle state.
+ * @returns {boolean} Whether the visit can be finished.
+ */
+export function canFinishConsultation(status) {
+  return status === 'In consultation';
+}
+
+/**
  * Require a refreshed affected set before approving schedule impact.
  * @param {boolean} impactIsFresh Whether the review reflects the current affected set.
  * @returns {boolean} Whether approval can proceed.

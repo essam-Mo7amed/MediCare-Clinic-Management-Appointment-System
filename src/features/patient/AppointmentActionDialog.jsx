@@ -2,19 +2,27 @@ import { useState } from 'react';
 import { Alert, Form, Modal } from 'react-bootstrap';
 import { useDemo } from '@/app/DemoProvider.jsx';
 import { canCancelByPatient } from '@/logic/cancellation.js';
-import { resolveReschedule } from '@/logic/reschedule.js';
+import { canReplaceAppointmentByPatient, resolveReschedule } from '@/logic/reschedule.js';
 import { Button } from '@/components/ui/index.js';
 import { useToast } from '@/hooks/useToast.js';
 import styles from './AppointmentActionDialog.module.css';
 
 export default function AppointmentActionDialog({ action, appointment, onHide }) {
   const [scenario, setScenario] = useState('eligible');
+  const [cutoff, setCutoff] = useState('allowed');
   const [message, setMessage] = useState('');
   const { updateAppointment } = useDemo();
   const { showToast } = useToast();
   const isReschedule = action === 'reschedule';
 
   function confirm() {
+    if (isReschedule) {
+      const currentTime = cutoff === 'late' ? '2026-12-01T10:31:00.000Z' : '2026-12-01T10:30:00.000Z';
+      if (!canReplaceAppointmentByPatient(currentTime, '2026-12-02T10:30:00.000Z')) {
+        setMessage('Self-service rescheduling is unavailable after the cutoff measured from the original start. Your appointment remains unchanged.');
+        return;
+      }
+    }
     if (isReschedule && scenario === 'lost') {
       const result = resolveReschedule(appointment, { start: 'Mon 11:00' }, false);
       setMessage(
@@ -83,6 +91,13 @@ export default function AppointmentActionDialog({ action, appointment, onHide })
         </div>
         {isReschedule ? (
           <>
+            <Form.Group controlId="reschedule-cutoff">
+              <Form.Label>Original-start cutoff</Form.Label>
+              <Form.Select onChange={(event) => { setCutoff(event.target.value); setMessage(''); }} value={cutoff}>
+                <option value="allowed">Exactly 24 hours before original start · allowed</option>
+                <option value="late">One minute after cutoff · denied</option>
+              </Form.Select>
+            </Form.Group>
             <Form.Group controlId="replacement-time">
               <Form.Label>Replacement time</Form.Label>
               <Form.Select
