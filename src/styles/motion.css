@@ -26,6 +26,16 @@
   animation: selected-ring 1.6s ease-out infinite;
 }
 
+.auth-art--animated {
+  animation: auth-gradient 18s ease-in-out infinite alternate;
+}
+
+.auth-ecg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: auth-ecg-draw 2.8s 0.2s ease-out forwards;
+}
+
 .role-tile__glow {
   transition:
     transform 220ms ease,
@@ -76,11 +86,28 @@
   }
 }
 
+@keyframes auth-gradient {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes auth-ecg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing-blobs__blob,
   .landing-ecg__path,
   .booking-preview--enter,
-  .slot-pill--selected::after {
+  .slot-pill--selected::after,
+  .auth-art--animated,
+  .auth-ecg path {
     animation: none;
     opacity: 1;
     stroke-dashoffset: 0;

@@ -1,12 +1,13 @@
 import { ChevronDown, CircleHelp, UserRound } from 'lucide-react';
 import { Dropdown } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import { useDemo } from '@/app/DemoContext.jsx';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import { roles } from '@/app/roles.js';
+import Button from '@/components/ui/Button.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import styles from './TopBar.module.css';
 
-export default function TopBar({ pageTitle, onAboutClick }) {
+export default function TopBar({ pageTitle, onAboutClick, primaryAction }) {
   const navigate = useNavigate();
   const { role, setRole } = useDemo();
 
@@ -31,6 +32,11 @@ export default function TopBar({ pageTitle, onAboutClick }) {
           <CircleHelp aria-hidden="true" size={16} /> Demo
         </button>
         <ThemeToggle />
+        {primaryAction && (
+          <Button onClick={primaryAction.onClick} variant="primary">
+            {primaryAction.label}
+          </Button>
+        )}
         <Dropdown align="end">
           <Dropdown.Toggle
             aria-label={`Switch role. Current role: ${role.label}`}

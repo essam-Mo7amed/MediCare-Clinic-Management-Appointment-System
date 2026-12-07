@@ -1,0 +1,48 @@
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.terms {
+  grid-column: 1 / -1;
+  padding: 1.2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--brand-primary) 5%, var(--surface));
+}
+
+.terms h2 {
+  margin-bottom: 0.8rem;
+  font-size: 1.1rem;
+}
+
+.terms p {
+  margin-bottom: 0.45rem;
+  color: var(--text-muted);
+}
+
+.terms p strong {
+  color: var(--text-primary);
+}
+
+.terms :global(.form-check) {
+  margin-top: 1rem;
+}
+
+.terms :global(.form-check-input) {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+}
+
+.terms :global(.form-check-label) {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+@media (max-width: 575px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

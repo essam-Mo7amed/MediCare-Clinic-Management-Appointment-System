@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useDemo } from '@/app/DemoContext.jsx';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import BookingPreview from './BookingPreview.jsx';
 import HeroSection from './HeroSection.jsx';
 import LandingHeader from './LandingHeader.jsx';

@@ -1,20 +1,24 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { useDemo } from '@/app/DemoContext.jsx';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import { findRole, roles } from '@/app/roles.js';
 import AboutDialog from './AboutDialog.jsx';
 import BottomNav from './BottomNav.jsx';
+import BookingDialog from '@/features/patient/BookingDialog.jsx';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
+import WorkspaceContent from './WorkspaceContent.jsx';
 import styles from './Shell.module.css';
 
 export default function Shell() {
   const { roleId, pageId } = useParams();
   const role = findRole(roleId);
   const page = role.navigation.find((item) => item.id === pageId);
-  const { setRole } = useDemo();
+  const { setRole, bookingOpen, openBooking, closeBooking } = useDemo();
   const [collapsed, setCollapsed] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [selectedDoctor, setSelectedDoctor] = useState(null);
+  const [selectedSlot, setSelectedSlot] = useState('');
 
   useEffect(() => setRole(role.id), [role.id, setRole]);
 
@@ -22,6 +26,18 @@ export default function Shell() {
     return <Navigate replace to={`/workspace/${role.id}/${role.firstPage}`} />;
   }
   if (!page) return <Navigate replace to={`/workspace/${role.id}/${role.firstPage}`} />;
+
+  function bookVisit() {
+    setSelectedDoctor(null);
+    setSelectedSlot(undefined);
+    openBooking();
+  }
+
+  function chooseDoctor(doctor, slot) {
+    setSelectedDoctor(doctor);
+    setSelectedSlot(slot);
+    openBooking();
+  }
 
   return (
     <div className={`${styles.shell} ${collapsed ? styles.collapsed : ''}`}>
@@ -32,22 +48,30 @@ export default function Shell() {
         role={role}
       />
       <div className={styles.mainColumn}>
-        <TopBar onAboutClick={() => setAboutOpen(true)} pageTitle={page.label} />
+        <TopBar
+          onAboutClick={() => setAboutOpen(true)}
+          pageTitle={page.label}
+          primaryAction={
+            role.id === 'patient' ? { label: 'Book a visit', onClick: bookVisit } : undefined
+          }
+        />
         <main className={styles.content}>
-          <section aria-labelledby="workspace-welcome" className={styles.welcome}>
-            <p className={styles.eyebrow}>{role.label}</p>
-            <h2 id="workspace-welcome">Your next step starts here.</h2>
-            <p>{role.description}</p>
-            <div className={styles.feature}>
-              <span>Current section</span>
-              <strong>{page.label}</strong>
-              <p>Use your role navigation to move through the clinic workspace.</p>
-            </div>
-          </section>
+          <WorkspaceContent
+            onBook={bookVisit}
+            onChooseDoctor={chooseDoctor}
+            page={page}
+            role={role}
+          />
         </main>
       </div>
       <BottomNav pageId={pageId} role={role} />
       <AboutDialog onHide={() => setAboutOpen(false)} show={aboutOpen} />
+      <BookingDialog
+        doctor={selectedDoctor}
+        onHide={closeBooking}
+        show={bookingOpen}
+        slot={selectedSlot}
+      />
     </div>
   );
 }

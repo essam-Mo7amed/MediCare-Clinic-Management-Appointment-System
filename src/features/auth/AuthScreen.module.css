@@ -1,0 +1,141 @@
+.screen {
+  display: grid;
+  min-height: calc(100dvh - 88px);
+  grid-template-columns: minmax(0, 0.9fr) minmax(25rem, 1.1fr);
+}
+
+.formSide {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+}
+
+.formCard {
+  width: min(100%, 31rem);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-feature);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+}
+
+.welcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+  color: var(--brand-primary);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.formCard h1 {
+  margin-bottom: 0.4rem;
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  line-height: 1.03;
+}
+
+.subtitle {
+  margin-bottom: 1.4rem;
+  color: var(--text-muted);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: 1.35rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--text-muted) 6%, var(--surface));
+}
+
+.segmented button {
+  min-height: 40px;
+  padding-inline: 0.25rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--text-muted);
+  font: 700 0.78rem var(--font-body);
+  cursor: pointer;
+}
+
+.segmented .segmentActive {
+  background: var(--surface);
+  box-shadow: 0 2px 8px rgb(11 42 44 / 8%);
+  color: var(--brand-primary);
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.passwordWrap {
+  position: relative;
+}
+
+.passwordWrap input {
+  padding-inline-end: 3.25rem;
+}
+
+.showPassword {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.25rem;
+  display: grid;
+  width: 42px;
+  place-items: center;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.showPassword:hover {
+  color: var(--brand-primary);
+}
+
+.submit {
+  min-height: 50px;
+  margin-top: 0.25rem;
+}
+
+.recoverLink {
+  display: block;
+  margin: 0.8rem auto 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.genericHelp,
+.disclosure {
+  margin: 1rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.disclosure {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 850px) {
+  .screen {
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formSide {
+    padding: 1.5rem var(--page-gutter) 3rem;
+  }
+}
