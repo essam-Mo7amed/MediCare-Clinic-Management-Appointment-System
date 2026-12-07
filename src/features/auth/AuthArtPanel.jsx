@@ -3,7 +3,7 @@ import styles from './AuthArtPanel.module.css';
 
 export default function AuthArtPanel() {
   return (
-    <section aria-label="MediCare access" className={`${styles.art} auth-art--animated`}>
+    <section aria-label="MediCare access" className={styles.art}>
       <div aria-hidden="true" className={styles.artGlow} />
       <div className={styles.content}>
         <span className={styles.icon}>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Form, Modal } from 'react-bootstrap';
 import FormField from '@/components/ui/FormField.jsx';
+import styles from './ProfileCompletionDialog.module.css';
 
 export default function ProfileCompletionDialog({ onHide, onSave, show }) {
   const [fullName, setFullName] = useState('');
@@ -24,12 +25,12 @@ export default function ProfileCompletionDialog({ onHide, onSave, show }) {
       onHide={onHide}
       show={show}
     >
-      <Form onSubmit={submit}>
+      <Form className={styles.form} onSubmit={submit}>
         <Modal.Header closeButton>
           <Modal.Title id="profile-completion-title">Complete your profile</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <p id="profile-completion-help">
+          <p className={styles.help} id="profile-completion-help">
             Your name is collected after the simulated account step, not during registration.
           </p>
           <FormField error={error} id="profile-completion-name" label="Full name" required>

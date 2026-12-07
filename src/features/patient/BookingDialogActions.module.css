@@ -1,0 +1,19 @@
+.scenarios,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+@media (max-width: 575px) {
+  .scenarios,
+  .controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .controls > button {
+    flex: 1;
+  }
+}

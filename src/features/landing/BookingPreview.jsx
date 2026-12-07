@@ -59,7 +59,7 @@ export default function BookingPreview() {
             return (
               <button
                 aria-pressed={selected}
-                className={`${styles.time} ${selected ? `${styles.timeSelected} slot-pill--selected` : ''}`}
+                className={`${styles.time} ${selected ? styles.timeSelected : ''}`}
                 key={time}
                 onClick={() => selectTime(time)}
                 type="button"

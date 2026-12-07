@@ -80,7 +80,7 @@
 }
 
 .roleMenu :global(.dropdown-item) {
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 0.65rem;
   color: var(--text-primary);
 }
@@ -91,7 +91,7 @@
   font-weight: 700;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1000px) {
   .topbar {
     position: relative;
     min-height: auto;
@@ -116,5 +116,9 @@
     gap: 0.3rem;
     padding-inline: 0.55rem;
     font-size: 0.8rem;
+  }
+
+  .roleToggle span {
+    display: none;
   }
 }

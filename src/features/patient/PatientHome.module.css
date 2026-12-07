@@ -91,9 +91,7 @@
   background: var(--surface);
   color: var(--text-primary);
   text-decoration: none;
-  transition:
-    transform 170ms ease,
-    border-color 170ms ease;
+  transition: transform 170ms ease;
 }
 
 .linkRow:hover {

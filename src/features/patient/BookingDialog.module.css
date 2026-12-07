@@ -77,14 +77,6 @@
   padding: 1rem 1.5rem 1.25rem;
 }
 
-.scenarios,
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-
 @media (max-width: 575px) {
   .dialog {
     margin: 0.5rem;
@@ -107,13 +99,4 @@
     align-items: stretch;
   }
 
-  .scenarios,
-  .controls {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .controls > button {
-    flex: 1;
-  }
 }

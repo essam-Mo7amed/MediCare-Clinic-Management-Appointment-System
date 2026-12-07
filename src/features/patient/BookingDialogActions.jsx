@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/index.js';
-import styles from './BookingDialog.module.css';
+import styles from './BookingDialogActions.module.css';
 
 export default function BookingDialogActions({ flow, onConfirm, onContinue }) {
   return (

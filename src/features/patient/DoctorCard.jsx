@@ -36,7 +36,7 @@ export default function DoctorCard({ doctor, onBook, selectedSlot, onSelectSlot 
           {doctor.slots.map((slot) => (
             <button
               aria-pressed={selectedSlot === slot}
-              className={`${styles.slot} ${selectedSlot === slot ? styles.selected : ''} ${selectedSlot === slot ? 'slot-pill--selected' : ''}`}
+              className={`${styles.slot} ${selectedSlot === slot ? styles.selected : ''}`}
               key={slot}
               onClick={() => onSelectSlot(slot)}
               type="button"

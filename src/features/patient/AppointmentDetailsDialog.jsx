@@ -33,7 +33,7 @@ export default function AppointmentDetailsDialog({ appointment, onHide }) {
               <div><dt>Visit type</dt><dd>{appointment.type}</dd></div>
               <div><dt>Scheduled time</dt><dd>{appointment.start}–{appointment.end}</dd></div>
               <div><dt>Saved scheduled fee</dt><dd>{appointment.fee} EGP · not a payment</dd></div>
-              <div><dt>Visit status</dt><dd>{visit?.status ?? 'Not started'}</dd></div>
+              <div><dt>Visit status</dt><dd><StatusBadge status={visit?.status ?? 'Not started'} /></dd></div>
               <div><dt>Actual arrival</dt><dd>{visit?.actualArrival ?? 'Not recorded'}</dd></div>
               <div><dt>Actual consultation</dt><dd>{visit?.actualStart ? `${visit.actualStart}${visit.actualEnd ? `–${visit.actualEnd}` : ''}` : 'Not started'}</dd></div>
             </dl>

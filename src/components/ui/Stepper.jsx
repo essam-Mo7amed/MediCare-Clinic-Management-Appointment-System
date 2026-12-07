@@ -2,12 +2,12 @@ import { Check } from 'lucide-react';
 import styles from './Stepper.module.css';
 
 export default function Stepper({ activeStep, steps, title = 'Progress' }) {
-  const progress = steps.length > 1 ? (activeStep / (steps.length - 1)) * 100 : 0;
+  const progress = steps.length > 1 ? activeStep / (steps.length - 1) : 0;
 
   return (
     <nav aria-label={title} className={styles.stepper}>
       <span aria-hidden="true" className={styles.track}>
-        <span className={styles.progress} style={{ '--progress': `${progress}%` }} />
+        <span className={styles.progress} style={{ '--progress': progress }} />
       </span>
       <ol>
         {steps.map((step, index) => {

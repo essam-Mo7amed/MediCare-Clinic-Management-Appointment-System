@@ -3,7 +3,6 @@
   min-height: 100vh;
   grid-template-columns: 264px minmax(0, 1fr);
   background: var(--page-background);
-  transition: background-color 300ms ease;
 }
 
 .collapsed {

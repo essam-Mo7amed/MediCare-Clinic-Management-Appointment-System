@@ -12,12 +12,21 @@
   color: var(--text-primary);
   font: 700 0.9rem var(--font-body);
   cursor: pointer;
-  transition:
-    transform 180ms ease,
-    background-color 300ms ease;
+  transition: transform 180ms ease;
 }
 
 .toggle:hover {
   transform: translateY(-2px);
   background: var(--surface);
+}
+
+@media (max-width: 390px) {
+  .toggle {
+    min-width: 44px;
+    padding-inline: 0.6rem;
+  }
+
+  .toggle span {
+    display: none;
+  }
 }
