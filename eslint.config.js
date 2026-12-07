@@ -6,7 +6,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['legacy/**', 'dist/**', 'node_modules/**'],
+    ignores: ['dist/**', 'node_modules/**'],
   },
   js.configs.recommended,
   {
