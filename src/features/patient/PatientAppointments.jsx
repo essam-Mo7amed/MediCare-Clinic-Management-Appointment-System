@@ -3,11 +3,13 @@ import { CalendarDays, Clock3 } from 'lucide-react';
 import { Button, Card, EmptyState, StatusBadge } from '@/components/ui/index.js';
 import { useDemo } from '@/app/DemoProvider.jsx';
 import AppointmentActionDialog from './AppointmentActionDialog.jsx';
+import AppointmentDetailsDialog from './AppointmentDetailsDialog.jsx';
 import styles from './PatientAppointments.module.css';
 
 export default function PatientAppointments({ onBook }) {
   const { appointments } = useDemo();
   const [selected, setSelected] = useState(null);
+  const [detailsAppointment, setDetailsAppointment] = useState(null);
   const [action, setAction] = useState(null);
 
   function openAction(item, nextAction) {
@@ -51,16 +53,21 @@ export default function PatientAppointments({ onBook }) {
                     evidence of payment
                   </span>
                 </div>
-                {canChange && (
-                  <div className={styles.actions}>
+                <div className={styles.actions}>
+                  <Button onClick={() => setDetailsAppointment(item)} variant="quiet">
+                    View details
+                  </Button>
+                  {canChange && (
                     <Button onClick={() => openAction(item, 'reschedule')} variant="secondary">
                       Reschedule
                     </Button>
+                  )}
+                  {canChange && (
                     <Button onClick={() => openAction(item, 'cancel')} variant="quiet">
                       Cancel
                     </Button>
-                  </div>
-                )}
+                  )}
+                </div>
               </Card>
             );
           })}
@@ -77,6 +84,7 @@ export default function PatientAppointments({ onBook }) {
         />
       )}
       <AppointmentActionDialog action={action} appointment={selected} onHide={closeAction} />
+      <AppointmentDetailsDialog appointment={detailsAppointment} onHide={() => setDetailsAppointment(null)} />
     </div>
   );
 }
