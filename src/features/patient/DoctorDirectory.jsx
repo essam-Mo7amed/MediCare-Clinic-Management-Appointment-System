@@ -74,9 +74,7 @@ export default function DoctorDirectory({ onChooseDoctor }) {
             <DoctorCard
               doctor={doctor}
               key={doctor.name}
-              onBook={() =>
-                onChooseDoctor(doctor, slotByDoctor[doctor.name] ?? doctor.slots[0] ?? '')
-              }
+              onBook={onChooseDoctor ? () => onChooseDoctor(doctor, slotByDoctor[doctor.name] ?? doctor.slots[0] ?? '') : undefined}
               onSelectSlot={(slot) => selectSlot(doctor.name, slot)}
               selectedSlot={slotByDoctor[doctor.name] ?? doctor.slots[0] ?? ''}
             />

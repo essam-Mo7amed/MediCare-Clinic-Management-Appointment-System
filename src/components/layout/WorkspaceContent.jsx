@@ -25,10 +25,13 @@ import ManagerSettings from '@/features/manager/ManagerSettings.jsx';
 import styles from './WorkspaceContent.module.css';
 
 export default function WorkspaceContent({ onBook, onBookFollowup, onChooseDoctor, page, role }) {
+  if (page.id === 'directory') {
+    return <DoctorDirectory onChooseDoctor={role.id === 'doctor' ? undefined : onChooseDoctor} />;
+  }
+
   if (role.id === 'patient') {
     if (page.id === 'home') return <PatientHome onBook={onBook} onBookFollowup={onBookFollowup} />;
     if (page.id === 'access') return <AuthScreen />;
-    if (page.id === 'directory') return <DoctorDirectory onChooseDoctor={onChooseDoctor} />;
     if (page.id === 'appointments') return <PatientAppointments onBook={onBook} />;
     if (page.id === 'records') return <PatientRecords />;
     if (page.id === 'inbox') return <PatientInbox />;

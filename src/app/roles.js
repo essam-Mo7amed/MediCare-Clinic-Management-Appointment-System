@@ -22,6 +22,7 @@ export const roles = [
     navigation: [
       { id: 'desk', label: 'Check-in desk', icon: 'PanelsTopLeft', group: 'Care' },
       { id: 'registration', label: 'Register & book', icon: 'UserRoundPlus', group: 'Care' },
+      { id: 'directory', label: 'Find a doctor', icon: 'Search', group: 'Care' },
       { id: 'appointments', label: 'Appointments', icon: 'CalendarDays', group: 'Care' },
       { id: 'waiting', label: 'Waiting list', icon: 'ClipboardList', group: 'Care' },
       { id: 'contact', label: 'Contact work', icon: 'MessagesSquare', group: 'Operations' },
@@ -36,6 +37,7 @@ export const roles = [
     firstPage: 'doctorSchedule',
     navigation: [
       { id: 'doctorSchedule', label: 'My schedule', icon: 'CalendarDays' },
+      { id: 'directory', label: 'Find a doctor', icon: 'Search' },
       { id: 'consultations', label: 'Consultations', icon: 'Stethoscope' },
       { id: 'clinical', label: 'Notes & prescriptions', icon: 'FileHeart' },
       { id: 'followup', label: 'Follow-up', icon: 'ClipboardPlus' },
@@ -51,6 +53,7 @@ export const roles = [
       { id: 'operations', label: 'Overview', icon: 'ChartNoAxesCombined', group: 'Operations' },
       { id: 'desk', label: 'Appointment desk', icon: 'PanelsTopLeft', group: 'Care' },
       { id: 'appointments', label: 'Appointments', icon: 'CalendarDays', group: 'Care' },
+      { id: 'directory', label: 'Find a doctor', icon: 'Search', group: 'Care' },
       { id: 'waiting', label: 'Waiting list', icon: 'ClipboardList', group: 'Care' },
       {
         id: 'managerSchedule',

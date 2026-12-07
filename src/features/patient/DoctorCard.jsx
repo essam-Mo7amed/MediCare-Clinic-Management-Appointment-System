@@ -49,14 +49,16 @@ export default function DoctorCard({ doctor, onBook, selectedSlot, onSelectSlot 
         <p className={styles.noSlots}>No published times are shown.</p>
       )}
       <p className={styles.disclosure}>A shown time is not a reservation.</p>
-      <Button
-        className={styles.bookButton}
-        disabled={doctor.fee == null}
-        onClick={onBook}
-        variant="primary"
-      >
-        Choose doctor <ArrowRight aria-hidden="true" size={17} />
-      </Button>
+      {onBook && (
+        <Button
+          className={styles.bookButton}
+          disabled={doctor.fee == null}
+          onClick={onBook}
+          variant="primary"
+        >
+          Choose doctor <ArrowRight aria-hidden="true" size={17} />
+        </Button>
+      )}
     </Card>
   );
 }
