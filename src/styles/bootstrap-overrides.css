@@ -45,6 +45,14 @@
     transform 180ms ease;
 }
 
+.modal-header .btn-close,
+.offcanvas-header .btn-close {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+}
+
 .btn:hover:not(:disabled) {
   transform: translateY(-2px);
 }
