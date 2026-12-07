@@ -92,6 +92,48 @@ export function hasScheduleConflict(proposed, appointments) {
   });
 }
 
+/**
+ * Check overlap for the weekly weekday/time labels used by the local demo.
+ * @param {{patient: string, doctor: string, start: string, end: string}} proposed Proposed demo appointment.
+ * @param {Array<{patient: string, doctor: string, start: string, end: string, status: string}>} appointments Existing demo appointments.
+ * @returns {boolean} Whether an active appointment overlaps for the same doctor or patient.
+ */
+export function hasDemoScheduleConflict(proposed, appointments) {
+  const proposedInterval = parseDemoInterval(proposed.start, proposed.end);
+  if (!proposedInterval) return false;
+  const week = 7 * 24 * 60;
+
+  return appointments.some((appointment) => {
+    if (!['Confirmed', 'Checked in'].includes(appointment.status)) return false;
+    if (appointment.doctor !== proposed.doctor && appointment.patient !== proposed.patient) return false;
+    const interval = parseDemoInterval(appointment.start, appointment.end);
+    if (!interval) return false;
+    return [-week, 0, week].some((offset) =>
+      proposedInterval.start < interval.end + offset && interval.start + offset < proposedInterval.end,
+    );
+  });
+}
+
+function parseDemoInterval(start, end) {
+  const startMinutes = parseDemoTime(start);
+  const endMinutes = parseDemoTime(end, start);
+  if (startMinutes === null || endMinutes === null) return null;
+  const adjustedEnd = endMinutes <= startMinutes ? endMinutes + 24 * 60 : endMinutes;
+  return { start: startMinutes, end: adjustedEnd };
+}
+
+function parseDemoTime(value, reference = '') {
+  if (typeof value !== 'string') return null;
+  const match = /^(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+)?(\d{1,2}):(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const day = match[1] ?? /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+/.exec(reference)?.[1];
+  const hour = Number(match[2]);
+  const minute = Number(match[3]);
+  const dayIndex = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(day);
+  if (dayIndex < 0 || hour > 23 || minute > 59) return null;
+  return dayIndex * 24 * 60 + hour * 60 + minute;
+}
+
 function toDate(value) {
   if (value === null || value === undefined || value === '') return null;
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);

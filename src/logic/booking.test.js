@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateAppointmentEnd,
+  hasDemoScheduleConflict,
   hasScheduleConflict,
   intervalsOverlap,
   isBookingSlotEligible,
@@ -78,5 +79,18 @@ describe('half-open overlap rules', () => {
       ]),
     ).toBe(true);
     expect(hasScheduleConflict(proposed, [{ ...existing, status: 'Cancelled' }])).toBe(false);
+  });
+});
+
+describe('demo schedule conflicts', () => {
+  const appointments = [
+    { patient: 'Mariam Hassan', doctor: 'Dr. Yasmine Karim', start: 'Sun 10:30', end: '11:00', status: 'Confirmed' },
+    { patient: 'Omar Ali', doctor: 'Dr. Ahmed Ali', start: 'Sun 11:15', end: '11:45', status: 'Confirmed' },
+  ];
+
+  it('rejects doctor or patient overlaps while allowing touching intervals', () => {
+    expect(hasDemoScheduleConflict({ patient: 'Other', doctor: 'Dr. Yasmine Karim', start: 'Sun 10:45', end: '11:15' }, appointments)).toBe(true);
+    expect(hasDemoScheduleConflict({ patient: 'Mariam Hassan', doctor: 'Other', start: 'Sun 10:30', end: '11:00' }, appointments)).toBe(true);
+    expect(hasDemoScheduleConflict({ patient: 'Other', doctor: 'Dr. Yasmine Karim', start: 'Sun 11:00', end: '11:30' }, appointments)).toBe(false);
   });
 });

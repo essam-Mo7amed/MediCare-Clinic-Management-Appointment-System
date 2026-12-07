@@ -3,7 +3,7 @@ import { Alert, Modal } from 'react-bootstrap';
 import { CheckCircle2 } from 'lucide-react';
 import { useDemo } from '@/app/DemoProvider.jsx';
 import { useBookingFlow } from '@/hooks/useBookingFlow.js';
-import { isBookingSlotEligible } from '@/logic/booking.js';
+import { hasDemoScheduleConflict, isBookingSlotEligible } from '@/logic/booking.js';
 import { Stepper } from '@/components/ui/index.js';
 import BookingStepDetails from './BookingStepDetails.jsx';
 import BookingStepDoctor from './BookingStepDoctor.jsx';
@@ -23,7 +23,7 @@ export default function BookingDialog({
 }) {
   const flow = useBookingFlow();
   const { reset, updateField } = flow;
-  const { role, data, addAppointment, updateFollowup } = useDemo();
+  const { role, data, appointments, addAppointment, updateFollowup } = useDemo();
   const firstField = useRef(null);
   const previousShow = useRef(false);
   const submitLock = useRef(false);
@@ -90,14 +90,21 @@ export default function BookingDialog({
       flow.showConflict('Review and accept the current fee and terms before confirming.');
       return;
     }
+    const patient = followupRecommendation?.patient ?? (isStaff ? flow.values.patient.trim() : 'Mariam Hassan');
+    const start = flow.values.slot;
+    const end = getEndTime(start, duration);
+    if (hasDemoScheduleConflict({ patient, doctor: doctor.name, start, end }, appointments)) {
+      flow.showConflict('Conflict: this doctor or patient already has an overlapping appointment. Choose another published time; no booking was created.');
+      return;
+    }
     submitLock.current = true;
     const appointment = {
       ref: `DEMO-${String(Date.now()).slice(-5)}`,
-      patient: followupRecommendation?.patient ?? (isStaff ? flow.values.patient.trim() : 'Mariam Hassan'),
+      patient,
       doctor: doctor.name,
       type: flow.values.type,
-      start: flow.values.slot,
-      end: getEndTime(flow.values.slot, duration),
+      start,
+      end,
       status: 'Confirmed',
       fee,
       ...(followupRecommendation ? { followupRef: followupRecommendation.ref } : {}),
