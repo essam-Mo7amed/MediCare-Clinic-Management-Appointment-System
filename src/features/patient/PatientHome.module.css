@@ -62,7 +62,8 @@
 
 .arrowLink {
   display: grid;
-  width: 42px;
+  width: 44px;
+  min-height: 44px;
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
