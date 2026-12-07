@@ -93,6 +93,7 @@ export const demoData = {
   clinicalRecords: [],
   followups: [],
   finance: {
+    scheduledFee: 500,
     charge: 500,
     collection: 300,
     refund: 100,

@@ -13,6 +13,8 @@ const initial = {
   break: '13:00–14:00',
   minimumNoticeHours: '2',
   horizonDays: '30',
+  consultationDurationMinutes: '30',
+  followupDurationMinutes: '15',
   currency: 'EGP',
 };
 
@@ -48,6 +50,8 @@ export default function ManagerSettings() {
           <FormField id="setting-break" label="Break"><Form.Control onChange={(event) => update('break', event.target.value)} value={values.break} /></FormField>
           <FormField error={errors.minimumNoticeHours} id="setting-notice" label="Minimum notice (hours)" required><Form.Control aria-invalid={Boolean(errors.minimumNoticeHours)} min="0" onChange={(event) => update('minimumNoticeHours', event.target.value)} type="number" value={values.minimumNoticeHours} /></FormField>
           <FormField error={errors.horizonDays} id="setting-horizon" label="Maximum booking horizon (days)" required><Form.Control aria-invalid={Boolean(errors.horizonDays)} min="1" onChange={(event) => update('horizonDays', event.target.value)} type="number" value={values.horizonDays} /></FormField>
+          <FormField error={errors.consultationDurationMinutes} id="setting-consultation-duration" label="Consultation duration (minutes)" required><Form.Control min="5" onChange={(event) => update('consultationDurationMinutes', event.target.value)} step="5" type="number" value={values.consultationDurationMinutes} /></FormField>
+          <FormField error={errors.followupDurationMinutes} id="setting-followup-duration" label="Follow-up duration (minutes)" required><Form.Control min="5" onChange={(event) => update('followupDurationMinutes', event.target.value)} step="5" type="number" value={values.followupDurationMinutes} /></FormField>
           <FormField id="setting-grid" hint="The slot grid is 5 minutes in this interface example." label="Booking grid">
             <Form.Control aria-readonly="true" readOnly value="5 minutes" />
           </FormField>

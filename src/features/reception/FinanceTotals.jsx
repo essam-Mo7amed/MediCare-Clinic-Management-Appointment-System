@@ -7,6 +7,7 @@ export default function FinanceTotals({ finance }) {
   return (
     <>
       <div className={styles.metrics}>
+        <MetricTile detail="Saved at booking; not a charge" label="Scheduled fee snapshot" value={`${finance.scheduledFee ?? 0} EGP`} />
         <MetricTile detail="Saved visit terms are not payment" label="Completed-visit charge" value={`${finance.charge} EGP`} />
         <MetricTile detail="Manual collection entries" label="Recorded collections" value={`${finance.collection} EGP`} />
         <MetricTile detail="Original entry retained" label="Refunds and reversals" value={`${finance.refund} EGP`} />
