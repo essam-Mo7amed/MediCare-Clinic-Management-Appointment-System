@@ -18,13 +18,13 @@ export default function Consultations() {
       showToast(anotherVisitInProgress ? 'Another consultation is in progress. Finish it before starting a new one.' : 'A consultation may start only from Checked in.', 'error');
       return;
     }
-    updateVisit(visit.appointmentRef, { status: 'In consultation', actualStart: '10:30' });
+    updateVisit(visit.appointmentRef, { status: 'In consultation', actualStart: getLocalTime() });
     showToast('Consultation started in the local demo. The appointment time was not changed.', 'success');
   }
 
   function finish(visit) {
     if (!canFinishConsultation(visit.status)) return;
-    updateVisit(visit.appointmentRef, { status: 'Finished', actualEnd: '11:00' });
+    updateVisit(visit.appointmentRef, { status: 'Finished', actualEnd: getLocalTime() });
     const appointment = appointments.find((item) => item.ref === visit.appointmentRef);
     if (appointment?.followupRef) updateFollowup(appointment.followupRef, { status: 'Completed' });
     showToast('Visit finished. Clinical notes remain a separate lifecycle and still need explicit finalization.', 'success');
@@ -58,4 +58,12 @@ export default function Consultations() {
       )}
     </div>
   );
+}
+
+function getLocalTime() {
+  return new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date());
 }
