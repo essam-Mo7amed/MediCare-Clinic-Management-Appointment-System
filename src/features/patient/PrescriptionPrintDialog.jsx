@@ -1,7 +1,10 @@
 import { Button, Modal } from 'react-bootstrap';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import styles from './PrescriptionPrintDialog.module.css';
 
 export default function PrescriptionPrintDialog({ show, onHide }) {
+  const { data } = useDemo();
+  const preview = data.prescriptionPrintPreview;
   function printPreview() {
     window.print();
   }
@@ -29,26 +32,26 @@ export default function PrescriptionPrintDialog({ show, onHide }) {
           <dl>
             <div>
               <dt>Patient</dt>
-              <dd>Synthetic demo patient</dd>
+              <dd>{preview.patient}</dd>
             </div>
             <div>
               <dt>Doctor</dt>
-              <dd>Synthetic author placeholder</dd>
+              <dd>{data.doctors[0].name}</dd>
             </div>
             <div>
               <dt>Issue date</dt>
-              <dd>Example date</dd>
+              <dd>{preview.issueDate}</dd>
             </div>
             <div>
               <dt>Version and status</dt>
-              <dd>Example · Draft (not patient-visible)</dd>
+              <dd>{preview.versionStatus}</dd>
             </div>
           </dl>
           <section>
             <h2>Instructions</h2>
-            <p>No real medication or instructions are included.</p>
+            <p>{preview.instructions}</p>
           </section>
-          <footer>For interface review only · no clinical content saved</footer>
+          <footer>{preview.footer}</footer>
         </article>
       </Modal.Body>
       <Modal.Footer>

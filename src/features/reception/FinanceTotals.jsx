@@ -15,7 +15,7 @@ export default function FinanceTotals({ finance }) {
       </div>
       <Card className={styles.example}>
         <strong>How the totals work</strong>
-        <p>500 EGP charge − 300 collection + 100 refund = 200 EGP net collection and 300 EGP outstanding.</p>
+        <p>{finance.charge} EGP charge − {finance.collection} collection + {finance.refund} refund = {totals.netCollection} EGP net collection and {totals.balance} EGP outstanding.</p>
       </Card>
       <Card className={styles.history} title="Entry history">
         {finance.collections.map((entry, index) => (

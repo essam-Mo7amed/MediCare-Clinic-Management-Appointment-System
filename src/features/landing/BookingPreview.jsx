@@ -1,14 +1,16 @@
 import { CalendarDays, Check, Clock3 } from 'lucide-react';
 import { useState } from 'react';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import DoctorSummary from './DoctorSummary.jsx';
 import styles from './BookingPreview.module.css';
 
-const days = ['Sun', 'Mon', 'Tue', 'Wed'];
-const times = ['10:30', '11:00', '11:30', '12:00', '12:30', '13:00'];
-
 export default function BookingPreview() {
-  const [selectedDay, setSelectedDay] = useState('Sun');
-  const [selectedTime, setSelectedTime] = useState('10:30');
+  const { data } = useDemo();
+  const days = data.landingPreview.days;
+  const times = data.landingPreview.times;
+  const doctor = data.doctors[0];
+  const [selectedDay, setSelectedDay] = useState(days[0]);
+  const [selectedTime, setSelectedTime] = useState(times[0]);
   const [booked, setBooked] = useState(false);
 
   function selectTime(time) {
@@ -73,12 +75,12 @@ export default function BookingPreview() {
 
       <div className={styles.visitDetails}>
         <div>
-          <span className={styles.consultation}>Consultation, 30 min</span>
+          <span className={styles.consultation}>Consultation, {data.settings.consultationDurationMinutes} min</span>
           <span className={styles.visitTime}>
             <Clock3 aria-hidden="true" size={14} /> {selectedDay} at {selectedTime}
           </span>
         </div>
-        <strong>500 EGP</strong>
+        <strong>{doctor.fee} EGP</strong>
       </div>
 
       <button

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Form } from 'react-bootstrap';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import { useToast } from '@/hooks/useToast.js';
 import { validateSettings } from '@/logic/clinical.js';
 import { Button, Card } from '@/components/ui/index.js';
@@ -7,19 +8,9 @@ import FormField from '@/components/ui/FormField.jsx';
 import ManagerStaffAdmin from './ManagerStaffAdmin.jsx';
 import styles from './ManagerSettings.module.css';
 
-const initial = {
-  timeZone: 'Africa/Cairo',
-  workingHours: 'Sun–Thu · 09:00–17:00',
-  break: '13:00–14:00',
-  minimumNoticeHours: '2',
-  horizonDays: '30',
-  consultationDurationMinutes: '30',
-  followupDurationMinutes: '15',
-  currency: 'EGP',
-};
-
 export default function ManagerSettings() {
-  const [values, setValues] = useState(initial);
+  const { data } = useDemo();
+  const [values, setValues] = useState(data.settings);
   const [errors, setErrors] = useState({});
   const { showToast } = useToast();
 

@@ -32,7 +32,9 @@ export default function BookingDialog({
     initialDoctor ??
     data.doctors[0];
   const isFollowup = Boolean(followupRecommendation);
-  const duration = isFollowup ? followupRecommendation.durationMinutes : flow.values.type === 'Follow-up' ? 15 : 30;
+  const duration = isFollowup
+    ? followupRecommendation.durationMinutes
+    : Number(flow.values.type === 'Follow-up' ? data.settings.followupDurationMinutes : data.settings.consultationDurationMinutes);
   const fee = isFollowup ? followupRecommendation.fee : flow.values.type === 'Follow-up' ? doctor?.followupFee : doctor?.fee;
   const isStaff = role.id !== 'patient';
 
@@ -43,10 +45,10 @@ export default function BookingDialog({
       updateField('doctor', followupRecommendation?.doctor ?? initialDoctor?.name ?? data.doctors[0].name);
       updateField('slot', initialSlot || data.doctors.find((item) => item.name === (followupRecommendation?.doctor ?? initialDoctor?.name))?.slots[0] || data.doctors[0].slots[0]);
       updateField('type', isFollowup ? 'Follow-up' : 'Consultation');
-      updateField('patient', followupRecommendation?.patient ?? (patientName || (role.id === 'patient' ? 'Mariam Hassan' : '')));
+      updateField('patient', followupRecommendation?.patient ?? (patientName || (role.id === 'patient' ? data.defaultPatientName : '')));
     }
     previousShow.current = show;
-  }, [data.doctors, followupRecommendation, initialDoctor, initialSlot, isFollowup, patientName, reset, role.id, show, updateField]);
+  }, [data.defaultPatientName, data.doctors, followupRecommendation, initialDoctor, initialSlot, isFollowup, patientName, reset, role.id, show, updateField]);
 
   function advance() {
     if (flow.blocked) return;
@@ -72,8 +74,8 @@ export default function BookingDialog({
     }
     if (
       !isBookingSlotEligible({
-        now: '2026-12-01T10:30:00.000Z',
-        start: getDemoBoundaryStart(flow.values.boundary),
+        now: data.bookingExamples.now,
+        start: getDemoBoundaryStart(flow.values.boundary, data.bookingExamples.boundaryStarts),
         durationMinutes: duration,
       })
     ) {
@@ -90,7 +92,7 @@ export default function BookingDialog({
       flow.showConflict('Review and accept the current fee and terms before confirming.');
       return;
     }
-    const patient = followupRecommendation?.patient ?? (isStaff ? flow.values.patient.trim() : 'Mariam Hassan');
+    const patient = followupRecommendation?.patient ?? (isStaff ? flow.values.patient.trim() : data.defaultPatientName);
     const start = flow.values.slot;
     const end = getDemoEndTime(start, duration);
     if (hasDemoScheduleConflict({ patient, doctor: doctor.name, start, end }, appointments)) {
@@ -154,7 +156,9 @@ export default function BookingDialog({
         )}
         {flow.step === 0 && (
           <BookingStepDoctor
+            boundaryOptions={data.bookingExamples.boundaryOptions}
             doctors={data.doctors}
+            duration={duration}
             firstField={firstField}
             followupDoctor={isFollowup && role.id === 'patient' ? followupRecommendation.doctor : undefined}
             followupEligible={isFollowup && role.id === 'patient'}

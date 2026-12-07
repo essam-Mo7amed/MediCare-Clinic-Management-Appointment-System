@@ -14,7 +14,8 @@ const sections = [
 ];
 
 export default function ClinicalNoteEditor({ visit }) {
-  const { clinicalRecords, updateClinicalRecord } = useDemo();
+  const { data, clinicalRecords, updateClinicalRecord } = useDemo();
+  const author = data.doctors[0].name;
   const { showToast } = useToast();
   const record = clinicalRecords.find((item) => item.appointmentRef === visit.appointmentRef);
   const values = record?.sections ?? { symptoms: '', diagnosis: '', treatment: '' };
@@ -29,7 +30,7 @@ export default function ClinicalNoteEditor({ visit }) {
     const nextSections = { ...values, [section]: { ...values[section], ...changes } };
     updateClinicalRecord(visit.appointmentRef, {
       status: 'Draft',
-      author: 'Dr. Yasmine Karim',
+      author,
       sections: nextSections,
       amendments: record?.amendments ?? [],
     });
@@ -42,7 +43,7 @@ export default function ClinicalNoteEditor({ visit }) {
       setErrors(Object.fromEntries(validationErrors.map((item) => [item.field, item.message])));
       return;
     }
-    updateClinicalRecord(visit.appointmentRef, { status: 'Finalized', author: 'Dr. Yasmine Karim', sections: values, amendments: record?.amendments ?? [] });
+    updateClinicalRecord(visit.appointmentRef, { status: 'Finalized', author, sections: values, amendments: record?.amendments ?? [] });
     showToast('Note finalized in the local demo. The original is preserved; no clinical record was saved or released.', 'success');
   }
 
@@ -53,7 +54,7 @@ export default function ClinicalNoteEditor({ visit }) {
       return;
     }
     updateClinicalRecord(visit.appointmentRef, {
-      amendments: [...(record?.amendments ?? []), { author: 'Dr. Yasmine Karim', reason: amendmentReason.trim(), createdAt: 'Example time' }],
+      amendments: [...(record?.amendments ?? []), { author, reason: amendmentReason.trim(), createdAt: 'Example time' }],
     });
     setAmendmentOpen(false);
     setAmendmentReason('');

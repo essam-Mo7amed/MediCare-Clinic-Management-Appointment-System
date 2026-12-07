@@ -3,7 +3,9 @@ import FormField from '@/components/ui/FormField.jsx';
 import styles from './BookingStepDoctor.module.css';
 
 export default function BookingStepDoctor({
+  boundaryOptions,
   doctors,
+  duration,
   firstField,
   followupDoctor,
   followupEligible = false,
@@ -34,7 +36,7 @@ export default function BookingStepDoctor({
       </FormField>
       <FormField id="booking-type" label="Appointment type" required>
         <Form.Select disabled={followupEligible} onChange={(event) => onChange('type', event.target.value)} value={values.type}>
-          {followupEligible ? <option value="Follow-up">Follow-up · 15 min</option> : <option value="Consultation">Consultation · 30 min</option>}
+          {followupEligible ? <option value="Follow-up">Follow-up · {duration} min</option> : <option value="Consultation">Consultation · {duration} min</option>}
         </Form.Select>
       </FormField>
       <FormField id="booking-slot" label="Published time" required>
@@ -51,11 +53,7 @@ export default function BookingStepDoctor({
           onChange={(event) => onChange('boundary', event.target.value)}
           value={values.boundary}
         >
-          <option value="standard">Ordinary eligible-slot example</option>
-          <option value="early">10:30 now → 11:00 start (30 minutes; rejected)</option>
-          <option value="minimum">10:30 now → 12:30 start (exactly 2 hours; eligible)</option>
-          <option value="horizon">Exactly 30 × 24 hours (inclusive; eligible)</option>
-          <option value="beyond">30 days + 5 minutes (outside the horizon)</option>
+          {boundaryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </Form.Select>
       </FormField>
       <div className={styles.boundary}>

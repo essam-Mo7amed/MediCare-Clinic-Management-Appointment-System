@@ -99,8 +99,9 @@ describe('demo schedule conflicts', () => {
 
 describe('demo booking display helpers', () => {
   it('keeps stable boundary examples and calculates a display end time', () => {
-    expect(getDemoBoundaryStart('early')).toBe('2026-12-01T11:00:00.000Z');
-    expect(getDemoBoundaryStart('unknown')).toBe('2026-12-01T12:30:00.000Z');
+    const starts = { standard: '2026-12-01T12:30:00.000Z', early: '2026-12-01T11:00:00.000Z' };
+    expect(getDemoBoundaryStart('early', starts)).toBe('2026-12-01T11:00:00.000Z');
+    expect(getDemoBoundaryStart('unknown', starts)).toBe('2026-12-01T12:30:00.000Z');
     expect(getDemoEndTime('Sun 23:45', 30)).toBe('00:15');
     expect(getDemoEndTime('', 30)).toBe('—');
   });

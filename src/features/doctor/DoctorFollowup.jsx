@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/useToast.js';
 import styles from './DoctorFollowup.module.css';
 
 export default function DoctorFollowup() {
-  const { visits, appointments, followups, addFollowup } = useDemo();
+  const { data, visits, appointments, followups, addFollowup } = useDemo();
   const { showToast } = useToast();
   const completedVisit = useMemo(() => visits.find((visit) => visit.status === 'Finished'), [visits]);
   const sourceAppointment = appointments.find((item) => item.ref === completedVisit?.appointmentRef);
@@ -19,8 +19,8 @@ export default function DoctorFollowup() {
       patient: sourceAppointment.patient,
       doctor: sourceAppointment.doctor,
       type: 'Follow-up',
-      durationMinutes: 15,
-      fee: 300,
+      durationMinutes: Number(data.settings.followupDurationMinutes),
+      fee: data.doctors.find((item) => item.name === sourceAppointment.doctor)?.followupFee ?? 0,
       status: 'Available',
     });
     showToast('Follow-up recommendation created for the same patient and doctor. No appointment was booked.', 'success');

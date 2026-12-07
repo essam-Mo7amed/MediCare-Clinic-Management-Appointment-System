@@ -4,8 +4,10 @@ import { SearchCheck, UserRoundPlus } from 'lucide-react';
 import FormField from '@/components/ui/FormField.jsx';
 import { Button, Card, StatusBadge } from '@/components/ui/index.js';
 import styles from './ReceptionRegistration.module.css';
+import { useDemo } from '@/app/DemoProvider.jsx';
 
 export default function ReceptionRegistration({ onBook }) {
+  const { data } = useDemo();
   const [values, setValues] = useState({ search: '', name: '', dateOfBirth: '', phone: '', email: '' });
   const [reviewed, setReviewed] = useState(false);
   const [verified, setVerified] = useState(false);
@@ -52,7 +54,7 @@ export default function ReceptionRegistration({ onBook }) {
         {reviewed && (
           <div className={styles.duplicateReview}>
             <strong>Possible match for review</strong>
-            <p>Mariam Hassan · Synthetic example · Email and phone remain unverified.</p>
+            <p>{data.registrationDuplicate.name} · {data.registrationDuplicate.detail}</p>
             <StatusBadge status="Pending" />
             <p>No record is linked or merged automatically. Linking an account requires verified contact and a Manager identity decision. Acceptable evidence remains unresolved.</p>
           </div>

@@ -7,11 +7,11 @@ import { useToast } from '@/hooks/useToast.js';
 import styles from './ManagerSchedule.module.css';
 
 export default function ManagerSchedule() {
-  const { impactFresh, setImpactFresh } = useDemo();
+  const { data, impactFresh, setImpactFresh } = useDemo();
   const [changed, setChanged] = useState(false);
   const [decision, setDecision] = useState('');
   const { showToast } = useToast();
-  const affectedCount = changed ? 3 : 2;
+  const affectedCount = changed ? data.scheduleImpact.changedAffectedCount : data.scheduleImpact.affectedCount;
 
   function simulateChangedSet() {
     setChanged(true);
@@ -40,7 +40,7 @@ export default function ManagerSchedule() {
         <span>Pending leave does not block new bookings. In-progress visits are never auto-ended.</span>
       </section>
       <Card className={styles.feature} title="Proposal impact review">
-        <div className={styles.proposal}><span>Proposed absence</span><strong>Thu 13:00–15:00</strong><small>Private reason is not shown to patients or reception.</small></div>
+        <div className={styles.proposal}><span>Proposed absence</span><strong>{data.scheduleImpact.proposal}</strong><small>Private reason is not shown to patients or reception.</small></div>
         <div className={styles.impact}><span>Current affected unstarted appointments</span><strong>{affectedCount} synthetic bookings</strong></div>
         <div className={styles.actions}>
           <Button onClick={simulateChangedSet} variant="secondary">Simulate changed affected set</Button>

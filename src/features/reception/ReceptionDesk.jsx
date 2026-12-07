@@ -9,7 +9,7 @@ import StaffCancellationDialog from './StaffCancellationDialog.jsx';
 import styles from './ReceptionDesk.module.css';
 
 export default function ReceptionDesk() {
-  const { appointments } = useDemo();
+  const { appointments, contacts } = useDemo();
   const [selected, setSelected] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
   const checkedInCount = appointments.filter((item) => item.status === 'Checked in').length;
@@ -24,7 +24,7 @@ export default function ReceptionDesk() {
       <div className={styles.metrics}>
         <MetricTile detail="Clinic-wide synthetic list" label="Appointments today" value={appointments.length} />
         <MetricTile detail="Ordered by scheduled time" label="Checked in" value={checkedInCount} />
-        <MetricTile detail="Needs patient agreement" label="Contact work" value="1" />
+        <MetricTile detail="Needs patient agreement" label="Contact work" value={contacts.filter((item) => item.status !== 'Completed').length} />
       </div>
       <Card className={styles.feature} title="Clinic agenda">
         <p className={styles.featureNote}><Clock3 aria-hidden="true" size={16} /> Scheduled time and actual arrival are separate.</p>

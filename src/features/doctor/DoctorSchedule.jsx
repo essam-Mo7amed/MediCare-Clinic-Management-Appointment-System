@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
 import { Alert, Form, Modal } from 'react-bootstrap';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import { Button, Card, StatusBadge } from '@/components/ui/index.js';
 import { useToast } from '@/hooks/useToast.js';
 import styles from './DoctorSchedule.module.css';
 
-const agenda = [
-  { time: '09:00–09:30', label: 'Published working interval · consultation slot' },
-  { time: '10:30–11:00', label: 'Scheduled appointment · actual arrival not recorded' },
-  { time: '13:00–14:00', label: 'Break · INITIAL SETTING example' },
-];
-
 export default function DoctorSchedule() {
+  const { data } = useDemo();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [proposalType, setProposalType] = useState('Leave request');
   const [interval, setInterval] = useState('');
@@ -36,7 +32,7 @@ export default function DoctorSchedule() {
       </section>
       <Card className={styles.agenda} title="Today · synthetic clinic agenda">
         <div className={styles.rows}>
-          {agenda.map((item) => <div className={styles.row} key={item.time}><strong>{item.time}</strong><span>{item.label}</span></div>)}
+          {data.doctorAgenda.map((item) => <div className={styles.row} key={item.time}><strong>{item.time}</strong><span>{item.label}</span></div>)}
         </div>
       </Card>
       <div className={styles.actions}>

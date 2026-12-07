@@ -119,15 +119,8 @@ export function hasDemoScheduleConflict(proposed, appointments) {
  * @param {string} boundary Selected boundary scenario.
  * @returns {string} ISO timestamp used by the local demo.
  */
-export function getDemoBoundaryStart(boundary) {
-  const starts = {
-    standard: '2026-12-01T12:30:00.000Z',
-    early: '2026-12-01T11:00:00.000Z',
-    minimum: '2026-12-01T12:30:00.000Z',
-    horizon: '2026-12-31T10:30:00.000Z',
-    beyond: '2026-12-31T10:35:00.000Z',
-  };
-  return starts[boundary] ?? starts.standard;
+export function getDemoBoundaryStart(boundary, starts) {
+  return starts?.[boundary] ?? starts?.standard ?? null;
 }
 
 /**

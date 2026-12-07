@@ -11,15 +11,15 @@ export default function AttendanceDialog({ appointment, onHide }) {
   const [endScenario, setEndScenario] = useState('after');
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
-  const { visits, updateAppointment } = useDemo();
+  const { data, visits, updateAppointment } = useDemo();
   const { showToast } = useToast();
   const visit = visits.find((item) => item.appointmentRef === appointment?.ref);
 
   function confirm() {
     if (outcome === 'No-show') {
       const valid = canRecordNoShow({
-        now: endScenario === 'before' ? '2026-12-01T10:59:59.000Z' : '2026-12-01T11:01:00.000Z',
-        scheduledEnd: '2026-12-01T11:00:00.000Z',
+        now: endScenario === 'before' ? data.bookingExamples.attendance.beforeEnd : data.bookingExamples.attendance.afterEnd,
+        scheduledEnd: data.bookingExamples.attendance.scheduledEnd,
         arrivalRecorded: Boolean(visit?.actualArrival) || appointment.status === 'Checked in',
         visitStarted: visit?.status === 'In consultation',
         clinicCancelled: appointment.status === 'Cancelled',

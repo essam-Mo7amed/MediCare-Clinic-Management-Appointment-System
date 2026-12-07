@@ -10,14 +10,14 @@ export default function CheckInDialog({ appointment, onHide }) {
   const [scenario, setScenario] = useState('on-date');
   const [arrivalTime, setArrivalTime] = useState('10:24');
   const [message, setMessage] = useState('');
-  const { updateAppointment, updateVisit } = useDemo();
+  const { data, updateAppointment, updateVisit } = useDemo();
   const { showToast } = useToast();
 
   function confirm() {
     const allowed = canCheckIn({
       status: scenario === 'closed' ? 'Cancelled' : appointment.status,
-      appointmentLocalDate: scenario === 'early' ? '2026-12-02' : '2026-12-01',
-      clinicLocalDate: '2026-12-01',
+      appointmentLocalDate: scenario === 'early' ? data.bookingExamples.checkIn.earlyAppointmentDate : data.bookingExamples.checkIn.clinicLocalDate,
+      clinicLocalDate: data.bookingExamples.checkIn.clinicLocalDate,
     });
     if (!allowed) {
       setMessage(scenario === 'early'

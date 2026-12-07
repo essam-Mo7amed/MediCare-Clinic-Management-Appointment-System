@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { FileCheck2, Printer, ShieldCheck } from 'lucide-react';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import { Button, Card, StatusBadge } from '@/components/ui/index.js';
 import PrescriptionPrintDialog from './PrescriptionPrintDialog.jsx';
 import styles from './PatientRecords.module.css';
 
 export default function PatientRecords() {
   const [printOpen, setPrintOpen] = useState(false);
+  const { data } = useDemo();
+  const record = data.patientRecordPreview;
 
   return (
     <div className={styles.page}>
@@ -21,12 +24,9 @@ export default function PatientRecords() {
           <FileCheck2 aria-hidden="true" size={25} />
         </div>
         <div className={styles.featureBody}>
-          <StatusBadge status="Finalized" />
-          <h3>Encounter summary</h3>
-          <p>
-            Released by the original author. Full clinical content is intentionally omitted from
-            this interface preview.
-          </p>
+          <StatusBadge status={record.status} />
+          <h3>{record.encounterTitle}</h3>
+          <p>{record.encounterDescription}</p>
         </div>
       </Card>
       <div className={styles.list}>
@@ -37,7 +37,7 @@ export default function PatientRecords() {
           <div>
             <h3>Prescription history</h3>
             <p>
-              Print view includes patient, author, issue date, instructions, version, and status.
+              {record.prescriptionDescription}
             </p>
           </div>
           <Button onClick={() => setPrintOpen(true)} variant="secondary">
@@ -51,7 +51,7 @@ export default function PatientRecords() {
           <div>
             <h3>Clinical documents</h3>
             <p>
-              Each download would recheck authorization. No file is stored in this local interface.
+              {record.documentsDescription}
             </p>
           </div>
           <StatusBadge status="Released" />

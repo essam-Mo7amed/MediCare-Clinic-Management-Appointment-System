@@ -5,10 +5,10 @@ import { Button, Card, MetricTile, StatusBadge } from '@/components/ui/index.js'
 import styles from './PatientHome.module.css';
 
 export default function PatientHome({ onBook, onBookFollowup }) {
-  const { appointments, followups } = useDemo();
+  const { appointments, data, followups } = useDemo();
   const confirmed = appointments.filter((item) => item.status === 'Confirmed');
   const nextAppointment = confirmed[0];
-  const followup = followups.find((item) => item.patient === 'Mariam Hassan' && item.status === 'Available');
+  const followup = followups.find((item) => item.patient === data.defaultPatientName && item.status === 'Available');
 
   return (
     <div className={styles.page}>
@@ -23,8 +23,8 @@ export default function PatientHome({ onBook, onBookFollowup }) {
           label="Upcoming visits"
           value={confirmed.length}
         />
-        <MetricTile detail="Released items only" label="My records" value="1" />
-        <MetricTile detail="Messages stay in-app" label="Inbox" value="3" />
+        <MetricTile detail="Released items only" label="My records" value={data.patientRecordPreview ? 1 : 0} />
+        <MetricTile detail="Messages stay in-app" label="Inbox" value={data.inbox.length} />
       </div>
       {nextAppointment ? (
         <Card className={styles.nextVisit} title="Next appointment">

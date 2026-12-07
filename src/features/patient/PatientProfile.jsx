@@ -1,20 +1,14 @@
 import { useState } from 'react';
 import { Form } from 'react-bootstrap';
+import { useDemo } from '@/app/DemoProvider.jsx';
 import { Button, Card } from '@/components/ui/index.js';
 import FormField from '@/components/ui/FormField.jsx';
 import { useToast } from '@/hooks/useToast.js';
 import styles from './PatientProfile.module.css';
 
-const initialProfile = {
-  name: 'Mariam Hassan',
-  dateOfBirth: '1991-02-15',
-  email: 'mariam@example.invalid',
-  phone: '',
-  preference: 'neither',
-};
-
 export default function PatientProfile() {
-  const [values, setValues] = useState(initialProfile);
+  const { data } = useDemo();
+  const [values, setValues] = useState(data.patientProfile);
   const [errors, setErrors] = useState({});
   const { showToast } = useToast();
 
@@ -22,7 +16,6 @@ export default function PatientProfile() {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: '' }));
   }
-
   function submit(event) {
     event.preventDefault();
     const nextErrors = {};

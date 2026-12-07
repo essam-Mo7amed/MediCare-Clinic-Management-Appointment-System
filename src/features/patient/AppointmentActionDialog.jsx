@@ -3,6 +3,7 @@ import { Alert, Form, Modal } from 'react-bootstrap';
 import { useDemo } from '@/app/DemoProvider.jsx';
 import { canCancelByPatient } from '@/logic/cancellation.js';
 import { canReplaceAppointmentByPatient, resolveReschedule } from '@/logic/reschedule.js';
+import { getDemoEndTime } from '@/logic/booking.js';
 import { Button } from '@/components/ui/index.js';
 import { useToast } from '@/hooks/useToast.js';
 import styles from './AppointmentActionDialog.module.css';
@@ -11,14 +12,15 @@ export default function AppointmentActionDialog({ action, appointment, onHide })
   const [scenario, setScenario] = useState('eligible');
   const [cutoff, setCutoff] = useState('allowed');
   const [message, setMessage] = useState('');
-  const { updateAppointment } = useDemo();
+  const { data, updateAppointment } = useDemo();
   const { showToast } = useToast();
   const isReschedule = action === 'reschedule';
 
   function confirm() {
     if (isReschedule) {
-      const currentTime = cutoff === 'late' ? '2026-12-01T10:31:00.000Z' : '2026-12-01T10:30:00.000Z';
-      if (!canReplaceAppointmentByPatient(currentTime, '2026-12-02T10:30:00.000Z')) {
+      const example = data.bookingExamples.reschedule;
+      const currentTime = cutoff === 'late' ? example.lateNow : example.allowedNow;
+      if (!canReplaceAppointmentByPatient(currentTime, example.originalStart)) {
         setMessage('Self-service rescheduling is unavailable after the cutoff measured from the original start. Your appointment remains unchanged.');
         return;
       }
@@ -34,9 +36,9 @@ export default function AppointmentActionDialog({ action, appointment, onHide })
     }
 
     if (!isReschedule) {
-      const currentTime =
-        scenario === 'late' ? '2026-12-01T10:31:00.000Z' : '2026-12-01T10:30:00.000Z';
-      if (!canCancelByPatient(currentTime, '2026-12-02T10:30:00.000Z')) {
+      const example = data.bookingExamples.cancellation;
+      const currentTime = scenario === 'late' ? example.lateNow : example.exactNow;
+      if (!canCancelByPatient(currentTime, example.originalStart)) {
         setMessage(
           'Self-service is not available after the 24-hour cutoff. Contact reception; the appointment remains unchanged.',
         );
@@ -45,8 +47,9 @@ export default function AppointmentActionDialog({ action, appointment, onHide })
     }
 
     if (isReschedule) {
-      const result = resolveReschedule(appointment, { start: 'Mon 11:00' }, true);
-      updateAppointment(appointment.ref, { start: result.appointment.start, end: '11:30' });
+      const replacementStart = data.bookingExamples.reschedule.replacementStart;
+      const result = resolveReschedule(appointment, { start: replacementStart }, true);
+      updateAppointment(appointment.ref, { start: result.appointment.start, end: getDemoEndTime(replacementStart, 30) });
       onHide();
       showToast(
         'Reschedule simulated. The prior version and saved terms would remain in history; no backend was changed.',
