@@ -3,7 +3,7 @@ import { Alert, Modal } from 'react-bootstrap';
 import { CheckCircle2 } from 'lucide-react';
 import { useDemo } from '@/app/DemoProvider.jsx';
 import { useBookingFlow } from '@/hooks/useBookingFlow.js';
-import { hasDemoScheduleConflict, isBookingSlotEligible } from '@/logic/booking.js';
+import { getDemoBoundaryStart, getDemoEndTime, hasDemoScheduleConflict, isBookingSlotEligible } from '@/logic/booking.js';
 import { Stepper } from '@/components/ui/index.js';
 import BookingStepDetails from './BookingStepDetails.jsx';
 import BookingStepDoctor from './BookingStepDoctor.jsx';
@@ -73,7 +73,7 @@ export default function BookingDialog({
     if (
       !isBookingSlotEligible({
         now: '2026-12-01T10:30:00.000Z',
-        start: boundaryStart(flow.values.boundary),
+        start: getDemoBoundaryStart(flow.values.boundary),
         durationMinutes: duration,
       })
     ) {
@@ -92,7 +92,7 @@ export default function BookingDialog({
     }
     const patient = followupRecommendation?.patient ?? (isStaff ? flow.values.patient.trim() : 'Mariam Hassan');
     const start = flow.values.slot;
-    const end = getEndTime(start, duration);
+    const end = getDemoEndTime(start, duration);
     if (hasDemoScheduleConflict({ patient, doctor: doctor.name, start, end }, appointments)) {
       flow.showConflict('Conflict: this doctor or patient already has an overlapping appointment. Choose another published time; no booking was created.');
       return;
@@ -187,21 +187,4 @@ export default function BookingDialog({
       </Modal.Footer>
     </Modal>
   );
-}
-
-function getEndTime(slot, durationMinutes) {
-  const [hours, minutes] = slot.split(' ').at(-1).split(':').map(Number);
-  const endMinutes = hours * 60 + minutes + durationMinutes;
-  return `${String(Math.floor(endMinutes / 60) % 24).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
-}
-
-function boundaryStart(boundary) {
-  const starts = {
-    standard: '2026-12-01T12:30:00.000Z',
-    early: '2026-12-01T11:00:00.000Z',
-    minimum: '2026-12-01T12:30:00.000Z',
-    horizon: '2026-12-31T10:30:00.000Z',
-    beyond: '2026-12-31T10:35:00.000Z',
-  };
-  return starts[boundary] ?? starts.standard;
 }

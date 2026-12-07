@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateAppointmentEnd,
+  getDemoBoundaryStart,
+  getDemoEndTime,
   hasDemoScheduleConflict,
   hasScheduleConflict,
   intervalsOverlap,
@@ -92,5 +94,13 @@ describe('demo schedule conflicts', () => {
     expect(hasDemoScheduleConflict({ patient: 'Other', doctor: 'Dr. Yasmine Karim', start: 'Sun 10:45', end: '11:15' }, appointments)).toBe(true);
     expect(hasDemoScheduleConflict({ patient: 'Mariam Hassan', doctor: 'Other', start: 'Sun 10:30', end: '11:00' }, appointments)).toBe(true);
     expect(hasDemoScheduleConflict({ patient: 'Other', doctor: 'Dr. Yasmine Karim', start: 'Sun 11:00', end: '11:30' }, appointments)).toBe(false);
+  });
+});
+
+describe('demo booking display helpers', () => {
+  it('keeps stable boundary examples and calculates a display end time', () => {
+    expect(getDemoBoundaryStart('early')).toBe('2026-12-01T11:00:00.000Z');
+    expect(getDemoBoundaryStart('unknown')).toBe('2026-12-01T12:30:00.000Z');
+    expect(getDemoEndTime('Sun 23:45', 30)).toBe('00:15');
   });
 });

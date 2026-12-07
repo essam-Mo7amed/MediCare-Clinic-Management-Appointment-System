@@ -114,6 +114,35 @@ export function hasDemoScheduleConflict(proposed, appointments) {
   });
 }
 
+/**
+ * Resolve the illustrative boundary selector to a stable instant for UI rule demonstrations.
+ * @param {string} boundary Selected boundary scenario.
+ * @returns {string} ISO timestamp used by the local demo.
+ */
+export function getDemoBoundaryStart(boundary) {
+  const starts = {
+    standard: '2026-12-01T12:30:00.000Z',
+    early: '2026-12-01T11:00:00.000Z',
+    minimum: '2026-12-01T12:30:00.000Z',
+    horizon: '2026-12-31T10:30:00.000Z',
+    beyond: '2026-12-31T10:35:00.000Z',
+  };
+  return starts[boundary] ?? starts.standard;
+}
+
+/**
+ * Calculate the display end time for a weekday/time slot.
+ * @param {string} slot Demo slot such as "Sun 10:30".
+ * @param {number} durationMinutes Appointment duration.
+ * @returns {string} 24-hour time string.
+ */
+export function getDemoEndTime(slot, durationMinutes) {
+  const time = slot.split(' ').at(-1);
+  const [hours, minutes] = time.split(':').map(Number);
+  const endMinutes = hours * 60 + minutes + durationMinutes;
+  return `${String(Math.floor(endMinutes / 60) % 24).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
+}
+
 function parseDemoInterval(start, end) {
   const startMinutes = parseDemoTime(start);
   const endMinutes = parseDemoTime(end, start);
