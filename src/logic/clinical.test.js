@@ -105,4 +105,13 @@ describe('clinic settings validation', () => {
       'currency',
     ]);
   });
+
+  it('rejects a horizon above 30 days and a non-increasing working-hours range', () => {
+    const errors = validateSettings({
+      ...validSettings,
+      workingHours: '17:00–09:00',
+      horizonDays: 31,
+    });
+    expect(errors.map((error) => error.field)).toEqual(['workingHours', 'horizonDays']);
+  });
 });

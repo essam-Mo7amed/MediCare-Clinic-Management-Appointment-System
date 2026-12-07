@@ -61,10 +61,17 @@ export function validateSettings(settings) {
       errors.push({ field: 'timeZone', message: 'Enter a valid IANA time zone.' });
     }
   }
+  const workingHoursMatch = settings.workingHours?.match(
+    /\b([01]\d|2[0-3]):([0-5]\d)\s*[–-]\s*([01]\d|2[0-3]):([0-5]\d)\b/,
+  );
   if (!settings.workingHours?.trim()) {
     errors.push({ field: 'workingHours', message: 'Enter working hours.' });
-  } else if (!/\b(?:[01]\d|2[0-3]):[0-5]\d\s*[–-]\s*(?:[01]\d|2[0-3]):[0-5]\d\b/.test(settings.workingHours)) {
-    errors.push({ field: 'workingHours', message: 'Include a valid start and end time, such as 09:00–17:00.' });
+  } else if (
+    !workingHoursMatch ||
+    Number(workingHoursMatch[1]) * 60 + Number(workingHoursMatch[2]) >=
+      Number(workingHoursMatch[3]) * 60 + Number(workingHoursMatch[4])
+  ) {
+    errors.push({ field: 'workingHours', message: 'Enter a valid start and later end time, such as 09:00–17:00.' });
   }
 
   const minimumNoticeHours = toNumber(settings.minimumNoticeHours);
@@ -77,6 +84,8 @@ export function validateSettings(settings) {
   }
   if (!Number.isFinite(horizonDays) || horizonDays < 1) {
     errors.push({ field: 'horizonDays', message: 'The booking horizon must be at least one day.' });
+  } else if (horizonDays > 30) {
+    errors.push({ field: 'horizonDays', message: 'The booking horizon cannot exceed 30 days.' });
   } else if (Number.isFinite(minimumNoticeHours) && horizonDays * 24 <= minimumNoticeHours) {
     errors.push({
       field: 'horizonDays',
