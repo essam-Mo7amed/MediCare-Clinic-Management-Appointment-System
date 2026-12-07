@@ -13,6 +13,7 @@ export default function ReceptionRegistration({ onBook }) {
 
   function update(field, value) {
     setValues((current) => ({ ...current, [field]: value }));
+    if (field === 'search') setReviewed(false);
     setErrors((current) => ({ ...current, [field]: '' }));
   }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Form, Modal } from 'react-bootstrap';
 import { useDemo } from '@/app/DemoProvider.jsx';
 import { canRecordCollection, canRecordRefund } from '@/logic/finance.js';
@@ -14,10 +14,16 @@ export default function CollectionDialog({ mode = 'collection', onHide, show }) 
   const [errors, setErrors] = useState({});
   const { finance, recordCollection, recordRefund } = useDemo();
   const { showToast } = useToast();
+  const submitLock = useRef(false);
   const isRefund = mode === 'refund';
+
+  useEffect(() => {
+    if (show) submitLock.current = false;
+  }, [show]);
 
   function submit(event) {
     event.preventDefault();
+    if (submitLock.current) return;
     const value = Number(amount);
     const nextErrors = {};
     if (isRefund) {
@@ -29,6 +35,7 @@ export default function CollectionDialog({ mode = 'collection', onHide, show }) 
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
+    submitLock.current = true;
     const entry = {
       amount: value,
       occurredAt: 'Example date',
