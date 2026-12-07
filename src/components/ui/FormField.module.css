@@ -1,0 +1,29 @@
+.field {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+}
+
+.field label {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.required,
+.error {
+  color: var(--status-danger);
+}
+
+.hint {
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  font-weight: 600;
+}

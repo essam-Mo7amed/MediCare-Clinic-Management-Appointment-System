@@ -1,0 +1,39 @@
+.host {
+  z-index: 1090;
+  padding: 1rem;
+}
+
+.toast {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.toast :global(.toast-header) {
+  border-bottom-color: var(--border-subtle);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.toast :global(.toast-body) {
+  color: var(--text-primary);
+}
+
+.heading {
+  font-size: 0.9rem;
+}
+
+.success {
+  border-inline-start: 4px solid var(--status-success);
+}
+
+.error {
+  border-inline-start: 4px solid var(--status-danger);
+}
+
+.info {
+  border-inline-start: 4px solid var(--status-info);
+}

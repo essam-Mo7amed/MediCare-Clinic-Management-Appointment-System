@@ -1,0 +1,52 @@
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+.illustration {
+  position: relative;
+  display: grid;
+  width: 4.5rem;
+  aspect-ratio: 1.15;
+  place-items: center;
+  margin-bottom: 0.3rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--brand-primary) 10%, var(--surface));
+  color: var(--brand-primary);
+}
+
+.illustration svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  opacity: 0.28;
+}
+
+.icon {
+  position: relative;
+  padding: 0.15rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+}
+
+.empty h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.empty p {
+  max-width: 48ch;
+  margin: 0 0 0.4rem;
+  color: var(--text-muted);
+}
