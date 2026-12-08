@@ -1,0 +1,26 @@
+.metric {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 1.15rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.metric strong {
+  color: var(--brand-primary);
+  font: 800 clamp(1.7rem, 3vw, 2.5rem) / 1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.metric span {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.metric small {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}

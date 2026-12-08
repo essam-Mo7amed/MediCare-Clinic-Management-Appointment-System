@@ -1,0 +1,85 @@
+.page {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.intro p {
+  margin: 0 0 0.4rem;
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.intro h2 {
+  max-width: 24ch;
+  margin-bottom: 0.5rem;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+}
+
+.intro span,
+.note {
+  color: var(--text-muted);
+}
+
+.list {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.9rem;
+}
+
+.icon {
+  display: grid;
+  width: 2.8rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--brand-primary) 10%, var(--surface));
+  color: var(--brand-primary);
+}
+
+.copy {
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.titleRow h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.copy p {
+  margin: 0.4rem 0 0;
+  color: var(--text-muted);
+}
+
+.read {
+  opacity: 0.78;
+}
+
+.note {
+  max-width: 70ch;
+  margin: 0;
+  font-size: 0.87rem;
+}
+
+@media (max-width: 620px) {
+  .item {
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+  }
+
+  .item > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

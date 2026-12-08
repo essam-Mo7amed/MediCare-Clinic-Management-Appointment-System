@@ -1,0 +1,136 @@
+.page {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.intro p {
+  margin: 0 0 0.4rem;
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.intro h2 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+}
+
+.intro span,
+.summary,
+.notice {
+  color: var(--text-muted);
+}
+
+.filters {
+  display: grid;
+  max-width: 70rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 1rem;
+}
+
+.filters :global(.card-header) {
+  grid-column: 1 / -1;
+}
+
+.filters > button {
+  margin-bottom: 1px;
+}
+
+.report {
+  display: grid;
+  max-width: 74rem;
+  gap: 1rem;
+}
+
+.tableRegion {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.tableRegion table {
+  width: 100%;
+  min-width: 38rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.tableRegion th,
+.tableRegion td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: start;
+}
+
+.tableRegion thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: color-mix(in srgb, var(--brand-primary) 8%, var(--surface));
+  font-size: 0.84rem;
+}
+
+.tableRegion tbody th {
+  font-weight: 600;
+}
+
+.summary,
+.notice {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.chart {
+  display: grid;
+  gap: 0.65rem;
+  max-width: 40rem;
+}
+
+.chart > div {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.chart span {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.chart i {
+  display: block;
+  width: var(--bar-width);
+  min-width: 0.6rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: var(--brand-gradient);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 750px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters :global(.card-header) {
+    grid-column: auto;
+  }
+
+  .filters > button {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 520px) {
+  .chart > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+}

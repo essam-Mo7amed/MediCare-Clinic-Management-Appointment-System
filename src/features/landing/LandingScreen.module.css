@@ -1,0 +1,11 @@
+.page {
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 50% 100%,
+      color-mix(in srgb, var(--brand-primary) 5%, transparent),
+      transparent 55%
+    ),
+    var(--page-background);
+}

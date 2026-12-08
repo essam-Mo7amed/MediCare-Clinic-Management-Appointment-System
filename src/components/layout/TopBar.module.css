@@ -1,0 +1,120 @@
+.topbar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1rem clamp(1.25rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--page-background) 88%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.titleBlock p {
+  margin: 0 0 0.1rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.titleBlock h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  letter-spacing: -0.025em;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.demoButton,
+.roleToggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: 700 0.88rem var(--font-body);
+  white-space: nowrap;
+}
+
+.demoButton {
+  border-color: color-mix(in srgb, var(--brand-primary) 25%, var(--border-subtle));
+  background: color-mix(in srgb, var(--brand-primary) 8%, var(--surface));
+  color: var(--brand-primary);
+  cursor: pointer;
+}
+
+.demoButton:hover {
+  background: color-mix(in srgb, var(--brand-primary) 14%, var(--surface));
+}
+
+.roleToggle::after {
+  display: none;
+}
+
+.roleToggle:hover,
+.roleToggle:focus-visible {
+  border-color: var(--brand-primary);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.roleMenu {
+  min-width: 13rem;
+  padding: 0.4rem;
+  border-color: var(--border-subtle);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.roleMenu :global(.dropdown-item) {
+  min-height: 42px;
+  border-radius: 0.65rem;
+  color: var(--text-primary);
+}
+
+.roleMenu :global(.dropdown-item[aria-current='true']) {
+  background: color-mix(in srgb, var(--brand-primary) 12%, var(--surface));
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+@media (max-width: 767px) {
+  .topbar {
+    position: relative;
+    min-height: auto;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding-inline: var(--page-gutter);
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 390px) {
+  .actions {
+    gap: 0.35rem;
+  }
+
+  .demoButton,
+  .roleToggle {
+    gap: 0.3rem;
+    padding-inline: 0.55rem;
+    font-size: 0.8rem;
+  }
+}

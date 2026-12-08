@@ -1,0 +1,68 @@
+.page {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.intro p {
+  margin: 0 0 0.4rem;
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.intro h2 {
+  max-width: 24ch;
+  margin-bottom: 0.5rem;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1.05;
+}
+
+.intro span {
+  color: var(--text-muted);
+}
+
+.patientBar {
+  display: grid;
+  max-width: 70rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--brand-primary) 5%, var(--surface));
+}
+
+.patientBar > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.patientBar span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.patientBar strong {
+  font-size: 0.9rem;
+}
+
+.link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  background: var(--brand-gradient);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+:global([data-bs-theme='dark']) .link {
+  color: #04201f;
+}
+
+@media (max-width: 650px) {
+  .patientBar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

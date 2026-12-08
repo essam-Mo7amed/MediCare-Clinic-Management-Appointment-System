@@ -1,0 +1,127 @@
+.art {
+  position: relative;
+  display: grid;
+  min-height: 100%;
+  align-items: center;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 5rem);
+  background: linear-gradient(145deg, #0f766e, #087b8c 56%, #0891b2);
+  background-size: 180% 180%;
+  color: #fff;
+}
+
+.art::before,
+.art::after {
+  position: absolute;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 50%;
+  content: '';
+}
+
+.art::before {
+  top: -12rem;
+  right: -9rem;
+  width: 35rem;
+  aspect-ratio: 1;
+}
+
+.art::after {
+  right: -3rem;
+  bottom: -16rem;
+  width: 30rem;
+  aspect-ratio: 1;
+}
+
+.artGlow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 20%, rgb(94 234 212 / 35%), transparent 50%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+.icon {
+  display: grid;
+  width: 3.8rem;
+  aspect-ratio: 1;
+  place-items: center;
+  margin-bottom: 1.4rem;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 1.25rem;
+  background: rgb(255 255 255 / 14%);
+  backdrop-filter: blur(12px);
+}
+
+.content h2 {
+  max-width: 13ch;
+  margin-bottom: 1rem;
+  color: #fff;
+  font-size: clamp(2.4rem, 4.5vw, 4.2rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.content > p {
+  max-width: 38ch;
+  color: rgb(255 255 255 / 85%);
+  font-size: 1.08rem;
+}
+
+.content :global(.auth-ecg) {
+  width: 130%;
+  height: 7rem;
+  margin-top: 2rem;
+  margin-inline-start: -10%;
+  overflow: visible;
+}
+
+.content :global(.auth-ecg path) {
+  fill: none;
+  stroke: rgb(255 255 255 / 58%);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+  color: rgb(255 255 255 / 88%);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 850px) {
+  .art {
+    min-height: 14rem;
+    padding: 1.6rem var(--page-gutter);
+  }
+
+  .icon,
+  .note {
+    display: none;
+  }
+
+  .content :global(.auth-ecg) {
+    display: none;
+  }
+
+  .content h2 {
+    max-width: 18ch;
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.8rem, 6vw, 2.7rem);
+  }
+
+  .content > p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+}

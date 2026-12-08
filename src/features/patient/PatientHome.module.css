@@ -1,0 +1,140 @@
+.page {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.intro p {
+  margin: 0 0 0.4rem;
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.intro h2 {
+  max-width: 20ch;
+  margin-bottom: 0.5rem;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1.04;
+}
+
+.intro span,
+.quiet {
+  color: var(--text-muted);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.nextVisit {
+  border-color: color-mix(in srgb, var(--brand-primary) 20%, var(--border-subtle));
+  box-shadow: var(--shadow-card);
+}
+
+.visitBody {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.visitIcon,
+.linkIcon {
+  display: grid;
+  width: 3rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--brand-primary) 10%, var(--surface));
+  color: var(--brand-primary);
+}
+
+.visitInfo h3 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 1.15rem;
+}
+
+.visitInfo p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.arrowLink {
+  display: grid;
+  width: 42px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--brand-primary);
+}
+
+.arrowLink:hover {
+  background: color-mix(in srgb, var(--brand-primary) 9%, var(--surface));
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.linkRow {
+  display: grid;
+  min-height: 5.5rem;
+  grid-template-columns: 2.7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    transform 170ms ease,
+    border-color 170ms ease;
+}
+
+.linkRow:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-primary) 30%, var(--border-subtle));
+  color: var(--text-primary);
+}
+
+.linkRow > span:nth-child(2) {
+  display: grid;
+}
+
+.linkRow small {
+  color: var(--text-muted);
+}
+
+.linkRow > svg:last-child {
+  color: var(--brand-primary);
+}
+
+@media (max-width: 700px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .visitBody {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+
+  .visitIcon {
+    width: 2.5rem;
+  }
+
+  .arrowLink {
+    grid-column: 2;
+    justify-self: end;
+  }
+}

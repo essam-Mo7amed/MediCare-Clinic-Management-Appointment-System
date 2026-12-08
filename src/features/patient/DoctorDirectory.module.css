@@ -1,0 +1,69 @@
+.page {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.intro {
+  max-width: 62rem;
+}
+
+.intro > p {
+  margin: 0 0 0.4rem;
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.intro h2 {
+  max-width: 22ch;
+  margin-bottom: 0.55rem;
+  font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+  line-height: 1.06;
+}
+
+.intro span {
+  color: var(--text-muted);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+}
+
+.filter label {
+  margin-bottom: 0.4rem;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.filters button {
+  margin-bottom: 1px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters button {
+    justify-self: start;
+  }
+}

@@ -1,0 +1,63 @@
+.stepper {
+  position: relative;
+  padding-top: 0.25rem;
+}
+
+.stepper ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track {
+  position: absolute;
+  top: 1.15rem;
+  inset-inline: 8%;
+  height: 2px;
+  background: var(--border-subtle);
+}
+
+.progress {
+  display: block;
+  width: var(--progress);
+  height: 100%;
+  background: var(--brand-gradient);
+  transition: width 240ms ease;
+}
+
+.step {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.number {
+  z-index: 1;
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.active {
+  border-color: transparent;
+  background: var(--brand-gradient);
+  color: #fff;
+}
+
+:global([data-bs-theme='dark']) .active {
+  color: #04201f;
+}

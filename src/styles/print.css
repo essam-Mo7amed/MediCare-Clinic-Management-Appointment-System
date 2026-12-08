@@ -1,0 +1,46 @@
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .prescription-print-sheet,
+  .prescription-print-sheet * {
+    visibility: visible !important;
+  }
+
+  .prescription-print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #0b2a2c !important;
+    font:
+      12pt/1.5 Arial,
+      sans-serif !important;
+  }
+
+  .prescription-print-sheet header {
+    border-color: #0f766e !important;
+  }
+
+  .prescription-print-sheet h1,
+  .prescription-print-sheet h2,
+  .prescription-print-sheet h3,
+  .prescription-print-sheet strong,
+  .prescription-print-sheet dd {
+    color: #0b2a2c !important;
+  }
+
+  .prescription-print-sheet dt,
+  .prescription-print-sheet footer {
+    color: #445a58 !important;
+  }
+}

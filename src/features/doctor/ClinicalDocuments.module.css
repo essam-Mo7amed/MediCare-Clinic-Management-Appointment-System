@@ -1,0 +1,43 @@
+.card {
+  display: grid;
+  max-width: 62rem;
+  gap: 0.9rem;
+}
+
+.description,
+.disclosure {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.fileName {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.feedback,
+.valid {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.feedback {
+  color: var(--status-danger);
+}
+
+.valid {
+  color: var(--status-info);
+}
+
+.disclosure {
+  max-width: 74ch;
+  font-size: 0.82rem;
+}
