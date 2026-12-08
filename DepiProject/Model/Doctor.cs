@@ -33,5 +33,7 @@ namespace DepiProject.Model
         public User User { get; set; } = null!;
 
         public Specialization Specialization { get; set; } = null!;
+
+        public string City { get; set; } = string.Empty;
     }
 }

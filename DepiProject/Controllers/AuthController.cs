@@ -188,6 +188,7 @@ namespace DepiProject.Controllers
                 {
                     UserId = user.Id,
                     DisplayName = dto.DisplayName,
+                    City = dto.City.Trim(),
                     SpecializationId = dto.SpecializationId,
                     ApprovalStatus = DoctorApprovalStatus.Pending,
                     CreatedAt = DateTime.UtcNow,
