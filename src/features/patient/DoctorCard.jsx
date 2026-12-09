@@ -1,62 +1,104 @@
-import { ArrowRight, Clock3 } from 'lucide-react';
+import { useState } from 'react';
+import { Form } from 'react-bootstrap';
 import { Button, Card } from '@/components/ui/index.js';
+import { useResource } from '@/hooks/useResource.js';
 import styles from './DoctorCard.module.css';
 
-export default function DoctorCard({ doctor, onBook, selectedSlot, onSelectSlot }) {
-  const initials = doctor.name
-    .split(' ')
-    .slice(1)
-    .map((part) => part[0])
-    .join('')
-    .replace('.', '')
-    .slice(0, 2);
-
+export default function DoctorCard({ doctor }) {
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState('');
+  const [selectedType, setType] = useState('');
+  const [selectedDate, setDate] = useState('');
+  const detail = useResource(open ? '/Doctors/' + doctor.doctorId : null);
+  const terms = useResource(open ? '/scheduling/doctor/' + doctor.doctorId + '/terms' : null);
+  const offerings = terms.data?.offerings || [];
+  const offering = offerings.find((x) => String(x.typeId) === selectedType) || offerings[0];
+  const date = selectedDate || terms.data?.today || '';
+  const slots = useResource(
+    open && date && offering
+      ? '/Availability/doctor/' + doctor.doctorId + '?date=' + date + '&typeId=' + offering.typeId
+      : null,
+  );
+  const profile = detail.data || doctor;
   return (
     <Card className={styles.card}>
       <div className={styles.top}>
-        <span aria-label={doctor.name} className={styles.avatar} role="img">
-          {initials || 'D'}
+        <span className={styles.avatar} aria-hidden="true">
+          {profile.displayName.slice(0, 1)}
         </span>
         <div className={styles.identity}>
-          <h2>{doctor.name}</h2>
-          <p>{doctor.specialization}</p>
+          <h2>{profile.displayName}</h2>
+          <p>{profile.specializationName}</p>
         </div>
       </div>
-      <p className={styles.types}>{doctor.types}</p>
-      <div className={styles.fee}>
-        <span>Consultation</span>
-        <strong>{doctor.fee == null ? 'Fee not configured' : `${doctor.fee} EGP`}</strong>
-      </div>
-      <div className={styles.slotHeading}>
-        <span>Example times</span>
-        <Clock3 aria-hidden="true" size={16} />
-      </div>
-      {doctor.slots.length ? (
-        <div className={styles.slots}>
-          {doctor.slots.map((slot) => (
-            <button
-              aria-pressed={selectedSlot === slot}
-              className={`${styles.slot} ${selectedSlot === slot ? styles.selected : ''} ${selectedSlot === slot ? 'slot-pill--selected' : ''}`}
-              key={slot}
-              onClick={() => onSelectSlot(slot)}
-              type="button"
-            >
-              {slot}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <p className={styles.noSlots}>No published times are shown.</p>
-      )}
-      <p className={styles.disclosure}>A shown time is not a reservation.</p>
-      <Button
-        className={styles.bookButton}
-        disabled={doctor.fee == null}
-        onClick={onBook}
-        variant="primary"
-      >
-        Choose doctor <ArrowRight aria-hidden="true" size={17} />
+      <p>{profile.city}</p>
+      <Button onClick={() => setOpen(!open)}>
+        {open ? 'Hide details' : 'View details and times'}
       </Button>
+      {open && (
+        <>
+          {terms.loading && <p role="status">Loading appointment terms…</p>}
+          {terms.error && <p role="alert">{terms.error}</p>}
+          {terms.data && !offering && <p>No appointment types are currently offered.</p>}
+          {offering && (
+            <>
+              <Form.Group controlId={'type-' + doctor.doctorId}>
+                <Form.Label>Appointment type</Form.Label>
+                <Form.Select value={offering.typeId} onChange={(e) => setType(e.target.value)}>
+                  {offerings.map((t) => (
+                    <option key={t.typeId} value={t.typeId}>
+                      {t.name}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+              <p>
+                {offering.durationMinutes} minutes · {offering.fee.toFixed(2)} {offering.currency}
+              </p>
+              {offering.typeId === 2 && (
+                <p>Follow-up eligibility must be confirmed before booking.</p>
+              )}
+              <Form.Group controlId={'date-' + doctor.doctorId}>
+                <Form.Label>Availability date</Form.Label>
+                <Form.Control
+                  type="date"
+                  min={terms.data.today}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </Form.Group>
+              <small>Clinic time ({terms.data.timeZoneId})</small>
+            </>
+          )}
+          {(detail.loading || slots.loading) && <p role="status">Loading…</p>}
+          {(detail.error || slots.error) && <p role="alert">{detail.error || slots.error}</p>}
+          {slots.data && (
+            <>
+              {slots.data.availableSlots.length ? (
+                <div className={styles.slots}>
+                  {slots.data.availableSlots.map((s) => {
+                    const key = offering.typeId + '/' + s.startUtc;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        className={styles.slot + ' ' + (key === highlight ? styles.selected : '')}
+                        aria-pressed={key === highlight}
+                        onClick={() => setHighlight(key)}
+                      >
+                        {s.startDateTime.slice(11, 16)} – {s.endDateTime.slice(11, 16)}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p>No available times for this date.</p>
+              )}
+              <p className={styles.disclosure}>Booking is not available yet.</p>
+            </>
+          )}
+        </>
+      )}
     </Card>
   );
 }

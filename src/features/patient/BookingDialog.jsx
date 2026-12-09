@@ -14,7 +14,7 @@ import styles from './BookingDialog.module.css';
 const steps = ['Doctor and time', 'Details and terms', 'Review and confirm'];
 
 export default function BookingDialog({
-  followupEligible = false,
+  followupRecommendation = null,
   patientName = '',
   show,
   doctor: initialDoctor,

@@ -1,164 +1,212 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Navigate } from 'react-router-dom';
 import { Button, Form } from 'react-bootstrap';
 import FormField from '@/components/ui/FormField.jsx';
-import { useToast } from '@/hooks/useToast.js';
+import { useAuth } from '@/app/AuthProvider.jsx';
+import { findRole } from '@/app/roles.js';
+import { api } from '@/logic/api.js';
+import { recoveryStep, registrationError } from '@/logic/access.js';
+import { useResource } from '@/hooks/useResource.js';
 import AuthArtPanel from './AuthArtPanel.jsx';
-import ProfileCompletionDialog from './ProfileCompletionDialog.jsx';
 import styles from './AuthScreen.module.css';
 
-const modes = [
-  { id: 'signin', label: 'Sign in' },
-  { id: 'create', label: 'Create account' },
-  { id: 'recover', label: 'Recover access' },
-];
-
+const modes = { signin: 'Sign in', create: 'Create account', recover: 'Recover access' };
 export default function AuthScreen() {
+  const { session, expired, login } = useAuth();
   const [mode, setMode] = useState('signin');
+  const [kind, setKind] = useState('Patient');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [profilePrompt, setProfilePrompt] = useState(false);
-  const { showToast } = useToast();
-  const recovering = mode === 'recover';
-  const creating = mode === 'create';
-
-  function switchMode(nextMode) {
-    setMode(nextMode);
-    setErrors({});
-    setPassword('');
+  const [recovery, setRecovery] = useState(null);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const creating = mode === 'create',
+    recovering = mode === 'recover',
+    doctor = creating && kind === 'Doctor';
+  const step = recoveryStep(recovery);
+  const specialties = useResource(doctor ? '/Specializations' : null);
+  if (session) {
+    const role = findRole(session.roles[0]);
+    return <Navigate replace to={'/workspace/' + role.id + '/' + role.firstPage} />;
   }
-
-  function submit(event) {
+  function switchMode(next) {
+    setMode(next);
+    setRecovery(null);
+    setMessage('');
+    setError('');
+  }
+  const post = (action, body) => api('/Auth/' + action, { method: 'POST', body });
+  async function submit(event) {
     event.preventDefault();
-    const nextErrors = {};
-    if (!email.trim()) nextErrors.email = 'Enter your email address.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
-      nextErrors.email = 'Enter a valid email address.';
-    if (!recovering && !password) nextErrors.password = 'Enter your password.';
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
-
-    if (recovering) {
-      showToast(
-        'If an account is eligible, recovery instructions would be sent. This response does not confirm whether an account exists. No message was sent.',
-        'info',
-      );
-    } else if (creating) {
-      setProfilePrompt(true);
-    } else {
-      showToast('Sign-in is simulated only. No account was authenticated.', 'info');
+    if (busy) return;
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    setError('');
+    setMessage('');
+    setBusy(true);
+    try {
+      if (creating || (recovering && step === 'reset')) {
+        const invalid = registrationError(data.password, data.confirmPassword);
+        if (invalid) throw new Error(invalid);
+      }
+      if (mode === 'signin') await login(email.trim(), data.password);
+      else if (creating) {
+        const body = { ...data, email: email.trim() };
+        if (doctor) body.specializationId = Number(body.specializationId);
+        const result = await post(doctor ? 'apply-doctor' : 'register-patient', body);
+        switchMode('signin');
+        setMessage(result.message + ' Sign in when your account is ready.');
+      } else if (step === 'request') {
+        const result = await post('forgot-password', { email: email.trim() });
+        setRecovery({ requestId: result.requestId });
+        setMessage(result.message);
+      } else if (step === 'verify') {
+        const result = await post('verify-otp', { requestId: recovery.requestId, otp: data.otp });
+        setRecovery({ requestId: result.requestId, resetProof: result.resetProof });
+      } else {
+        const result = await post('reset-password', {
+          ...recovery,
+          newPassword: data.password,
+          confirmPassword: data.confirmPassword,
+        });
+        switchMode('signin');
+        setMessage(result.message + ' Sign in with your new password.');
+      }
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
     }
   }
-
-  function completeProfile() {
-    setProfilePrompt(false);
-    showToast('Profile completion is simulated only. No account or profile was saved.', 'success');
+  async function resend() {
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      setMessage((await post('resend-otp', { requestId: recovery.requestId })).message);
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
+    }
   }
-
+  function field(name, label, type = 'text', attrs = {}) {
+    return (
+      <FormField id={'auth-' + name} label={label} required>
+        <Form.Control name={name} type={type} required {...attrs} />
+      </FormField>
+    );
+  }
   return (
     <div className={styles.screen}>
       <AuthArtPanel />
-      <section aria-labelledby="auth-title" className={styles.formSide}>
+      <section className={styles.formSide}>
         <div className={styles.formCard}>
-          <span className={styles.welcome}>
-            <Sparkles aria-hidden="true" size={16} /> Welcome to MediCare
-          </span>
-          <h1 id="auth-title">
-            {recovering
-              ? 'Recover access'
-              : creating
-                ? 'Create your account'
-                : 'Good to see you again.'}
-          </h1>
-          <p className={styles.subtitle}>
-            {recovering
-              ? 'Enter your email for a generic recovery response.'
-              : 'Your care details, all in one calm place.'}
-          </p>
-          <div aria-label="Account access options" className={styles.segmented} role="group">
-            {modes.map((item) => (
+          <h1>{mode === 'signin' ? 'Good to see you again.' : modes[mode]}</h1>
+          <div className={styles.segmented} aria-label="Account access options" role="group">
+            {Object.entries(modes).map(([id, label]) => (
               <button
-                aria-pressed={mode === item.id}
-                className={mode === item.id ? styles.segmentActive : ''}
-                key={item.id}
-                onClick={() => switchMode(item.id)}
+                key={id}
                 type="button"
+                disabled={busy}
+                aria-pressed={mode === id}
+                className={mode === id ? styles.segmentActive : ''}
+                onClick={() => switchMode(id)}
               >
-                {item.label}
+                {label}
               </button>
             ))}
           </div>
-          <Form className={styles.form} noValidate onSubmit={submit}>
-            <FormField error={errors.email} id="auth-email" label="Email" required>
-              <Form.Control
-                aria-describedby={errors.email ? 'auth-email-error' : undefined}
-                aria-invalid={Boolean(errors.email)}
-                autoComplete="email"
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                type="email"
-                value={email}
-              />
-            </FormField>
-            {!recovering && (
-              <FormField error={errors.password} id="auth-password" label="Password" required>
-                <div className={styles.passwordWrap}>
-                  <Form.Control
-                    aria-describedby={errors.password ? 'auth-password-error' : undefined}
-                    aria-invalid={Boolean(errors.password)}
-                    autoComplete={creating ? 'new-password' : 'current-password'}
-                    onChange={(event) => setPassword(event.target.value)}
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                  />
-                  <button
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    aria-pressed={showPassword}
-                    className={styles.showPassword}
-                    onClick={() => setShowPassword((value) => !value)}
-                    type="button"
-                  >
-                    {showPassword ? (
-                      <EyeOff aria-hidden="true" size={18} />
-                    ) : (
-                      <Eye aria-hidden="true" size={18} />
-                    )}
-                  </button>
-                </div>
+          {expired && mode === 'signin' && <p role="status">Your session ended. Sign in again.</p>}
+          {message && <p role="status">{message}</p>}
+          {error && <p role="alert">{error}</p>}
+          <Form key={mode + step + kind} className={styles.form} onSubmit={submit}>
+            {creating && (
+              <FormField label="Account type" id="auth-kind">
+                <Form.Select value={kind} disabled={busy} onChange={(e) => setKind(e.target.value)}>
+                  <option>Patient</option>
+                  <option>Doctor</option>
+                </Form.Select>
               </FormField>
             )}
-            <Button className={styles.submit} type="submit" variant="primary">
-              {recovering ? 'Continue' : creating ? 'Create account' : 'Sign in'}
+            {(!recovering || step === 'request') &&
+              field('email', 'Email', 'email', {
+                value: email,
+                onChange: (e) => setEmail(e.target.value),
+                autoComplete: 'email',
+              })}
+            {creating && (
+              <>
+                {field(doctor ? 'displayName' : 'fullName', doctor ? 'Display name' : 'Full name')}
+                {field('phoneNumber', 'Phone number', 'tel')}
+              </>
+            )}
+            {doctor && (
+              <>
+                {field('city', 'City')}
+                <FormField label="Specialization" id="auth-specialty" required>
+                  <Form.Select required name="specializationId" defaultValue="">
+                    <option value="">
+                      {specialties.loading ? 'Loading…' : 'Choose a specialization'}
+                    </option>
+                    {specialties.data?.map((s) => (
+                      <option key={s.specializationId} value={s.specializationId}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </FormField>
+                {specialties.error && <p role="alert">{specialties.error}</p>}
+              </>
+            )}
+            {(!recovering || step === 'reset') &&
+              field('password', step === 'reset' ? 'New password' : 'Password', 'password', {
+                autoComplete: mode === 'signin' ? 'current-password' : 'new-password',
+              })}
+            {(creating || step === 'reset') &&
+              field('confirmPassword', 'Confirm password', 'password', {
+                autoComplete: 'new-password',
+              })}
+            {recovering &&
+              step === 'verify' &&
+              field('otp', 'Verification code', 'text', {
+                pattern: '[0-9]{6}',
+                inputMode: 'numeric',
+                autoComplete: 'one-time-code',
+              })}
+            <Button
+              type="submit"
+              className={styles.submit}
+              disabled={busy || (doctor && !specialties.data?.length)}
+            >
+              {busy
+                ? 'Please wait…'
+                : recovering
+                  ? { request: 'Request code', verify: 'Verify code', reset: 'Reset password' }[
+                      step
+                    ]
+                  : creating
+                    ? doctor
+                      ? 'Submit application'
+                      : 'Register patient'
+                    : 'Sign in'}
             </Button>
           </Form>
-          {!recovering && (
-            <button
-              className={styles.recoverLink}
-              onClick={() => switchMode('recover')}
-              type="button"
-            >
-              Forgot password?
+          {recovering && step === 'verify' && (
+            <button className={styles.recoverLink} disabled={busy} onClick={resend}>
+              Resend code
             </button>
           )}
-          {recovering && (
-            <p className={styles.genericHelp}>
-              The response is the same whether an account exists or not. No recovery message or
-              token is issued.
-            </p>
+          {recovering && step !== 'request' && (
+            <button
+              className={styles.recoverLink}
+              disabled={busy}
+              onClick={() => switchMode('recover')}
+            >
+              Start recovery again
+            </button>
           )}
-          <p className={styles.disclosure}>
-            This access screen is simulated. No sign-in, registration, or recovery service is
-            connected.
-          </p>
         </div>
       </section>
-      <ProfileCompletionDialog
-        onHide={() => setProfilePrompt(false)}
-        onSave={completeProfile}
-        show={profilePrompt}
-      />
     </div>
   );
 }

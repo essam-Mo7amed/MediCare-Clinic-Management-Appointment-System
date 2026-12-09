@@ -40,16 +40,13 @@ export default function HeroSection({ bookingPreview, onBookVisit, onChooseRole 
             <br />
             <span>Not a waiting room.</span>
           </h1>
-          <p>
-            Pick a doctor, pick a time, and you&apos;re booked. Reminders, records, and follow-ups
-            all live in one place.
-          </p>
+          <p>Explore clinic doctors and their available times. Sign in to access your workspace.</p>
           <div className={styles.actions}>
             <button className={styles.primaryAction} onClick={onBookVisit} type="button">
-              Book a visit <ArrowRight aria-hidden="true" size={19} />
+              Find a doctor <ArrowRight aria-hidden="true" size={19} />
             </button>
             <button className={styles.secondaryAction} onClick={onChooseRole} type="button">
-              I work at the clinic <ArrowDown aria-hidden="true" size={17} />
+              Access my account <ArrowDown aria-hidden="true" size={17} />
             </button>
           </div>
         </div>

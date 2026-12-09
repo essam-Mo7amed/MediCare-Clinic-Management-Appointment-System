@@ -10,7 +10,7 @@ export default function AuthArtPanel() {
           <HeartPulse aria-hidden="true" size={27} />
         </span>
         <h2>Care that keeps you in the loop.</h2>
-        <p>One place for your visits, reminders, released records, and next steps.</p>
+        <p>Access your clinic workspace or apply to join the doctor directory.</p>
         <svg
           aria-hidden="true"
           className="auth-ecg"

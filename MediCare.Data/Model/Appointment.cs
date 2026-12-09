@@ -1,4 +1,4 @@
-﻿using DepiProject.Model.Enums;
+using DepiProject.Model.Enums;
 
 namespace DepiProject.Model
 {
@@ -16,6 +16,10 @@ namespace DepiProject.Model
 
         public AppointmentStatus Status { get; set; }
             = AppointmentStatus.Pending;
+
+        // Legacy timestamps above have no offset. Only reconciled or new reservations have UTC instants.
+        public DateTimeOffset? StartUtc { get; set; }
+        public DateTimeOffset? EndUtc { get; set; }
 
         public string? Notes { get; set; }
 

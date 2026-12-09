@@ -1,5 +1,4 @@
-﻿
-namespace DepiProject.Model
+﻿namespace DepiProject.Model
 {
     public class Specialization
     {
@@ -12,7 +11,6 @@ namespace DepiProject.Model
         public bool IsActive { get; set; } = true;
 
         // Navigation Property
-        public ICollection<Doctor> Doctors { get; set; }
-            = new List<Doctor>();
+        public ICollection<Doctor> Doctors { get; set; } = new List<Doctor>();
     }
 }

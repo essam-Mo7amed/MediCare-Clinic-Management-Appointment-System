@@ -6,6 +6,14 @@ const sourceDirectory = fileURLToPath(new URL('./src', import.meta.url));
 
 export default defineConfig({
   base: './',
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.MEDICARE_API_TARGET || 'http://localhost:5001',
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [react()],
   resolve: {
     alias: {

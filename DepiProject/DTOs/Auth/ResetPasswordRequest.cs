@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 
 namespace DepiProject.DTOs.Auth
@@ -7,6 +7,10 @@ namespace DepiProject.DTOs.Auth
     {
         [Required]
         public Guid RequestId { get; set; }
+
+        [Required]
+        [MaxLength(2048)]
+        public string ResetProof { get; set; } = null!;
 
         [Required]
         [MinLength(8)]

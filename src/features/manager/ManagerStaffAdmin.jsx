@@ -1,26 +1,81 @@
-import { Button, Card, StatusBadge } from '@/components/ui/index.js';
-import { useToast } from '@/hooks/useToast.js';
+import { useState } from 'react';
+import { useAuth } from '@/app/AuthProvider.jsx';
+import { useResource } from '@/hooks/useResource.js';
+import { Button, Card } from '@/components/ui/index.js';
 import styles from './ManagerStaffAdmin.module.css';
 
-const actions = [
-  { title: 'Doctor application', detail: 'Pending applicants remain unprivileged until Manager approval.', action: 'Review application' },
-  { title: 'Reception account', detail: 'Provision a supported role. Deactivation retains authored history.', action: 'Provision receptionist account' },
-  { title: 'Doctor profile', detail: 'Review display name, specialization, fee, and profile fields.', action: 'Review profile fields' },
-];
-
 export default function ManagerStaffAdmin() {
-  const { showToast } = useToast();
+  const { request } = useAuth();
+  const [revision, refresh] = useState(0),
+    [busy, setBusy] = useState(false),
+    [notice, setNotice] = useState(''),
+    [error, setError] = useState('');
+  const path = '/Manager/doctor-applications';
+  const pending = useResource(path + '/pending', request, revision);
+  async function decide(e, id) {
+    e.preventDefault();
+    if (busy) return;
+    const approved = e.nativeEvent.submitter?.value === 'approve';
+    const reason = new FormData(e.currentTarget).get('reason').trim();
+    if (!approved && !reason) {
+      setError('Enter a rejection reason.');
+      return;
+    }
+    setBusy(true);
+    setNotice('');
+    setError('');
+    try {
+      const response = await request(path + '/' + id + '/decision', {
+        method: 'PUT',
+        body: { isApproved: approved, rejectionReason: approved ? null : reason },
+      });
+      setNotice(response.message || 'Decision saved.');
+      refresh((n) => n + 1);
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <Card className={styles.card} title="Staff and doctor administration">
-      <p className={styles.note}>Only the four supported roles are available. Removing the last active Manager is guarded.</p>
-      <div className={styles.list}>
-        {actions.map((item) => (
-          <div className={styles.row} key={item.title}>
-            <div><h3>{item.title}</h3><p>{item.detail}</p></div>
-            <div><StatusBadge status="Pending" /><Button onClick={() => showToast(`${item.action} shown only. No account or profile changed.`, 'info')} variant="secondary">{item.action}</Button></div>
+    <Card className={styles.card} title="Doctor applications">
+      {pending.loading && <p role="status">Loading applications…</p>}
+      {notice && <p role="status">{notice}</p>}
+      {(error || pending.error) && (
+        <p role="alert">
+          {error || pending.error}{' '}
+          <Button
+            onClick={() => {
+              setError('');
+              refresh((n) => n + 1);
+            }}
+          >
+            Refresh applications
+          </Button>
+        </p>
+      )}
+      {pending.data?.length === 0 && <p>No pending applications.</p>}
+      {pending.data?.map((d) => (
+        <form className={styles.row} key={d.doctorId} onSubmit={(e) => decide(e, d.doctorId)}>
+          <div>
+            <h3>{d.displayName}</h3>
+            <p>
+              {d.specialization} · {d.email}
+            </p>
+            <label>
+              Rejection reason <input name="reason" />
+            </label>
           </div>
-        ))}
-      </div>
+          <div>
+            <button className="btn btn-primary" value="approve" disabled={busy}>
+              Approve
+            </button>{' '}
+            <button className="btn btn-outline-secondary" value="reject" disabled={busy}>
+              Reject
+            </button>
+          </div>
+        </form>
+      ))}
     </Card>
   );
 }

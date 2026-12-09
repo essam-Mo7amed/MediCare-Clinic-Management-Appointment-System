@@ -1,5 +1,4 @@
-﻿
-namespace DepiProject.Services
+﻿namespace DepiProject.Services
 {
     public class EmailSettings
     {

@@ -1,7 +1,6 @@
-﻿
-using Microsoft.Extensions.Options;
-using System.Net;
+﻿using System.Net;
 using System.Net.Mail;
+using Microsoft.Extensions.Options;
 
 namespace DepiProject.Services
 {
@@ -18,10 +17,7 @@ namespace DepiProject.Services
         {
             using var message = new MailMessage();
 
-            message.From = new MailAddress(
-                _settings.FromEmail,
-                _settings.FromName
-            );
+            message.From = new MailAddress(_settings.FromEmail, _settings.FromName);
 
             message.To.Add(email);
 
@@ -29,7 +25,8 @@ namespace DepiProject.Services
 
             message.IsBodyHtml = true;
 
-            message.Body = $@"
+            message.Body =
+                $@"
                 <div style='font-family:Arial;'>
                     <h2>MediCare</h2>
                     <p>You requested to reset your password.</p>
@@ -40,15 +37,9 @@ namespace DepiProject.Services
                 </div>
             ";
 
-            using var smtp = new SmtpClient(
-                _settings.Host,
-                _settings.Port
-            );
+            using var smtp = new SmtpClient(_settings.Host, _settings.Port);
 
-            smtp.Credentials = new NetworkCredential(
-                _settings.UserName,
-                _settings.Password
-            );
+            smtp.Credentials = new NetworkCredential(_settings.UserName, _settings.Password);
 
             smtp.EnableSsl = _settings.EnableSsl;
 
