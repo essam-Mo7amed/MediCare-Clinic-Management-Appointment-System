@@ -17,7 +17,7 @@ namespace DepiProject.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.34")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -39,6 +39,9 @@ namespace DepiProject.Migrations
                     b.Property<DateTime>("EndDateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTimeOffset?>("EndUtc")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
@@ -47,6 +50,9 @@ namespace DepiProject.Migrations
 
                     b.Property<DateTime>("StartDateTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<DateTimeOffset?>("StartUtc")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -57,7 +63,12 @@ namespace DepiProject.Migrations
 
                     b.HasIndex("PatientId");
 
-                    b.ToTable("Appointments");
+                    b.HasIndex("DoctorId", "StartUtc", "EndUtc");
+
+                    b.ToTable("Appointments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Appointments_UtcInterval", "([StartUtc] IS NULL AND [EndUtc] IS NULL) OR ([StartUtc] IS NOT NULL AND [EndUtc] IS NOT NULL AND [StartUtc]<[EndUtc] AND DATEPART(TZOFFSET,[StartUtc])=0 AND DATEPART(TZOFFSET,[EndUtc])=0)");
+                        });
                 });
 
             modelBuilder.Entity("DepiProject.Model.Doctor", b =>
@@ -357,6 +368,147 @@ namespace DepiProject.Migrations
                     b.ToTable("WorkingHours");
                 });
 
+            modelBuilder.Entity("MediCare.Data.Scheduling.AppointmentType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("AppointmentType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Consultation"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Follow-up"
+                        });
+                });
+
+            modelBuilder.Entity("MediCare.Data.Scheduling.DoctorBreak", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId", "DayOfWeek", "StartTime")
+                        .IsUnique();
+
+                    b.ToTable("DoctorBreaks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DoctorBreaks_Interval", "[DayOfWeek] BETWEEN 0 AND 6 AND [StartTime]<[EndTime]");
+                        });
+                });
+
+            modelBuilder.Entity("MediCare.Data.Scheduling.DoctorOffering", b =>
+                {
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Fee")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.HasKey("DoctorId", "TypeId");
+
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("DoctorOfferings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_DoctorOfferings_Terms", "[DurationMinutes] BETWEEN 5 AND 240 AND [Fee]>=0 AND LEN([Currency])=3");
+                        });
+                });
+
+            modelBuilder.Entity("MediCare.Services.Scheduling.ClinicPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CancellationHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<int>("GridMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HorizonDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NoticeHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ClinicSettings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClinicSettings_Policy", "[Id]=1 AND [GridMinutes] BETWEEN 1 AND 60 AND [NoticeHours] BETWEEN 0 AND 720 AND [HorizonDays] BETWEEN 1 AND 365 AND [CancellationHours]>=0 AND LEN([Currency])=3");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CancellationHours = 24,
+                            Currency = "EGP",
+                            GridMinutes = 5,
+                            HorizonDays = 30,
+                            NoticeHours = 2,
+                            TimeZoneId = "Africa/Cairo"
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -576,6 +728,34 @@ namespace DepiProject.Migrations
                         .IsRequired();
 
                     b.Navigation("Doctor");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Scheduling.DoctorBreak", b =>
+                {
+                    b.HasOne("DepiProject.Model.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MediCare.Data.Scheduling.DoctorOffering", b =>
+                {
+                    b.HasOne("DepiProject.Model.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MediCare.Data.Scheduling.AppointmentType", "Type")
+                        .WithMany()
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("Type");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

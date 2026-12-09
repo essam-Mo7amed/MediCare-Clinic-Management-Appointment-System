@@ -63,7 +63,6 @@ export default function Sidebar({ role, pageId, collapsed, onToggle }) {
       {!collapsed && (
         <div className={styles.footer}>
           <span>One clinic</span>
-          <span>INITIAL SETTING values</span>
         </div>
       )}
     </aside>

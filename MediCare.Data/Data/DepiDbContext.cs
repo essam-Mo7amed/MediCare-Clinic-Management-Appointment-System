@@ -1,4 +1,3 @@
-﻿
 using DepiProject.Model;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +27,7 @@ namespace DepiProject.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+            MediCare.Data.Scheduling.SchedulingModel.Configure(builder);
 
             // Patient - User
             builder.Entity<Patient>()

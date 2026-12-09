@@ -13,7 +13,6 @@ export default function ContactWork() {
   const [slot, setSlot] = useState('available');
   const [message, setMessage] = useState('');
   const { showToast } = useToast();
-  const contact = selectedIndex === null ? null : contacts[selectedIndex];
 
   function recordAttempt(index) {
     updateContact(index, { attempts: '1 attempt recorded · simulated' });

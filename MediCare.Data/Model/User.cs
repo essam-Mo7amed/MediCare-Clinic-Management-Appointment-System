@@ -2,7 +2,7 @@
 
 namespace DepiProject.Model
 {
-    public class User:IdentityUser
+    public class User : IdentityUser
     {
         public string FullName { get; set; } = null!;
 

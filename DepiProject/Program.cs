@@ -1,13 +1,20 @@
-
+using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using MediCare.Services.Security;
+using MediCare.Data.Security;
+using System.Text.Json.Serialization;
 using DepiProject.Data;
+using MediCare.Data.Directory;
+using MediCare.Data.Persistence;
+using MediCare.Services.Directory;
+using MediCare.Services.Persistence;
 using DepiProject.Model;
+using DepiProject.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
-using System.Text.Json.Serialization;
-using DepiProject.Services;
 
 namespace DepiProject
 {
@@ -18,109 +25,98 @@ namespace DepiProject
             var builder = WebApplication.CreateBuilder(args);
 
             // Controllers
-            builder.Services.AddControllers()
+            builder
+                .Services.AddControllers()
                 .AddJsonOptions(options =>
                 {
-                    options.JsonSerializerOptions.ReferenceHandler =
-                        ReferenceHandler.IgnoreCycles;
+                    options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
                 });
 
             builder.Services.AddEndpointsApiExplorer();
 
             // Database
             builder.Services.AddDbContext<DepiDbContext>(options =>
-                options.UseSqlServer(
-                    builder.Configuration.GetConnectionString("DefaultConnection")
-                )
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
             );
 
             // Swagger + JWT Bearer
-           /* builder.Services.AddSwaggerGen(c =>
+            /* builder.Services.AddSwaggerGen(c =>
+             {
+                 c.AddSecurityDefinition("Bearer",
+                     new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+                     {
+                         Name = "Authorization",
+                         Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+                         Scheme = "Bearer",
+                         BearerFormat = "JWT",
+                         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+                         Description = "JWT Authorization header using the Bearer scheme."
+                     });*/
+
+            builder.Services.AddSwaggerGen(options =>
             {
-                c.AddSecurityDefinition("Bearer",
+                options.AddSecurityDefinition(
+                    "Bearer",
                     new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-                    {
-                        Name = "Authorization",
-                        Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
-                        Scheme = "Bearer",
-                        BearerFormat = "JWT",
-                        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-                        Description = "JWT Authorization header using the Bearer scheme."
-                    });*/
-
-
-
-
-
-
-
-                builder.Services.AddSwaggerGen(options =>
-                {
-                    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
                     {
                         Name = "Authorization",
                         Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
                         Scheme = "bearer",
                         BearerFormat = "JWT",
                         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-                        Description = "Enter your JWT token"
-                    });
+                        Description = "Enter your JWT token",
+                    }
+                );
 
-                    options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
-    {
-        {
-            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-            {
-                Reference = new Microsoft.OpenApi.Models.OpenApiReference
-                {
-                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
-    });
-                });
-
-
-
-
-
-
-
-
-                
+                options.AddSecurityRequirement(
+                    new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+                    {
+                        {
+                            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+                            {
+                                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                                {
+                                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                                    Id = "Bearer",
+                                },
+                            },
+                            Array.Empty<string>()
+                        },
+                    }
+                );
+            });
 
             // Identity
             //   builder.Services.AddIdentity<User, IdentityRole>()
             //     .AddEntityFrameworkStores<DepiDbContext>();
-            builder.Services.AddIdentity<User, IdentityRole>(options =>
-            {
-                options.User.RequireUniqueEmail = true;
-                options.SignIn.RequireConfirmedEmail = false;
-            })
-            .AddEntityFrameworkStores<DepiDbContext>()
-              .AddDefaultTokenProviders();
+            builder
+                .Services.AddIdentity<User, IdentityRole>(options =>
+                {
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                    options.User.RequireUniqueEmail = true;
+                    options.SignIn.RequireConfirmedEmail = false;
+                })
+                .AddEntityFrameworkStores<DepiDbContext>()
+                .AddDefaultTokenProviders();
 
             // JWT Authentication
-            builder.Services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
+            builder
+                .Services.AddAuthentication(options =>
+                {
+                    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
 
-                options.DefaultChallengeScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 
-                options.DefaultScheme =
-                    JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.SaveToken = true;
-                options.RequireHttpsMetadata = false;
+                    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+                })
+                .AddJwtBearer(options =>
+                {
+                    options.Events = new JwtBearerEvents { OnTokenValidated = SessionValidation.ValidateAsync };
+                    options.SaveToken = true;
+                    options.RequireHttpsMetadata = false;
 
-                options.TokenValidationParameters =
-                    new TokenValidationParameters
+                    options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,
                         ValidIssuer = builder.Configuration["Jwt:Issuer"],
@@ -130,20 +126,40 @@ namespace DepiProject
 
                         ValidateIssuerSigningKey = true,
                         IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(
-                                builder.Configuration["Jwt:Key"]!
-                            )
+                            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
                         ),
 
-                        ValidateLifetime = true
+                        ValidateLifetime = true,
                     };
-            });
-
+                });
 
             builder.Services.Configure<EmailSettings>(
-    builder.Configuration.GetSection("EmailSettings")
-);
+                builder.Configuration.GetSection("EmailSettings")
+            );
 
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.OnRejected = async (context, token) =>
+                {
+                    context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                    await context.HttpContext.Response.WriteAsJsonAsync(new { Message = "Too many attempts. Try again later." }, token);
+                };
+                foreach (var (policy, limit) in new[] { ("login", 40), ("recovery", 30) })
+                    options.AddPolicy(policy, http => RateLimitPartition.GetFixedWindowLimiter(
+                        http.Connection.RemoteIpAddress?.ToString() ?? "local",
+                        _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) }));
+            });
+            builder.Services.AddSingleton(sp => new RecoveryCredentials(
+                sp.GetRequiredService<IConfiguration>()["Otp:HashKey"] ?? throw new InvalidOperationException("Recovery key is missing.")));
+            builder.Services.AddScoped<IPasswordRecovery, PasswordRecovery>();
+            builder.Services.AddScoped<IRecoveryDelivery, RecoveryDelivery>();
+            builder.Services.AddSingleton(TimeProvider.System);
+            builder.Services.AddScoped<MediCare.Services.Scheduling.IScheduleRepository, MediCare.Data.Scheduling.ScheduleRepository>();
+            builder.Services.AddScoped<MediCare.Services.Scheduling.SchedulingService>();
+            builder.Services.AddScoped<Controllers.ScheduleWriteFilter>();
+            builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+            builder.Services.AddScoped<IDoctorDirectoryService, DoctorDirectoryService>();
+            builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             builder.Services.AddScoped<IEmailService, EmailService>();
 
             var app = builder.Build();
@@ -151,109 +167,26 @@ namespace DepiProject
             // Create Roles
             using (var scope = app.Services.CreateScope())
             {
-                var roleManager = scope.ServiceProvider
-                    .GetRequiredService<RoleManager<IdentityRole>>();
+                var roleManager = scope.ServiceProvider.GetRequiredService<
+                    RoleManager<IdentityRole>
+                >();
 
-                string[] roles =
-                {
-                    "Patient",
-                    "Doctor",
-                    "Receptionist",
-                    "Manager"
-                };
+                string[] roles = { "Patient", "Doctor", "Receptionist", "Manager" };
 
                 foreach (var role in roles)
                 {
                     if (!await roleManager.RoleExistsAsync(role))
                     {
-                        await roleManager.CreateAsync(
-                            new IdentityRole(role)
-                        );
+                        await roleManager.CreateAsync(new IdentityRole(role));
                     }
                 }
             }
 
-
-            using (var scope = app.Services.CreateScope())
+            if (app.Configuration.GetValue<bool>("InitialManager:Enabled"))
             {
-                var services = scope.ServiceProvider;
-
-                var userManager =
-                    services.GetRequiredService<UserManager<User>>();
-
-                var roleManager =
-                    services.GetRequiredService<RoleManager<IdentityRole>>();
-
-                var configuration = services.GetRequiredService<IConfiguration>();
-
-                const string managerRole = "Manager";
-
-                // Make sure Manager role exists
-                if (!await roleManager.RoleExistsAsync(managerRole))
-                {
-                    throw new Exception("Manager role does not exist.");
-                }
-
-                // Read manager data from User Secrets
-                var email = configuration["InitialManager:Email"];
-                var password = configuration["InitialManager:Password"];
-                var fullName = configuration["InitialManager:FullName"];
-
-                if (string.IsNullOrWhiteSpace(email) ||
-                    string.IsNullOrWhiteSpace(password) ||
-                    string.IsNullOrWhiteSpace(fullName))
-                {
-                    throw new Exception(
-                        "Initial Manager configuration is missing.");
-                }
-
-                // Check if manager account already exists
-                var manager = await userManager.FindByEmailAsync(email);
-
-                if (manager == null)
-                {
-                    manager = new User
-                    {
-                        FullName = fullName,
-                        UserName = email,
-                        Email = email,
-                        EmailConfirmed = true,
-                        IsActive = true,
-                        CreatedAt = DateTime.UtcNow
-                    };
-
-                    var createResult = await userManager.CreateAsync(
-                        manager, password);
-
-                    if (!createResult.Succeeded)
-                    {
-                        var errors = string.Join(
-                            ", ",
-                            createResult.Errors.Select(e => e.Description));
-
-                        throw new Exception(
-                            $"Could not create Manager account: {errors}");
-                    }
-                }
-
-                // Assign Manager role if it is not already assigned
-                if (!await userManager.IsInRoleAsync(manager, managerRole))
-                {
-                    var roleResult = await userManager.AddToRoleAsync(
-                        manager, managerRole);
-
-                    if (!roleResult.Succeeded)
-                    {
-                        var errors = string.Join(
-                            ", ",
-                            roleResult.Errors.Select(e => e.Description));
-
-                        throw new Exception(
-                            $"Could not assign Manager role: {errors}");
-                    }
-                }
+                using var scope = app.Services.CreateScope();
+                await ManagerBootstrap.CreateInitialAsync(scope.ServiceProvider, app.Configuration);
             }
-
 
             // HTTP Request Pipeline
             if (app.Environment.IsDevelopment())
@@ -264,6 +197,8 @@ namespace DepiProject
 
             app.UseHttpsRedirection();
 
+            app.UseRouting();
+            app.UseRateLimiter();
             app.UseAuthentication();
             app.UseAuthorization();
 

@@ -1,4 +1,4 @@
-﻿using DepiProject.Data;
+using DepiProject.Data;
 using DepiProject.DTOs;
 using DepiProject.Model;
 using Microsoft.AspNetCore.Authorization;
@@ -8,21 +8,30 @@ using Microsoft.EntityFrameworkCore;
 namespace DepiProject.Controllers
 {
     [Route("api/[controller]")]
+    [ServiceFilter(typeof(ScheduleWriteFilter))]
     [ApiController]
     public class DoctorVacationsController : ControllerBase
     {
         private readonly DepiDbContext _context;
 
-        public DoctorVacationsController(DepiDbContext context)
+        private readonly MediCare.Services.Scheduling.IScheduleRepository _schedules;
+        private readonly TimeProvider _clock;
+        private async Task<DateTime> Today() => TimeZoneInfo.ConvertTime(_clock.GetUtcNow(),
+            TimeZoneInfo.FindSystemTimeZoneById((await _schedules.Policy(HttpContext.RequestAborted)).TimeZoneId)).Date;
+
+        public DoctorVacationsController(DepiDbContext context, MediCare.Services.Scheduling.IScheduleRepository schedules, TimeProvider clock)
         {
             _context = context;
+            _schedules = schedules;
+            _clock = clock;
         }
         [HttpGet("doctor/{doctorId}")]
         [AllowAnonymous]
         public async Task<IActionResult> GetDoctorVacations(int doctorId)
         {
             var doctorExists = await _context.Doctors
-                .AnyAsync(d => d.DoctorId == doctorId && d.IsActive);
+                .AnyAsync(d => d.DoctorId == doctorId && d.IsActive && d.User.IsActive && d.Specialization.IsActive &&
+                        d.ApprovalStatus == DepiProject.Model.Enums.DoctorApprovalStatus.Approved);
 
             if (!doctorExists)
                 return NotFound("Doctor not found.");
@@ -30,13 +39,12 @@ namespace DepiProject.Controllers
             var vacations = await _context.DoctorVacations
                 .Where(v => v.DoctorId == doctorId)
                 .OrderBy(v => v.StartDate)
-                .Select(v => new DoctorVacationResponse
+                .Select(v => new
                 {
                     DoctorVacationId = v.DoctorVacationId,
                     DoctorId = v.DoctorId,
                     StartDate = v.StartDate,
-                    EndDate = v.EndDate,
-                    Reason = v.Reason
+                    EndDate = v.EndDate
                 })
                 .ToListAsync();
 
@@ -57,7 +65,7 @@ namespace DepiProject.Controllers
             if (request.StartDate.Date > request.EndDate.Date)
                 return BadRequest("Start date cannot be after end date.");
 
-            if (request.StartDate.Date < DateTime.UtcNow.Date)
+            if (request.StartDate.Date < await Today())
                 return BadRequest("Vacation cannot start in the past.");
 
             var hasOverlap = await _context.DoctorVacations
@@ -109,7 +117,7 @@ namespace DepiProject.Controllers
             if (request.StartDate.Date > request.EndDate.Date)
                 return BadRequest("Start date cannot be after end date.");
 
-            if (request.StartDate.Date < DateTime.UtcNow.Date)
+            if (request.StartDate.Date < await Today())
                 return BadRequest("Vacation cannot start in the past.");
 
             var hasOverlap = await _context.DoctorVacations

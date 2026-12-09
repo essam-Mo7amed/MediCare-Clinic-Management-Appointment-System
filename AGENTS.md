@@ -1,0 +1,7 @@
+# Working on MediCare
+
+Start with [project baseline](docs/PROJECT_BASELINE.md), [decisions](docs/DECISIONS.md) and the next open task in [progress](docs/PROGRESS.md). Read the matching [plan](docs/IMPLEMENTATION_PLAN.md), [requirements trace](docs/TRACEABILITY.md), [business rules](docs/BUSINESS_RULES.md) and [architecture](docs/ARCHITECTURE.md). Use the discovery report for page-level sources and the audit for the historical schema, endpoints and verification evidence.
+
+Inspect the current branch, working tree, callers, configuration and relevant tests before editing. Preserve uncommitted work, including user changes to project files and documents. Avoid displaying configuration values or diffs containing old secrets. Keep scope to one small, verifiable task or an explicitly requested milestone. Retain existing routes, UI, historical migrations and behavior unless the task changes them. Use synthetic data and a dedicated disposable SQL Server database for relational tests. Do not apply migrations to shared databases during development verification.
+
+Record approval status explicitly when implementations conflict with the sources. Do not invent instructor decisions. Run the task's acceptance checks and record commands, results, remaining risks and the next task in docs/PROGRESS.md. Update docs/TRACEABILITY.md with the implemented subset and evidence. Update decisions when an owner resolves an open question. Keep user secrets, provider credentials, access tokens and database contents outside Git.

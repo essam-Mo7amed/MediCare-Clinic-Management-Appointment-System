@@ -1,93 +1,72 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Form } from 'react-bootstrap';
-import { useDemo } from '@/app/DemoProvider.jsx';
 import { Button, EmptyState } from '@/components/ui/index.js';
+import { useResource } from '@/hooks/useResource.js';
+import { directoryResults } from '@/logic/directory.js';
 import DoctorCard from './DoctorCard.jsx';
 import styles from './DoctorDirectory.module.css';
 
-export default function DoctorDirectory({ onChooseDoctor }) {
-  const { data } = useDemo();
-  const [specialization, setSpecialization] = useState('all');
-  const [availability, setAvailability] = useState('any');
-  const [slotByDoctor, setSlotByDoctor] = useState({});
-  const specializations = [...new Set(data.doctors.map((doctor) => doctor.specialization))];
-  const doctors = useMemo(
-    () =>
-      data.doctors.filter((doctor) => {
-        const matchesSpecialization =
-          specialization === 'all' || doctor.specialization === specialization;
-        const matchesAvailability = availability !== 'with-slots' || doctor.slots.length > 0;
-        return matchesSpecialization && matchesAvailability;
-      }),
-    [availability, data.doctors, specialization],
-  );
-
-  function selectSlot(doctorName, slot) {
-    setSlotByDoctor((current) => ({ ...current, [doctorName]: slot }));
+export default function DoctorDirectory() {
+  const [filters, setFilters] = useState('');
+  const [revision, retry] = useState(0);
+  const doctors = useResource('?' + filters, directoryResults, revision);
+  const specialties = useResource('/Specializations', undefined, revision);
+  function search(e) {
+    e.preventDefault();
+    const values = new FormData(e.currentTarget);
+    setFilters(
+      new URLSearchParams([...values].map(([key, value]) => [key, value.trim()])).toString(),
+    );
   }
-
   return (
     <div className={styles.page}>
-      <section aria-labelledby="directory-title" className={styles.intro}>
+      <section className={styles.intro}>
         <p>Find care</p>
-        <h2 id="directory-title">A good next step starts with the right doctor.</h2>
-        <span>Explore synthetic profiles and example availability at one clinic.</span>
+        <h2>Find a doctor</h2>
       </section>
-      <section aria-label="Doctor filters" className={styles.filters}>
-        <Form.Group controlId="doctor-specialization" className={styles.filter}>
+      <form className={styles.filters} onSubmit={search} onReset={() => setFilters('')}>
+        <Form.Group controlId="directory-name">
+          <Form.Label>Doctor name</Form.Label>
+          <Form.Control name="name" />
+        </Form.Group>
+        <Form.Group controlId="directory-city">
+          <Form.Label>City</Form.Label>
+          <Form.Control name="city" />
+        </Form.Group>
+        <Form.Group controlId="directory-specialty">
           <Form.Label>Specialization</Form.Label>
-          <Form.Select
-            onChange={(event) => setSpecialization(event.target.value)}
-            value={specialization}
-          >
-            <option value="all">All specializations</option>
-            {specializations.map((item) => (
-              <option key={item} value={item}>
-                {item}
+          <Form.Select name="specialty">
+            <option value="">All specializations</option>
+            {specialties.data?.map((s) => (
+              <option key={s.specializationId} value={s.specializationId}>
+                {s.name}
               </option>
             ))}
           </Form.Select>
         </Form.Group>
-        <Form.Group controlId="doctor-availability" className={styles.filter}>
-          <Form.Label>Availability</Form.Label>
-          <Form.Select
-            onChange={(event) => setAvailability(event.target.value)}
-            value={availability}
-          >
-            <option value="any">All profiles</option>
-            <option value="with-slots">Profiles with example times</option>
-          </Form.Select>
-        </Form.Group>
-        <Button
-          onClick={() => {
-            setSpecialization('all');
-            setAvailability('any');
-          }}
-          variant="secondary"
-        >
-          Clear filters
+        <Button type="submit" variant="primary">
+          Search
         </Button>
-      </section>
-      {doctors.length ? (
-        <div className={styles.grid}>
-          {doctors.map((doctor) => (
-            <DoctorCard
-              doctor={doctor}
-              key={doctor.name}
-              onBook={() =>
-                onChooseDoctor(doctor, slotByDoctor[doctor.name] ?? doctor.slots[0] ?? '')
-              }
-              onSelectSlot={(slot) => selectSlot(doctor.name, slot)}
-              selectedSlot={slotByDoctor[doctor.name] ?? doctor.slots[0] ?? ''}
-            />
-          ))}
+        <Button type="reset">Clear filters</Button>
+      </form>
+      {(specialties.error || doctors.error) && (
+        <div role="alert">
+          {specialties.error || doctors.error}{' '}
+          <Button onClick={() => retry((n) => n + 1)}>Retry</Button>
         </div>
-      ) : (
+      )}
+      {doctors.loading && <p role="status">Loading doctors…</p>}
+      {doctors.data?.length === 0 && (
         <EmptyState
-          description="Try another specialization to see the available examples."
           title="No doctors match these filters"
+          description="Try another name, city or specialization."
         />
       )}
+      <div className={styles.grid}>
+        {doctors.data?.map((doctor) => (
+          <DoctorCard key={doctor.doctorId} doctor={doctor} />
+        ))}
+      </div>
     </div>
   );
 }

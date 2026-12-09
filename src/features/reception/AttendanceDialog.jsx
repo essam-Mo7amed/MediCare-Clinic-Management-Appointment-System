@@ -4,7 +4,7 @@ import { useDemo } from '@/app/DemoProvider.jsx';
 import { canRecordNoShow } from '@/logic/operational.js';
 import { Button } from '@/components/ui/index.js';
 import { useToast } from '@/hooks/useToast.js';
-import styles from './AttendanceDialog.module.css';
+import styles from './CheckInDialog.module.css';
 
 export default function AttendanceDialog({ appointment, onHide }) {
   const [outcome, setOutcome] = useState('Arrived but not seen');

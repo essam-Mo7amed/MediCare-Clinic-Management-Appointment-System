@@ -1,4 +1,3 @@
-﻿
 using DepiProject.Data;
 using DepiProject.DTOs;
 using DepiProject.Model;
@@ -9,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace DepiProject.Controllers
 {
     [Route("api/[controller]")]
+    [ServiceFilter(typeof(ScheduleWriteFilter))]
     [ApiController]
     public class WorkingHoursController : ControllerBase
     {
@@ -25,7 +25,8 @@ namespace DepiProject.Controllers
         public async Task<IActionResult> GetDoctorWorkingHours(int doctorId)
         {
             var doctorExists = await _context.Doctors
-                .AnyAsync(d => d.DoctorId == doctorId && d.IsActive);
+                .AnyAsync(d => d.DoctorId == doctorId && d.IsActive && d.User.IsActive && d.Specialization.IsActive &&
+                        d.ApprovalStatus == DepiProject.Model.Enums.DoctorApprovalStatus.Approved);
 
             if (!doctorExists)
             {

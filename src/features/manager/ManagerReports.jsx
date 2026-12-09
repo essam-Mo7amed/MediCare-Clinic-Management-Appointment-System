@@ -36,6 +36,7 @@ export default function ManagerReports() {
         <Button onClick={() => showToast(`Filters applied to the synthetic preview: ${filters}.`, 'success')} variant="primary">Apply filters</Button>
       </Card>
       <Card className={styles.report} title="Current-state preview">
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users must be able to scroll the report horizontally. */}
         <div aria-label="Scrollable synthetic report table" className={styles.tableRegion} role="region" tabIndex={0}>
           <table>
             <thead><tr><th scope="col">Measure</th><th scope="col">Numerator</th><th scope="col">Denominator</th><th scope="col">Rate</th></tr></thead>

@@ -1,4 +1,4 @@
-﻿
+
 using DepiProject.Data;
 using DepiProject.DTOs;
 using DepiProject.DTOs.Auth;
@@ -11,29 +11,31 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Security.Cryptography;
+using MediCare.Services.Security;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Text;
 
 namespace DepiProject.Controllers
 {
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [ApiController]
     [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
         private readonly UserManager<User> _userManager;
         private readonly DepiDbContext _context;
-        private readonly IEmailService _emailService;
+        private readonly SignInManager<User> _signIn;
         private readonly IConfiguration _configuration;
 
         public AuthController(
             UserManager<User> userManager,
             DepiDbContext context,
-            IEmailService emailService,
+            SignInManager<User> signIn,
             IConfiguration configuration)
         {
             _userManager = userManager;
             _context = context;
-            _emailService = emailService;
+            _signIn = signIn;
             _configuration = configuration;
         }
 
@@ -219,6 +221,7 @@ namespace DepiProject.Controllers
         // 3. Login
         // ====================================
 
+        [EnableRateLimiting("login")]
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest dto)
         {
@@ -232,10 +235,10 @@ namespace DepiProject.Controllers
                 });
             }
 
-            var passwordValid = await _userManager.CheckPasswordAsync(
-                user, dto.Password);
-
-            if (!passwordValid)
+            var signIn = await _signIn.CheckPasswordSignInAsync(user, dto.Password, lockoutOnFailure: true);
+            if (signIn.IsLockedOut)
+                return StatusCode(429, new { Message = "Too many attempts. Try again later." });
+            if (!signIn.Succeeded)
             {
                 return Unauthorized(new
                 {
@@ -307,320 +310,38 @@ namespace DepiProject.Controllers
         // 4. Forgot Password
         // ====================================
 
+        [EnableRateLimiting("recovery")]
         [HttpPost("forgot-password")]
-        public async Task<IActionResult> ForgotPassword(
-            ForgotPasswordRequest dto)
-        {
-            var user = await _userManager.FindByEmailAsync(dto.Email);
+        public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest dto, [FromServices] IPasswordRecovery recovery) =>
+            RecoveryAcknowledgement(await recovery.RequestAsync(dto.Email));
 
-            // Do not reveal whether the email exists.
-            if (user == null || !user.IsActive)
-            {
-                return Ok(new
-                {
-                    Message = "If this email is registered, an OTP will be sent."
-                });
-            }
-
-            var now = DateTime.UtcNow;
-
-            // Invalidate previous reset requests.
-            var oldRequests = await _context.PasswordResetOtps
-                .Where(x => x.UserId == user.Id && !x.ResetUsed)
-                .ToListAsync();
-
-            foreach (var oldRequest in oldRequests)
-            {
-                oldRequest.OtpConsumed = true;
-                oldRequest.ResetUsed = true;
-            }
-
-            var otp = GenerateOtp();
-            var requestId = Guid.NewGuid();
-
-            var otpRecord = new PasswordResetOtp
-            {
-                UserId = user.Id,
-                RequestId = requestId,
-                OtpHash = HashOtp(otp),
-                ExpiresAtUtc = now.AddMinutes(5),
-                LastSentAtUtc = now,
-                FailedAttempts = 0,
-                OtpConsumed = false,
-                ResetUsed = false
-            };
-
-            _context.PasswordResetOtps.Add(otpRecord);
-
-            try
-            {
-                await _emailService.SendOtpAsync(user.Email!, otp);
-                await _context.SaveChangesAsync();
-            }
-            catch
-            {
-                return StatusCode(500, new
-                {
-                    Message = "Unable to send OTP. Please try again later."
-                });
-            }
-
-            return Ok(new
-            {
-                Message = "If this email is registered, an OTP will be sent.",
-                RequestId = requestId,
-                ExpiresInMinutes = 5
-            });
-        }
-
-        // ====================================
-        // 5. Resend OTP
-        // ====================================
-
+        [EnableRateLimiting("recovery")]
         [HttpPost("resend-otp")]
-        public async Task<IActionResult> ResendOtp(
-            ResendOtpRequest dto)
+        public async Task<IActionResult> ResendOtp(ResendOtpRequest dto, [FromServices] IPasswordRecovery recovery) =>
+            RecoveryAcknowledgement(await recovery.ResendAsync(dto.RequestId));
+
+        private IActionResult RecoveryAcknowledgement(Guid requestId) => Ok(new
         {
-            var otpRecord = await _context.PasswordResetOtps
-                .Include(x => x.User)
-                .FirstOrDefaultAsync(x => x.RequestId == dto.RequestId);
+            Message = "If this email is registered, an OTP will be sent.",
+            RequestId = requestId, ExpiresInMinutes = RecoveryPolicy.CodeMinutes
+        });
 
-            if (otpRecord == null ||
-                otpRecord.ResetUsed ||
-                !otpRecord.User.IsActive)
-            {
-                return BadRequest(new
-                {
-                    Message = "Invalid or expired request."
-                });
-            }
-
-            var now = DateTime.UtcNow;
-
-            var secondsSinceLastSend =
-                (now - otpRecord.LastSentAtUtc).TotalSeconds;
-
-            if (secondsSinceLastSend < 60)
-            {
-                var remainingSeconds =
-                    (int)Math.Ceiling(60 - secondsSinceLastSend);
-
-                return BadRequest(new
-                {
-                    Message = "Please wait before requesting another OTP.",
-                    RetryAfterSeconds = remainingSeconds
-                });
-            }
-
-            var otp = GenerateOtp();
-
-            otpRecord.OtpHash = HashOtp(otp);
-            otpRecord.ExpiresAtUtc = now.AddMinutes(5);
-            otpRecord.LastSentAtUtc = now;
-            otpRecord.FailedAttempts = 0;
-            otpRecord.OtpConsumed = false;
-            otpRecord.VerifiedAtUtc = null;
-            otpRecord.ResetTokenExpiresAtUtc = null;
-
-            try
-            {
-                await _emailService.SendOtpAsync(
-                    otpRecord.User.Email!, otp);
-
-                await _context.SaveChangesAsync();
-            }
-            catch
-            {
-                return StatusCode(500, new
-                {
-                    Message = "Unable to resend OTP. Please try again later."
-                });
-            }
-
-            return Ok(new
-            {
-                Message = "A new OTP has been sent successfully.",
-                RequestId = otpRecord.RequestId,
-                ExpiresInMinutes = 5
-            });
-        }
-
-        // ====================================
-        // 6. Verify OTP
-        // ====================================
-
+        [EnableRateLimiting("recovery")]
         [HttpPost("verify-otp")]
-        public async Task<IActionResult> VerifyOtp(
-            VerifyOtpRequest dto)
+        public async Task<IActionResult> VerifyOtp(VerifyOtpRequest dto, [FromServices] IPasswordRecovery recovery)
         {
-            var otpRecord = await _context.PasswordResetOtps
-                .Include(x => x.User)
-                .FirstOrDefaultAsync(x => x.RequestId == dto.RequestId);
-
-            if (otpRecord == null ||
-                otpRecord.ResetUsed ||
-                !otpRecord.User.IsActive)
-            {
-                return BadRequest(new
-                {
-                    Message = "Invalid or expired request."
-                });
-            }
-
-            if (otpRecord.OtpConsumed ||
-                otpRecord.ExpiresAtUtc <= DateTime.UtcNow)
-            {
-                return BadRequest(new
-                {
-                    Message = "OTP has expired or has already been used."
-                });
-            }
-
-            if (otpRecord.FailedAttempts >= 5)
-            {
-                otpRecord.OtpConsumed = true;
-                await _context.SaveChangesAsync();
-
-                return BadRequest(new
-                {
-                    Message = "Maximum OTP attempts exceeded. Please request a new OTP."
-                });
-            }
-
-            var submittedHash = HashOtp(dto.Otp);
-
-            if (!FixedTimeEquals(
-                submittedHash, otpRecord.OtpHash))
-            {
-                otpRecord.FailedAttempts++;
-
-                if (otpRecord.FailedAttempts >= 5)
-                {
-                    otpRecord.OtpConsumed = true;
-                }
-
-                await _context.SaveChangesAsync();
-
-                return BadRequest(new
-                {
-                    Message = "Invalid OTP.",
-                    RemainingAttempts = Math.Max(
-                        0, 5 - otpRecord.FailedAttempts)
-                });
-            }
-
-            otpRecord.OtpConsumed = true;
-            otpRecord.VerifiedAtUtc = DateTime.UtcNow;
-            otpRecord.ResetTokenExpiresAtUtc =
-                DateTime.UtcNow.AddMinutes(10);
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                Message = "OTP verified successfully.",
-                RequestId = otpRecord.RequestId,
-                ResetTokenExpiresInMinutes = 10
-            });
+            var proof = await recovery.VerifyAsync(dto.RequestId, dto.Otp);
+            return proof == null ? BadRequest(new { Message = "Invalid or expired code." }) :
+                Ok(new { Message = "OTP verified successfully.", dto.RequestId, ResetProof = proof,
+                    ResetTokenExpiresInMinutes = RecoveryPolicy.ProofMinutes });
         }
 
-        // ====================================
-        // 7. Reset Password
-        // ====================================
-
+        [EnableRateLimiting("recovery")]
         [HttpPost("reset-password")]
-        public async Task<IActionResult> ResetPassword(
-            ResetPasswordRequest dto)
-        {
-            var otpRecord = await _context.PasswordResetOtps
-                .Include(x => x.User)
-                .FirstOrDefaultAsync(x => x.RequestId == dto.RequestId);
-
-            if (otpRecord == null ||
-                otpRecord.ResetUsed ||
-                otpRecord.VerifiedAtUtc == null ||
-                otpRecord.ResetTokenExpiresAtUtc == null ||
-                otpRecord.ResetTokenExpiresAtUtc <= DateTime.UtcNow ||
-                !otpRecord.User.IsActive)
-            {
-                return BadRequest(new
-                {
-                    Message = "Invalid or expired password reset request."
-                });
-            }
-
-            var resetToken =
-                await _userManager.GeneratePasswordResetTokenAsync(
-                    otpRecord.User);
-
-            var result = await _userManager.ResetPasswordAsync(
-                otpRecord.User,
-                resetToken,
-                dto.NewPassword);
-
-            if (!result.Succeeded)
-            {
-                return BadRequest(new
-                {
-                    Errors = result.Errors.Select(e => e.Description)
-                });
-            }
-
-            otpRecord.ResetUsed = true;
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                Message = "Password has been reset successfully."
-            });
-        }
-
-        // ====================================
-        // Helper Methods
-        // ====================================
-
-        private string GenerateOtp()
-        {
-            return RandomNumberGenerator
-                .GetInt32(0, 1_000_000)
-                .ToString("D6");
-        }
-
-        private string HashOtp(string otp)
-        {
-            var key = _configuration["Otp:HashKey"];
-
-            if (string.IsNullOrWhiteSpace(key))
-            {
-                throw new InvalidOperationException(
-                    "OTP HashKey is not configured.");
-            }
-
-            using var hmac = new HMACSHA256(
-                Encoding.UTF8.GetBytes(key));
-
-            var hash = hmac.ComputeHash(
-                Encoding.UTF8.GetBytes(otp));
-
-            return Convert.ToHexString(hash);
-        }
-
-        private bool FixedTimeEquals(string first, string second)
-        {
-            try
-            {
-                var firstBytes = Convert.FromHexString(first);
-                var secondBytes = Convert.FromHexString(second);
-
-                return CryptographicOperations.FixedTimeEquals(
-                    firstBytes, secondBytes);
-            }
-            catch
-            {
-                return false;
-            }
-        }
+        public async Task<IActionResult> ResetPassword(ResetPasswordRequest dto, [FromServices] IPasswordRecovery recovery) =>
+            await recovery.ResetAsync(dto.RequestId, dto.ResetProof, dto.NewPassword)
+                ? Ok(new { Message = "Password has been reset successfully." })
+                : BadRequest(new { Message = "Invalid or expired proof, or password does not meet policy." });
 
         private string GenerateJwtToken(
             User user,
@@ -639,6 +360,7 @@ namespace DepiProject.Controllers
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(SessionValidation.VersionClaim, SessionValidation.Version(user.SecurityStamp!)),
                 new Claim(ClaimTypes.Name, user.FullName),
                 new Claim(ClaimTypes.Email, user.Email ?? "")
             };
