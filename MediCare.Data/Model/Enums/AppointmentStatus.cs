@@ -1,10 +1,14 @@
-﻿namespace DepiProject.Model.Enums
+namespace DepiProject.Model.Enums
 {
     public enum AppointmentStatus
     {
         Pending,
         Confirmed,
         Cancelled,
-        Completed
+        Completed,
+        CheckedIn,
+        InProgress,
+        NoShow,
+        ArrivedNotSeen
     }
 }

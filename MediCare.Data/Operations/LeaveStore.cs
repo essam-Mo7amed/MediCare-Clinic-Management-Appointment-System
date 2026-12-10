@@ -115,7 +115,7 @@ public sealed class LeaveStore(
                 a.EndUtc,
                 a.StartDateTime,
                 a.EndDateTime,
-                a.Patient.UserId,
+                a.PatientId,
             }
         ).ToListAsync(ct);
         return rows.Select(x => new ImpactRow(
@@ -128,7 +128,7 @@ public sealed class LeaveStore(
                 x.EndUtc,
                 x.StartDateTime,
                 x.EndDateTime,
-                x.version == null || x.UserId == null || x.StartUtc == null || x.StartUtc <= now
+                x.version == null || x.Status != AppointmentStatus.Confirmed && x.Status != AppointmentStatus.Pending || x.StartUtc == null || x.StartUtc <= now
             ))
             .ToList();
     }
@@ -151,7 +151,7 @@ public sealed class LeaveStore(
             .ToListAsync(ct);
         foreach (
             var patient in records
-                .Select(x => x.Appointment.Patient.UserId!)
+                .Select(x => BookingStore.PatientLockKey(x.Appointment.Patient))
                 .Distinct()
                 .Order(StringComparer.Ordinal)
         )

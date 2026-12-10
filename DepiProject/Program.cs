@@ -185,11 +185,22 @@ namespace DepiProject
                 MediCare.Services.Booking.FollowUpEligibility
             >();
             builder.Services.AddScoped<MediCare.Services.Booking.BookingService>();
-            builder.Services.AddScoped<MediCare.Services.Booking.IAppointmentStore,MediCare.Data.Booking.AppointmentStore>();
+            builder.Services.AddScoped<MediCare.Services.Booking.IAppointmentStore, MediCare.Data.Booking.AppointmentStore>();
             builder.Services.AddScoped<MediCare.Services.Booking.AppointmentManagement>();
-            builder.Services.AddScoped<MediCare.Services.Operations.ILeaveStore,MediCare.Data.Operations.LeaveStore>();
+            builder.Services.AddScoped<MediCare.Services.Operations.ILeaveStore, MediCare.Data.Operations.LeaveStore>();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.IDeskPatientStore,
+                MediCare.Data.Operations.DeskPatientStore
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.IDeskVisitStore,
+                MediCare.Data.Operations.DeskVisitStore
+            >();
+            builder.Services.AddScoped<MediCare.Services.Operations.ClinicPatientService>();
+            builder.Services.AddScoped<MediCare.Services.Operations.ClinicDayService>();
+            builder.Services.AddScoped<MediCare.Services.Operations.AttendanceService>();
             builder.Services.AddScoped<MediCare.Services.Operations.LeaveService>();
-            builder.Services.AddScoped<MediCare.Services.Operations.IContactStore,MediCare.Data.Operations.ContactStore>();
+            builder.Services.AddScoped<MediCare.Services.Operations.IContactStore, MediCare.Data.Operations.ContactStore>();
             builder.Services.AddScoped<MediCare.Services.Operations.ContactService>();
             builder.Services.AddScoped<Controllers.ScheduleWriteFilter>();
             builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();

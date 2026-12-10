@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -115,5 +116,25 @@ public abstract class BookingTestBase(ClinicFixture fixture)
     {
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<Receipt>())!;
+    }
+    protected async Task AuthorizeLeaveDoctor(HttpClient doctor, int doctorId)
+    {
+        var email = Guid.NewGuid().ToString("N") + "@leave.invalid";
+        await using var db = clinic.OpenContext();
+        var accountId = await db
+            .Doctors.Where(d => d.DoctorId == doctorId)
+            .Select(d => d.UserId)
+            .SingleAsync();
+        using (var scope = clinic.OpenScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+            var u = (await users.FindByIdAsync(accountId))!;
+            u.Email = email;
+            u.UserName = email;
+            Assert.True((await users.UpdateAsync(u)).Succeeded);
+            Assert.True((await users.AddPasswordAsync(u, clinic.Password)).Succeeded);
+            Assert.True((await users.AddToRoleAsync(u, "Doctor")).Succeeded);
+        }
+        await Login(doctor, email);
     }
 }

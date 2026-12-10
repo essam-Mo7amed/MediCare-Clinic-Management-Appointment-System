@@ -30,3 +30,23 @@ Day numbers are sequencing targets. Priority P0 protects a runnable, secure acad
 Backend changes and additive history migration are in the development working tree. Complete the acceptance checks in PROGRESS before marking the milestone done. The accepted BKG-01 baseline tree, including its then-untracked files, is available locally at refs/checkpoints/bkg01-01f3fccb77. This checkpoint does not change branch history.
 
 BKG-02 completed after authorized continuation. All 93 automated tests and the thirteen-step browser/SQL journey passed. OPS-01 is ready for separate authorization under the provisional lifecycle decisions.
+
+## OPS-01 execution checkpoint
+
+OPS-01 implementation and full verification completed on `development` (base `627f425`). Release build passed with 0 warnings/errors; 101 automated tests passed (45 SQL integration, 16 backend unit, 40 frontend Vitest); frontend lint and production build passed; fresh 11-migration install and populated 10-to-11 upgrade parity passed with zero pending model changes; and the 15-step browser-to-SQL acceptance journey passed against a disposable LocalDB catalog. `MediCare_ManualDev` remains untouched. OPS-02 must not begin without separate owner authorization.
+
+## Owner-approved remaining MVP roadmap · 10 December 2026
+
+The reviewer accepted OPS-01. Owner manual verification of OPS-01 is in progress. The five phases below supersede the remaining sequencing above and retain its academic trace IDs.
+
+| Phase | Scope |
+| --- | --- |
+| 1 · OPS-02 | Reception patient lookup, clinic-only registration and duplicate review, consented assisted booking, check-in, scheduled-time queue, assigned doctor start/completion and two distinct attendance outcomes. |
+| 2 · CLN-01 / CLN-02 | Symptoms, diagnosis, treatment, notes, medical history and allergies, prescriptions and printing, patient access to released records, secure attachments. |
+| 3 · FIN-01 / ADM-01 | Manual payments, outstanding balances, staff/user administration, dashboard, Chart.js, PDF and Excel reporting. |
+| 4 · MSG-01 / AI-01 | Durable in-app notifications, basic SignalR, reminders, SendGrid and Twilio, informational chatbot with safety boundaries. |
+| 5 · Final integration / REL-01 | Manager Receptionist provisioning UI, responsive design and accessibility, regression, Azure and CI/CD, documentation, owner manual tests and developer walkthrough. |
+
+Only Phase 1 is authorized here. Advanced account linking, duplicate reconciliation/merge, attendance corrections and reversals, queue priorities, automatic reassignment and sophisticated operational reports are deferred. Instructor disposition of DEC-01 and DEC-04 remains open.
+
+Phase 1 (OPS-02 MVP) passed automated and browser-to-SQL verification. Phase 2 is ready for owner authorization. See PROGRESS for evidence and HANDOVER for the local checkpoint.

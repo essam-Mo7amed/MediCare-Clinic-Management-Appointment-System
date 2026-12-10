@@ -171,10 +171,9 @@ public sealed class AppointmentStore(
             bool upcoming = f.View == "upcoming";
             rows = rows.Where(x =>
                 (
-                    (
-                        x.Status == AppointmentStatus.Confirmed
-                        || x.Status == AppointmentStatus.Pending
-                    ) && (x.EndUtc != null ? x.EndUtc > now : x.EndDateTime > localNow)
+                    x.Status == AppointmentStatus.CheckedIn || x.Status == AppointmentStatus.InProgress ||
+                    (x.Status == AppointmentStatus.Confirmed || x.Status == AppointmentStatus.Pending)
+                    && (x.EndUtc != null ? x.EndUtc > now : x.EndDateTime > localNow)
                 ) == upcoming
             );
         }

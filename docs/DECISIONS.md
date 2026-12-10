@@ -33,3 +33,7 @@ The project owner personally verified BKG-01 against SQL Server and accepted it.
 ## OPS-01 disposition
 
 The owner accepted BKG-02. OPS-01 preserves provisional DEC-04 and the saved policy model. Until attendance data exists, approval stops for a blocking reservation that has reached its scheduled start or lacks reliable booking data. OPS-02 owns the subsequent attendance rules. Existing direct schedule edits retain their conservative conflict guard. A clinic replacement is a new consented reservation. Ordinary consultations can use the agreed published doctor, while follow-ups remain bound to the author and eligibility rules. The five-hour execution ceiling is 90% under AGENTS.md.
+
+## OPS-02 MVP disposition
+
+Use the existing nullable Patient.UserId for clinic-only patients. Create no account link during assisted registration. Append enum values after historical Completed (3). Persist actor, actual timestamps, status and version using AppointmentChanges and BookingEvents within the booking transaction. Keep the existing eleven-migration schema. Show legacy outcomes without synthesizing encounter timestamps. These technical choices do not change DEC-01 or DEC-04.

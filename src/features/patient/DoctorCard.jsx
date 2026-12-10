@@ -6,9 +6,11 @@ import BookingDialog from './BookingDialog.jsx';
 import { useAuth } from '@/app/AuthProvider.jsx';
 import styles from './DoctorCard.module.css';
 
-export default function DoctorCard({ doctor }) {
+export default function DoctorCard({ doctor, assistedPatient }) {
   const auth = useAuth();
-  const patient = auth?.session?.roles.includes('patient');
+  const patient =
+    auth?.session?.roles.includes('patient') ||
+    (assistedPatient && auth?.session?.roles.includes('receptionist'));
   const [review, setReview] = useState(null);
   const [revision, setRevision] = useState(0);
   const [open, setOpen] = useState(false);
@@ -120,6 +122,7 @@ export default function DoctorCard({ doctor }) {
       {review && patient && (
         <BookingDialog
           review={review}
+          assistedPatient={assistedPatient}
           onHide={() => setReview(null)}
           refresh={() => setRevision((r) => r + 1)}
         />

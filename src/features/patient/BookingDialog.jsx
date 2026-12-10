@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Alert, Button, Form, Modal } from 'react-bootstrap';
 import { useAuth } from '@/app/AuthProvider.jsx';
 
-export default function BookingDialog({ review, onHide, refresh }) {
+export default function BookingDialog({ review, onHide, refresh, assistedPatient }) {
   const { request } = useAuth();
   const [consent, setConsent] = useState(false);
   const [notes, setNotes] = useState('');
@@ -33,7 +33,10 @@ export default function BookingDialog({ review, onHide, refresh }) {
         idempotencyKey: crypto.randomUUID(),
       };
       setSubmitted(body);
-      const saved = await request('/bookings', { method: 'POST', body });
+      const saved = await request(
+        assistedPatient ? '/desk/patients/' + assistedPatient.id + '/bookings' : '/bookings',
+        { method: 'POST', body },
+      );
       if (!saved?.reference)
         throw new Error('Confirmation could not be read. Retry to verify your booking.');
       setReceipt(saved);
@@ -92,7 +95,11 @@ export default function BookingDialog({ review, onHide, refresh }) {
             </Form.Group>
             <Form.Check
               id="booking-consent"
-              label="I agree to these appointment terms"
+              label={
+                assistedPatient
+                  ? assistedPatient.name + ' explicitly agrees to these appointment terms'
+                  : 'I agree to these appointment terms'
+              }
               checked={consent}
               disabled={!!submitted}
               onChange={(e) => setConsent(e.target.checked)}

@@ -24,6 +24,14 @@ internal static class CapacityLock
 
 public sealed class BookingStore(DepiDbContext db) : IBookingStore
 {
+    internal static string PatientLockKey(Patient p) => p.UserId ?? $"clinic-profile/{p.PatientId}";
+
+    public async Task<string?> PatientKey(int id, CancellationToken ct)
+    {
+        var p = await db.Patients.AsNoTracking().SingleOrDefaultAsync(x => x.PatientId == id && x.IsActive, ct);
+        return p != null && (p.UserId == null || await ActivePatient(p.UserId, ct) == id) ? PatientLockKey(p) : null;
+    }
+
     public Task LockPatient(string userId, CancellationToken ct) =>
         CapacityLock.Acquire(db, "booking/patient/" + userId, ct);
 
@@ -81,8 +89,8 @@ public sealed class BookingStore(DepiDbContext db) : IBookingStore
     }
 
     public async Task<Receipt?> ByReference(string actor, Guid reference, CancellationToken ct) =>
-        await Owned(actor)
-            .SingleOrDefaultAsync(
+        await db.Set<BookingRecord>().AsNoTracking().Include(b => b.Appointment)
+            .Where(b => b.Appointment.Patient.UserId == actor).SingleOrDefaultAsync(
                 x => x.Reference == reference && x.Appointment.Patient.IsActive,
                 ct
             )

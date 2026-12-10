@@ -163,7 +163,7 @@ public sealed class ContactService(
                 Guid? reference = null;
                 if (replace)
                 {
-                    if (await bookings.ActivePatient(task.Owner, token) != task.PatientId)
+                    if (await bookings.PatientKey(task.PatientId, token) != task.Owner)
                         throw new BookingError(409, "Patient account requires operational review.");
                     var request = new BookingRequest(
                         targetDoctor,
@@ -175,7 +175,7 @@ public sealed class ContactService(
                         null
                     );
                     var receipt = await booking.CreateLocked(
-                        task.Owner,
+                        actor,
                         task.PatientId,
                         request,
                         fingerprint,

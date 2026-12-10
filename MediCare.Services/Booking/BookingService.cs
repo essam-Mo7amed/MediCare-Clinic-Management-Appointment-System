@@ -53,6 +53,7 @@ public sealed class BookingError(int status, string message) : Exception(message
 
 public interface IBookingStore
 {
+    Task<string?> PatientKey(int id, CancellationToken ct);
     Task LockPatient(string userId, CancellationToken ct);
     Task<int?> ActivePatient(string userId, CancellationToken ct);
     Task<SavedBooking?> Previous(string userId, Guid key, CancellationToken ct);
@@ -171,7 +172,7 @@ public sealed class BookingService(
     TimeProvider clock
 )
 {
-    public async Task<Receipt> Book(string actor, BookingRequest input, CancellationToken ct)
+    public async Task<Receipt> Book(string actor, BookingRequest input, CancellationToken ct, int? assistedPatient = null)
     {
         if (
             input.IdempotencyKey == Guid.Empty
@@ -201,15 +202,19 @@ public sealed class BookingService(
                 request.Notes,
             }
         );
+        if (assistedPatient.HasValue) fingerprint = AppointmentFactory.Hash(new { assistedPatient, fingerprint });
         Receipt? result = null;
         await work.ExecuteInTransactionAsync(
             async token =>
             {
                 await schedules.LockDoctor(request.DoctorId, token);
-                await bookings.LockPatient(actor, token);
-                var patient =
-                    await bookings.ActivePatient(actor, token)
+                var patient = assistedPatient ?? await bookings.ActivePatient(actor, token)
                     ?? throw new BookingError(403, "An active patient profile is required.");
+                var patientKey = await bookings.PatientKey(patient, token)
+                    ?? throw new BookingError(409, "Patient profile is unavailable.");
+                if (assistedPatient.HasValue)
+                    await bookings.LockPatient($"staff-booking/{actor}/{request.IdempotencyKey}", token);
+                await bookings.LockPatient(patientKey, token);
                 if (await bookings.Previous(actor, request.IdempotencyKey, token) is { } previous)
                 {
                     if (previous.Fingerprint != fingerprint)
@@ -225,7 +230,7 @@ public sealed class BookingService(
                     patient,
                     request,
                     fingerprint,
-                    "AppointmentBooked",
+                    assistedPatient.HasValue ? "ReceptionBooked" : "AppointmentBooked",
                     token
                 );
                 await work.SaveChangesAsync(token);

@@ -52,7 +52,7 @@ public sealed class ContactStore(DepiDbContext db) : IContactStore
                 x.Original.DoctorId,
                 x.Original.TypeId,
                 x.Original.Appointment.PatientId,
-                x.Original.ActorId,
+                x.Original.Appointment.Patient.UserId ?? "clinic-profile/" + x.Original.Appointment.PatientId,
                 x.Original.Appointment.Status == AppointmentStatus.Cancelled,
                 x.State,
                 x.Version

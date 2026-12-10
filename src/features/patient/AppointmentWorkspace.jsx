@@ -33,7 +33,9 @@ function History({ reference, revision }) {
             ? 'Cancelled by clinic'
             : h.operation === 'PatientCancelled'
               ? 'Cancelled'
-              : 'Rescheduled'}{' '}
+              : h.operation === 'PatientRescheduled'
+                ? 'Rescheduled'
+                : h.after.status}{' '}
           · {DateTime.fromISO(h.at).setZone(h.after.policy.timeZoneId).toFormat('yyyy-MM-dd HH:mm')}
           {h.reason && ' · ' + h.reason}
         </li>
@@ -139,7 +141,16 @@ export default function AppointmentWorkspace({ role }) {
               }}
             >
               <option value="">All statuses</option>
-              {['Pending', 'Confirmed', 'Cancelled', 'Completed'].map((s) => (
+              {[
+                'Pending',
+                'Confirmed',
+                'CheckedIn',
+                'InProgress',
+                'Completed',
+                'Cancelled',
+                'NoShow',
+                'ArrivedNotSeen',
+              ].map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>

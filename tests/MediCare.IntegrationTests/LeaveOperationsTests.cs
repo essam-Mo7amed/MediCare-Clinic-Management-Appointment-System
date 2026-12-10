@@ -401,5 +401,154 @@ public sealed partial class LeaveTests
                 )
         );
         Assert.Equal("Resolved", (await db.Set<LeaveContact>().FindAsync(task.Id))!.State);
+        var attempts = (await desk.GetFromJsonAsync<AttemptView[]>(path))!;
+        Assert.Equal(new[] { "Unreachable", "Accepted" }, attempts.Select(x => x.Outcome));
+        var history = (await patient.GetFromJsonAsync<ChangeEntry[]>(Changes(first, "history")))!;
+        Assert.Equal("ClinicCancelled", Assert.Single(history).Operation);
+        var related = (
+            await patient.GetFromJsonAsync<Guid[]>($"/api/contact-tasks/related/{first.Reference}")
+        )!;
+        Assert.Equal(saved.ReplacementReference, Assert.Single(related));
+        // Upgrade an occupied OPS-01 schema, including a cancelled original and its linked replacement.
+        var beforeUpgrade = await OperationalSnapshot(db);
+        await db.Database.MigrateAsync();
+        Assert.Equal(beforeUpgrade, await OperationalSnapshot(db));
+        using var otherPatient = await Patient();
+        Assert.Empty(
+            (
+                await otherPatient.GetFromJsonAsync<Guid[]>(
+                    $"/api/contact-tasks/related/{first.Reference}"
+                )
+            )!
+        );
+        var availability = await patient.GetStringAsync(
+            $"/api/Availability/doctor/{initial.DoctorId}?date={Date:yyyy-MM-dd}&typeId=1"
+        );
+        Assert.DoesNotContain(first.StartUtc.ToString("O")[..16], availability);
+        Assert.DoesNotContain("Private absence", availability);
+        Assert.DoesNotContain(
+            "Private absence",
+            await desk.GetStringAsync("/api/contact-tasks")
+        );
+        Assert.DoesNotContain(
+            "Private absence",
+            await patient.GetStringAsync("/api/appointments/mine?view=all")
+        );
+    }
+
+    private static async Task<List<string>> OperationalSnapshot(DepiProject.Data.DepiDbContext db)
+    {
+        var tables = new Dictionary<string,string> {
+            ["__EFMigrationsHistory"]="MigrationId", ["AspNetUsers"]="Id", ["Patients"]="PatientId",
+            ["Doctors"]="DoctorId", ["Appointments"]="AppointmentId", ["BookingRecords"]="AppointmentId",
+            ["AppointmentChanges"]="AppointmentId,Version", ["BookingEvents"]="AppointmentId,Version",
+            ["DoctorLeaves"]="Id", ["LeaveDecisions"]="LeaveId,Version", ["LeaveContacts"]="AppointmentId",
+            ["ContactAttempts"]="AppointmentId,Version"
+        };
+        var signatures = new List<string>();
+        foreach (var (table, order) in tables)
+        {
+            // Only fixed identifiers from the table above enter this query. No row contents leave SQL.
+            var sql = $"SELECT CONVERT(varchar(64), HASHBYTES('SHA2_256', (SELECT * FROM [{table}] ORDER BY {order} FOR JSON PATH, INCLUDE_NULL_VALUES)), 2) AS Value";
+            signatures.Add(await db.Database.SqlQueryRaw<string>(sql).SingleAsync());
+        }
+        return signatures;
+    }
+
+    [Fact]
+    public async Task LeaveTransitionsEnforceRoleStateAndNoSelfApproval()
+    {
+        using var patient = await Patient();
+        using var doctor = clinic.OpenClient();
+        using var stranger = clinic.OpenClient();
+        using var manager = clinic.OpenClient();
+        await Login(manager, ClinicFixture.ManagerEmail);
+        var initial = await Offering(patient);
+        var other = await Offering(patient);
+        await AuthorizeLeaveDoctor(stranger, other.DoctorId);
+        var leave = await RequestLeave(doctor, initial.DoctorId);
+        var path = "/api/leave/" + leave.Id;
+
+        var pendingAvailability = await patient.GetStringAsync(
+            $"/api/Availability/doctor/{initial.DoctorId}?date={Date:yyyy-MM-dd}&typeId=1"
+        );
+        Assert.Contains(initial.StartUtc.ToString("O")[..16], pendingAvailability);
+        Assert.DoesNotContain("Private absence", pendingAvailability);
+
+        Assert.Equal(
+            HttpStatusCode.NotFound,
+            (await stranger.GetAsync(path + "/history")).StatusCode
+        );
+        Assert.Equal(
+            HttpStatusCode.Conflict,
+            (
+                await manager.PostAsJsonAsync(
+                    path + "/withdraw",
+                    new LeaveDecision(1, "manager cannot withdraw pending")
+                )
+            ).StatusCode
+        );
+        (
+            await manager.PostAsJsonAsync(
+                path + "/approve",
+                await Acknowledge(manager, leave.Id)
+            )
+        ).EnsureSuccessStatusCode();
+        Assert.Equal(
+            HttpStatusCode.Conflict,
+            (
+                await doctor.PostAsJsonAsync(
+                    path + "/withdraw",
+                    new LeaveDecision(2, "doctor cannot withdraw approved")
+                )
+            ).StatusCode
+        );
+
+        var self = await doctor.PostAsJsonAsync(
+            "/api/leave",
+            new SubmitLeave(Date.AddHours(14), Date.AddHours(15), "self-approval check")
+        );
+        self.EnsureSuccessStatusCode();
+        var selfLeave = (await self.Content.ReadFromJsonAsync<LeaveView>())!;
+
+        await using var db = clinic.OpenContext();
+        var managerId = await db
+            .Users.Where(u => u.Email == ClinicFixture.ManagerEmail)
+            .Select(u => u.Id)
+            .SingleAsync();
+        var doctorUserId = await db
+            .Doctors.Where(d => d.DoctorId == initial.DoctorId)
+            .Select(d => d.UserId!)
+            .SingleAsync();
+        await db
+            .Doctors.Where(d => d.DoctorId == initial.DoctorId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.UserId, managerId));
+        try
+        {
+            Assert.Equal(
+                HttpStatusCode.Conflict,
+                (
+                    await manager.PostAsJsonAsync(
+                        $"/api/leave/{selfLeave.Id}/approve",
+                        await Acknowledge(manager, selfLeave.Id)
+                    )
+                ).StatusCode
+            );
+            Assert.Equal(
+                HttpStatusCode.Conflict,
+                (
+                    await manager.PostAsJsonAsync(
+                        $"/api/leave/{selfLeave.Id}/reject",
+                        new LeaveDecision(1, "self reject blocked")
+                    )
+                ).StatusCode
+            );
+        }
+        finally
+        {
+            await db
+                .Doctors.Where(d => d.DoctorId == initial.DoctorId)
+                .ExecuteUpdateAsync(s => s.SetProperty(d => d.UserId, doctorUserId));
+        }
     }
 }
