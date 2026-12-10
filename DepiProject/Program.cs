@@ -199,6 +199,23 @@ namespace DepiProject
             builder.Services.AddScoped<MediCare.Services.Operations.ClinicPatientService>();
             builder.Services.AddScoped<MediCare.Services.Operations.ClinicDayService>();
             builder.Services.AddScoped<MediCare.Services.Operations.AttendanceService>();
+            builder.Services.AddScoped<
+                MediCare.Services.Clinical.IClinicalStore,
+                MediCare.Data.Clinical.ClinicalStore
+                >();
+
+            builder.Services.AddScoped<MediCare.Services.Clinical.IClinicalFileStore>(_ =>
+                new MediCare.Data.Clinical.LocalClinicalFileStore(
+                    builder.Configuration["ClinicalDocuments:StoragePath"]
+                        ?? Path.Combine(
+                            builder.Environment.ContentRootPath,
+                            "App_Data",
+                            "ClinicalDocuments"
+                        )
+                )
+            );
+
+            builder.Services.AddScoped<MediCare.Services.Clinical.ClinicalService>();
             builder.Services.AddScoped<MediCare.Services.Operations.LeaveService>();
             builder.Services.AddScoped<MediCare.Services.Operations.IContactStore, MediCare.Data.Operations.ContactStore>();
             builder.Services.AddScoped<MediCare.Services.Operations.ContactService>();

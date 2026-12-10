@@ -6,8 +6,7 @@ namespace DepiProject.Data
 {
     public class DepiDbContext : IdentityDbContext<User>
     {
-        public DepiDbContext(
-            DbContextOptions<DepiDbContext> options)
+        public DepiDbContext(DbContextOptions<DepiDbContext> options)
             : base(options)
         {
         }
@@ -21,15 +20,19 @@ namespace DepiProject.Data
         public DbSet<PasswordResetOtp> PasswordResetOtps { get; set; }
 
         public DbSet<WorkingHour> WorkingHours { get; set; }
+
         public DbSet<DoctorVacation> DoctorVacations { get; set; }
 
         public DbSet<Appointment> Appointments { get; set; }
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
             MediCare.Data.Scheduling.SchedulingModel.Configure(builder);
             MediCare.Data.Booking.BookingModel.Configure(builder);
             MediCare.Data.Operations.LeaveModel.Configure(builder);
+            MediCare.Data.Clinical.ClinicalModel.Configure(builder);
 
             // Patient - User
             builder.Entity<Patient>()
