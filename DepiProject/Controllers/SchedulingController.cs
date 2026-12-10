@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using DepiProject.DTOs;
 using MediCare.Services.Scheduling;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,8 +16,26 @@ public sealed class SchedulingController(IScheduleRepository schedules, Scheduli
         if (schedule == null) return NotFound();
         var policy = await schedules.Policy(ct);
         var today = TimeZoneInfo.ConvertTime(clock.GetUtcNow(),TimeZoneInfo.FindSystemTimeZoneById(policy.TimeZoneId));
-        return Ok(new {offerings=schedule.Offerings.Where(t => t.Active), policy.TimeZoneId,
-            today=DateOnly.FromDateTime(today.DateTime)});
+        var offerings = schedule.Offerings.Where(t => t.Active).Select(t => new
+        {
+            t.TypeId,
+            t.Name,
+            t.DurationMinutes,
+            t.Fee,
+            t.Currency,
+            t.Active,
+            termsVersion = MediCare.Services.Booking.AppointmentFactory.Version(t, policy)
+        });
+        return Ok(new
+        {
+            offerings,
+            policy.NoticeHours,
+            policy.HorizonDays,
+            policy.GridMinutes,
+            policy.CancellationHours,
+            policy.TimeZoneId,
+            today = DateOnly.FromDateTime(today.DateTime)
+        });
     }
 
     [HttpGet("doctor/{doctorId}"), Authorize(Roles="Manager")]
@@ -28,12 +47,12 @@ public sealed class SchedulingController(IScheduleRepository schedules, Scheduli
         await schedules.OwnDoctor(User.FindFirstValue(ClaimTypes.NameIdentifier)!,ct) is int id ? await Manage(id,ct) : NotFound();
 
     [HttpPut("doctor/{doctorId}/offerings/{typeId}"), Authorize(Roles="Manager")]
-    public async Task<IActionResult> Offering(int doctorId,int typeId,OfferingInput input,CancellationToken ct) =>
-        await service.Configure(doctorId,typeId,input,ct) is string error ? BadRequest(error) : Ok(new {message="Offering saved."});
+    public async Task<IActionResult> Offering(int doctorId,int typeId,OfferingRequest input,CancellationToken ct) =>
+        await service.Configure(doctorId,typeId,new(input.DurationMinutes,input.Fee,input.Active),ct) is string error ? BadRequest(error) : Ok(new {message="Offering saved."});
 
     [HttpPost("doctor/{doctorId}/breaks"), Authorize(Roles="Manager")]
-    public async Task<IActionResult> Break(int doctorId,WeeklyInterval input,CancellationToken ct) =>
-        await service.AddBreak(doctorId,input,ct) is string error ? BadRequest(error) : Ok(new {message="Break saved."});
+    public async Task<IActionResult> Break(int doctorId,BreakRequest input,CancellationToken ct) =>
+        await service.AddBreak(doctorId,new(0,input.DayOfWeek,input.StartTime,input.EndTime),ct) is string error ? BadRequest(error) : Ok(new {message="Break saved."});
 
     [HttpDelete("doctor/{doctorId}/breaks/{id}"), Authorize(Roles="Manager")]
     public async Task<IActionResult> DeleteBreak(int doctorId,int id,CancellationToken ct) =>

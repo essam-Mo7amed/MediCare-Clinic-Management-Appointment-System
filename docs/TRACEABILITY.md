@@ -5,8 +5,8 @@ The [requirements discovery ledgers](REQUIREMENTS_DISCOVERY.md#appendix-a-formal
 | Requirements | Implementation/evidence | Open tasks |
 |---|---|---|
 | FR-01, FR-08; RQ-001–004 | SQL-backed registration, login, doctor approval, receptionist provision and one manager denial verified in audit §11. Demo forms, link/lifecycle and recovery gaps | SEC-01, UI-01, OPS-02, ADM-01 |
-| FR-02/04; RQ-005–007, 013–014 | API hours/vacations and 2→0 slots verified. Missing publication, impact and agreed replacement | ARC-03, SCH-01, OPS-01 |
-| FR-03; RQ-008–012 | Table/DTOs and tested JS rule examples. No reservation endpoint or durable transition | BKG-01/02 |
+| FR-02/04; RQ-005–007, 013–014 | API hours/vacations, published offerings/breaks, leave impact, clinic cancellations and agreed replacements verified on SQL Server and browser | OPS-02 (attendance), MSG-01 (dispatch) |
+| FR-03; RQ-008–012 | Patient booking, agreed terms, atomic event and ownership checks verified on SQL Server. Initial status is provisional under DEC-04 | BKG-02, DEC-04 |
 | FR-05/06; RQ-015–021 | Demo attendance, clinical, follow-up and print screens. No clinical persistence/ownership guarantee | OPS-02, CLN-01/02 |
 | FR-07; RQ-022/023 | Demo inbox, OTP SMTP unrelated to appointment delivery | MSG-01 |
 | FR-09; RQ-024–026 | Demo arithmetic, reports, settings, no persistent ledger/exports | FIN-01, ADM-01 |
@@ -75,3 +75,37 @@ The remaining external acceptance item is rotation of previously exposed credent
 | Availability | Two half-hour slots from persisted working hours appeared for the chosen date. No reservation or price was fabricated. Scheduling consistency and booking persistence remain SCH-01 and BKG-01. |
 
 See the [browser and SQL verification record](PROGRESS.md#ui-01-verification).
+
+## SCH-01 scheduling evidence
+
+| Scope | Evidence |
+|---|---|
+| FR-02/04, RQ-005–007 and 013–014 | SQL-backed published offerings, active/approved visibility, working intervals, breaks, inclusive vacations and exact-duration range discovery. Service tests cover adjacent intervals, cutoff instants and Cairo DST. Manager, own-doctor and public views exercised through real React and SQL. |
+| DEC-04/05, appointment terms | Persisted decimal(12,2) fee and currency per doctor/type. Consultation and follow-up take their duration from saved terms. A legacy Pending/Confirmed reservation with unresolved instants blocks edits. Patient capacity, eligibility and immutable booking snapshots remain BKG-01/clinical work. |
+| Migration continuity | Seven original IDs and their files retained. The additive SchedulingTerms migration preserves historical wall times and adds nullable canonical UTC columns. |
+
+See [SCH-01 verification](PROGRESS.md#sch-01-verification).
+
+## BKG-01 evidence
+
+FR-03 and RQ-008–012 now have a patient-owned consultation creation path. BookingTests exercises protected API writes and receipt reads, consent, authoritative terms, unavailable intervals, rollback and overlapping requests on LocalDB. AppointmentFactoryTests covers consultation and follow-up construction. Browser-to-SQL evidence is in PROGRESS. The published consultation fee and policy survive as booking-time snapshots.
+
+Doctor confirmation/rejection remains disputed under DEC-04. Follow-up recommendations depend on CLN-01, notification delivery on MSG-01 and patient appointment history, cancellation and rescheduling on BKG-02.
+
+## BKG-02 partial implementation
+
+Patient ownership, history, saved cutoff, same-doctor/type replacement, concurrent capacity protection, atomic version events and original-response replay are implemented in the backend. AppointmentManagementTests and AppointmentDeadlineTests cover these contracts. UI, FullCalendar and browser-to-SQL acceptance must be verified before closing FR-03 / RQ-008–012. The source conflict over doctor confirmation remains open under DEC-04.
+
+The resumed BKG-02 pass connected real patient lists/details/history and change dialogs, operational overview filters, and the Doctor day/week calendar with a list alternative. Changes follow the saved cutoff and same-doctor/type policy. Role-scoped SQL tests cover date ranges, legacy values, pagination, receptionist restrictions and exact cutoff enforcement through HTTP. See PROGRESS for browser acceptance and milestone status.
+
+## OPS-01 leave and contact evidence
+
+RQ-013/014 and SCH-02 map to `LeaveService`, `LeaveStore` and the doctor/Manager leave screens (`LeaveRequests.jsx`). `LeaveImpactTests` and `LeaveOperationsTests` exercise review freshness, half-open boundaries, protected approval, clock and role guards, no self-approval, competing booking/reschedule/cancel/duplicate-approval writes, forced persistence rollback, private reason exclusion across public/patient/contact views, and withdrawal without resurrecting cancellations. `SC-22/23` map to `ContactService`, `ContactStore` and the receptionist `ContactWork.jsx` screen: `Unreachable` stays open, `Declined` closes, lost slots and forced attempt failure preserve the open task, concurrent staff resolution serializes cleanly, and only an explicitly agreed booking resolves the task with a distinct linked replacement (`ReplacementBooked` event). Patients view `ClinicCancelled` history and linked replacement/original references via `/api/contact-tasks/related/{reference}`.
+
+Full verification on 10 December 2026 passed 45 SQL integration tests, 16 backend unit tests, 40 frontend tests (101 total), lint, Vite production build, 10-to-11 populated LocalDB upgrade parity (`20261209221833_DoctorLeaveImpact`), and all 15 browser-to-SQL acceptance steps against a disposable LocalDB database. MSG-01 owns notification dispatch; OPS-02 owns check-in, queue and attendance. See [PROGRESS](PROGRESS.md#ops-01-verification--10-december-2026).
+
+## OPS-02 MVP · reception and attendance
+
+Reception registration/booking and FR-05/06 attendance map to DeskController, ClinicPatientService, ClinicDayService, AttendanceService, the focused IDeskPatientStore/IDeskVisitStore adapters and BookingService. React separates registration/booking (RegisterAndBook) from day and queue work (ClinicDay). Receptionist-only GET/POST /api/desk/patients and POST /api/desk/patients/{id}/bookings expose lookup, creation and consented booking. GET /api/desk/visits accepts date and waiting filters for Receptionist/Manager or the authenticated doctor's own schedule. POST /api/desk/visits/{reference}/{action} requires expectedVersion. The controller translates route names to typed AttendanceAction values. Reception actions are check-in, no-show and arrived-not-seen. Doctor actions are start and complete. Visit events retain the assigned patient, acting identity through history, actual times, and before/after receipts. Release of clinical records belongs to CLN-01. See PROGRESS for verification status.
+
+OPS-02 verification passed all 50 integration, 16 unit and 40 frontend tests, plus a full 12-step browser-to-SQL journey. DeskOperationsTests covers duplicate registration, independent staff idempotency and capacity conflicts, local-day check-in, version/ownership checks, ordered queues, consultation exclusion, failure rollback, both attendance outcomes and races with leave approval or patient cancellation. The populated-schema preservation check runs in LeaveOperationsTests. No schema migration was required. After separating the patient, day-query and attendance services/adapters and splitting the React screens, the same full automated suite passed again with existing routes and response contracts unchanged.

@@ -19,3 +19,21 @@ Record owner, date, agreed wording and affected tests when a decision changes. T
 **SEC-01 implementation, 8 December 2026.** The owner authorized the security contract changes above the ARC-03 parity baseline. Use Identity reset proofs and stamp-based session revocation with live role/activity checks. Preserve the seven migrations by reusing the consumed OTP digest field. Exclude personal contact details from public discovery and vacation reasons from public reads. Fresh Manager creation requires explicit opt-in and an empty user table. See [security contracts](ARCHITECTURE.md#contracts-for-ui-01) and [first-time provisioning and rotation](PROJECT_BASELINE.md#private-development-configuration). DEC-07 remains open for operator evidence.
 
 **UI-01 session and data boundary, 9 December 2026.** The web client keeps bearer and recovery credentials in memory and requires sign-in after refresh. The initial deployment contract is same-origin /api with a Vite development proxy. Only server-issued role memberships open workspace routes. Fixture-based care and operations screens remain disconnected pending their own persistence milestones. Academic acceptance of DEC-01 and operator rotation under DEC-07 remain open.
+
+**SCH-01, 9 December 2026.** Implemented provisional DEC-05 in a persisted single-clinic policy. Reused existing hours and whole-date vacations and added type-specific offerings and weekly breaks. Historical timestamps have unknown offsets. Preserve them and require explicit reconciliation before accepting capacity against an unresolved active reservation. Pending and Confirmed both occupy capacity; DEC-04 still requires reviewer disposition on the initial booking state. FullCalendar remains an explicit appointment-dashboard requirement. SCH-01 provides interval configuration and slot discovery without a reservation dashboard.
+
+## BKG-01 implementation disposition
+
+DEC-04 remains open for academic acceptance. BKG-01 implements the requested provisional immediate Confirmed state in AppointmentFactory. The original doctor confirmation/rejection requirement remains disputed. If the instructor selects Pending, both Pending and Confirmed already reserve capacity. Review the initial receipt, UI messaging and eventual transition workflow with that decision. A durable event is recorded at booking time. MSG-01 owns recipient processing and delivery.
+
+## BKG-02 checkpoint
+
+The project owner personally verified BKG-01 against SQL Server and accepted it. The detailed developer source walkthrough was deferred to the final review phase. DEC-04 remains provisional. BKG-02 applies the saved cancellation-hours value to patient rescheduling as directed, pending the clinic-owner disposition under DEC-05.
+
+## OPS-01 disposition
+
+The owner accepted BKG-02. OPS-01 preserves provisional DEC-04 and the saved policy model. Until attendance data exists, approval stops for a blocking reservation that has reached its scheduled start or lacks reliable booking data. OPS-02 owns the subsequent attendance rules. Existing direct schedule edits retain their conservative conflict guard. A clinic replacement is a new consented reservation. Ordinary consultations can use the agreed published doctor, while follow-ups remain bound to the author and eligibility rules. The five-hour execution ceiling is 90% under AGENTS.md.
+
+## OPS-02 MVP disposition
+
+Use the existing nullable Patient.UserId for clinic-only patients. Create no account link during assisted registration. Append enum values after historical Completed (3). Persist actor, actual timestamps, status and version using AppointmentChanges and BookingEvents within the booking transaction. Keep the existing eleven-migration schema. Show legacy outcomes without synthesizing encounter timestamps. These technical choices do not change DEC-01 or DEC-04.

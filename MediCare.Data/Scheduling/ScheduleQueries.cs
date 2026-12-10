@@ -11,5 +11,6 @@ public static class ScheduleQueries
             d.User.IsActive && d.Specialization.IsActive);
 
     internal static IQueryable<Appointment> CapacityBlocking(this DepiDbContext db) =>
-        db.Appointments.Where(a => a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed);
+        db.Appointments.Where(a => a.Status == AppointmentStatus.Pending || a.Status == AppointmentStatus.Confirmed ||
+            a.Status == AppointmentStatus.CheckedIn || a.Status == AppointmentStatus.InProgress);
 }

@@ -6,7 +6,7 @@ import { directoryResults } from '@/logic/directory.js';
 import DoctorCard from './DoctorCard.jsx';
 import styles from './DoctorDirectory.module.css';
 
-export default function DoctorDirectory() {
+export default function DoctorDirectory({ assistedPatient } = {}) {
   const [filters, setFilters] = useState('');
   const [revision, retry] = useState(0);
   const doctors = useResource('?' + filters, directoryResults, revision);
@@ -64,7 +64,7 @@ export default function DoctorDirectory() {
       )}
       <div className={styles.grid}>
         {doctors.data?.map((doctor) => (
-          <DoctorCard key={doctor.doctorId} doctor={doctor} />
+          <DoctorCard key={doctor.doctorId} doctor={doctor} assistedPatient={assistedPatient} />
         ))}
       </div>
     </div>

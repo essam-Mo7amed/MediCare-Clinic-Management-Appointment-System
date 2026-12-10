@@ -28,6 +28,8 @@ namespace DepiProject.Data
         {
             base.OnModelCreating(builder);
             MediCare.Data.Scheduling.SchedulingModel.Configure(builder);
+            MediCare.Data.Booking.BookingModel.Configure(builder);
+            MediCare.Data.Operations.LeaveModel.Configure(builder);
 
             // Patient - User
             builder.Entity<Patient>()

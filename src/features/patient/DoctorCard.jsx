@@ -2,15 +2,27 @@ import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { Button, Card } from '@/components/ui/index.js';
 import { useResource } from '@/hooks/useResource.js';
+import BookingDialog from './BookingDialog.jsx';
+import { useAuth } from '@/app/AuthProvider.jsx';
 import styles from './DoctorCard.module.css';
 
-export default function DoctorCard({ doctor }) {
+export default function DoctorCard({ doctor, assistedPatient }) {
+  const auth = useAuth();
+  const patient =
+    auth?.session?.roles.includes('patient') ||
+    (assistedPatient && auth?.session?.roles.includes('receptionist'));
+  const [review, setReview] = useState(null);
+  const [revision, setRevision] = useState(0);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState('');
   const [selectedType, setType] = useState('');
   const [selectedDate, setDate] = useState('');
   const detail = useResource(open ? '/Doctors/' + doctor.doctorId : null);
-  const terms = useResource(open ? '/scheduling/doctor/' + doctor.doctorId + '/terms' : null);
+  const terms = useResource(
+    open ? '/scheduling/doctor/' + doctor.doctorId + '/terms' : null,
+    undefined,
+    revision,
+  );
   const offerings = terms.data?.offerings || [];
   const offering = offerings.find((x) => String(x.typeId) === selectedType) || offerings[0];
   const date = selectedDate || terms.data?.today || '';
@@ -18,6 +30,8 @@ export default function DoctorCard({ doctor }) {
     open && date && offering
       ? '/Availability/doctor/' + doctor.doctorId + '?date=' + date + '&typeId=' + offering.typeId
       : null,
+    undefined,
+    revision,
   );
   const profile = detail.data || doctor;
   return (
@@ -84,7 +98,11 @@ export default function DoctorCard({ doctor }) {
                         type="button"
                         className={styles.slot + ' ' + (key === highlight ? styles.selected : '')}
                         aria-pressed={key === highlight}
-                        onClick={() => setHighlight(key)}
+                        onClick={() => {
+                          setHighlight(key);
+                          if (patient)
+                            setReview({ doctor: profile, offering, slot: s, terms: terms.data });
+                        }}
                       >
                         {s.startDateTime.slice(11, 16)} – {s.endDateTime.slice(11, 16)}
                       </button>
@@ -94,10 +112,20 @@ export default function DoctorCard({ doctor }) {
               ) : (
                 <p>No available times for this date.</p>
               )}
-              <p className={styles.disclosure}>Booking is not available yet.</p>
+              {!patient && (
+                <p className={styles.disclosure}>Sign in with a patient account to book.</p>
+              )}
             </>
           )}
         </>
+      )}
+      {review && patient && (
+        <BookingDialog
+          review={review}
+          assistedPatient={assistedPatient}
+          onHide={() => setReview(null)}
+          refresh={() => setRevision((r) => r + 1)}
+        />
       )}
     </Card>
   );

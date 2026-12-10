@@ -20,34 +20,41 @@ public sealed class ScheduleWriteFilter(IUnitOfWork work, IScheduleRepository st
         if (args.GetValueOrDefault("vacationId") is int v) doctor = await store.VacationOwner(v,ct);
         if (doctor == null) { context.Result = new NotFoundResult(); return; }
 
-        await work.ExecuteInTransactionAsync(async token =>
+        try
         {
-            if (!await store.LockDoctor(doctor.Value,token)) { context.Result = new NotFoundResult(); return; }
-            if (await store.HasProtectedCapacity(doctor.Value,clock.GetUtcNow(),token))
+            await work.ExecuteInTransactionAsync(async token =>
             {
-                context.Result = new ConflictObjectResult("Review existing reservations before changing this doctor's schedule or terms.");
-                return;
-            }
-            var interval = args.GetValueOrDefault("request") as CreateWorkingHourRequest;
-            if (interval != null && !SlotRules.ValidInterval(interval.DayOfWeek,interval.StartTime,interval.EndTime,(await store.Policy(token)).GridMinutes))
-            {
-                context.Result = new BadRequestObjectResult("Choose a valid grid-aligned working interval.");
-                return;
-            }
-            if (hour is int id && await store.Schedule(doctor.Value,token) is {} schedule)
-            {
-                var original = schedule.Hours.SingleOrDefault(x => x.Id == id);
-                if (original != null && schedule.Breaks.Any(b => b.DayOfWeek == original.DayOfWeek &&
-                    b.StartTime >= original.StartTime && b.EndTime <= original.EndTime &&
-                    (interval == null || interval.DayOfWeek != b.DayOfWeek || interval.StartTime > b.StartTime || interval.EndTime < b.EndTime)))
+                if (!await store.LockDoctor(doctor.Value,token)) { context.Result = new NotFoundResult(); return; }
+                if (await store.HasProtectedCapacity(doctor.Value,clock.GetUtcNow(),token))
                 {
-                    context.Result = new ConflictObjectResult("Remove the affected breaks before changing these hours.");
+                    context.Result = new ConflictObjectResult("Review existing reservations before changing this doctor's schedule or terms.");
                     return;
                 }
-            }
-            var result = await next();
-            if (result.Exception != null && !result.ExceptionHandled) result.ExceptionDispatchInfo!.Throw();
-            await work.SaveChangesAsync(token);
-        },ct);
+                var interval = args.GetValueOrDefault("request") as CreateWorkingHourRequest;
+                if (interval != null && !SlotRules.ValidInterval(interval.DayOfWeek,interval.StartTime,interval.EndTime,(await store.Policy(token)).GridMinutes))
+                {
+                    context.Result = new BadRequestObjectResult("Choose a valid grid-aligned working interval.");
+                    return;
+                }
+                if (hour is int id && await store.Schedule(doctor.Value,token) is {} schedule)
+                {
+                    var original = schedule.Hours.SingleOrDefault(x => x.Id == id);
+                    if (original != null && schedule.Breaks.Any(b => b.DayOfWeek == original.DayOfWeek &&
+                        b.StartTime >= original.StartTime && b.EndTime <= original.EndTime &&
+                        (interval == null || interval.DayOfWeek != b.DayOfWeek || interval.StartTime > b.StartTime || interval.EndTime < b.EndTime)))
+                    {
+                        context.Result = new ConflictObjectResult("Remove the affected breaks before changing these hours.");
+                        return;
+                    }
+                }
+                var result = await next();
+                if (result.Exception != null && !result.ExceptionHandled) result.ExceptionDispatchInfo!.Throw();
+                await work.SaveChangesAsync(token);
+            },ct);
+        }
+        catch (MediCare.Services.Booking.BookingError error)
+        {
+            context.Result = new ObjectResult(new { message = error.Message }) { StatusCode = error.Status };
+        }
     }
 }
