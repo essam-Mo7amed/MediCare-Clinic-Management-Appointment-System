@@ -23,7 +23,7 @@ public interface IScheduleRepository
     Task<ClinicPolicy> Policy(CancellationToken ct);
     Task<DoctorSchedule?> Schedule(int doctorId, CancellationToken ct);
     Task<int?> OwnDoctor(string userId, CancellationToken ct);
-    Task<List<DaySchedule>> Day(int? doctorId, int typeId, DateOnly date, CancellationToken ct);
+    Task<List<DaySchedule>> Day(int? doctorId, int typeId, DateOnly date, CancellationToken ct, int? excludeAppointmentId = null);
     Task SaveOffering(int doctorId, int typeId, OfferingInput input, CancellationToken ct);
     void AddBreak(int doctorId, WeeklyInterval interval);
     Task<bool> RemoveBreak(int doctorId, int id, CancellationToken ct);
@@ -70,7 +70,7 @@ public static class SlotRules
 
 public sealed class SchedulingService(IScheduleRepository store, TimeProvider clock)
 {
-    public async Task<Dictionary<int,List<Slot>>> Slots(int? doctorId, DateOnly date, int typeId, CancellationToken ct)
+    public async Task<Dictionary<int,List<Slot>>> Slots(int? doctorId, DateOnly date, int typeId, CancellationToken ct, int? excludeAppointmentId = null)
     {
         var policy = await store.Policy(ct);
         var now = clock.GetUtcNow();
@@ -78,7 +78,7 @@ public sealed class SchedulingService(IScheduleRepository store, TimeProvider cl
         var first = TimeZoneInfo.ConvertTime(now.AddHours(policy.NoticeHours),zone);
         var last = TimeZoneInfo.ConvertTime(now.AddDays(policy.HorizonDays),zone);
         if (date < DateOnly.FromDateTime(first.DateTime) || date > DateOnly.FromDateTime(last.DateTime)) return [];
-        var day = await store.Day(doctorId, typeId, date, ct);
+        var day = await store.Day(doctorId, typeId, date, ct, excludeAppointmentId);
         return day.ToDictionary(d => d.DoctorId, d => SlotRules.Calculate(d, date, policy, now));
     }
 

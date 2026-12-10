@@ -3,8 +3,11 @@ import { useState } from 'react';
 import { useAuth } from '@/app/AuthProvider.jsx';
 import { findRole } from '@/app/roles.js';
 import { access } from '@/logic/access.js';
+import AppointmentWorkspace from '@/features/patient/AppointmentWorkspace.jsx';
 import DoctorDirectory from '@/features/patient/DoctorDirectory.jsx';
 import ManagerStaffAdmin from '@/features/manager/ManagerStaffAdmin.jsx';
+import LeaveRequests from '@/features/doctor/LeaveRequests.jsx';
+import ContactWork from '@/features/reception/ContactWork.jsx';
 import ScheduleSettings from '@/features/manager/ScheduleSettings.jsx';
 import Sidebar from './Sidebar.jsx';
 import BottomNav from './BottomNav.jsx';
@@ -34,8 +37,24 @@ export default function Shell() {
     content = <ManagerStaffAdmin />;
   if (roleId === 'patient' && ['access', 'profile'].includes(pageId))
     content = <p>Signed in as {session.name}.</p>;
-  if (roleId === 'manager' && pageId === 'managerSchedule') content = <ScheduleSettings />;
-  if (roleId === 'doctor' && pageId === 'doctorSchedule') content = <ScheduleSettings own />;
+  if (roleId === 'manager' && pageId === 'managerSchedule')
+    content = (
+      <>
+        <LeaveRequests manager />
+        <ScheduleSettings />
+      </>
+    );
+  if (roleId === 'doctor' && pageId === 'doctorSchedule')
+    content = (
+      <>
+        <AppointmentWorkspace role={roleId} />
+        <LeaveRequests />
+        <ScheduleSettings own />
+      </>
+    );
+  if (pageId === 'contact' && ['receptionist', 'manager'].includes(roleId))
+    content = <ContactWork editable={roleId === 'receptionist'} />;
+  if (pageId === 'appointments') content = <AppointmentWorkspace key={roleId} role={roleId} />;
   return (
     <div className={styles.shell + ' ' + (collapsed ? styles.collapsed : '')}>
       <Sidebar

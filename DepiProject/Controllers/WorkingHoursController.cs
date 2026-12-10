@@ -1,4 +1,5 @@
 using DepiProject.Data;
+using MediCare.Data.Scheduling;
 using DepiProject.DTOs;
 using DepiProject.Model;
 using Microsoft.AspNetCore.Authorization;
@@ -24,9 +25,7 @@ namespace DepiProject.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetDoctorWorkingHours(int doctorId)
         {
-            var doctorExists = await _context.Doctors
-                .AnyAsync(d => d.DoctorId == doctorId && d.IsActive && d.User.IsActive && d.Specialization.IsActive &&
-                        d.ApprovalStatus == DepiProject.Model.Enums.DoctorApprovalStatus.Approved);
+            var doctorExists = await _context.PublicDoctors().AnyAsync(d => d.DoctorId == doctorId);
 
             if (!doctorExists)
             {

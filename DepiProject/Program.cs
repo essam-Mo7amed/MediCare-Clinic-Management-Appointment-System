@@ -1,18 +1,18 @@
 using System.Text;
-using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
-using MediCare.Services.Security;
-using MediCare.Data.Security;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using DepiProject.Data;
-using MediCare.Data.Directory;
-using MediCare.Data.Persistence;
-using MediCare.Services.Directory;
-using MediCare.Services.Persistence;
 using DepiProject.Model;
 using DepiProject.Services;
+using MediCare.Data.Directory;
+using MediCare.Data.Persistence;
+using MediCare.Data.Security;
+using MediCare.Services.Directory;
+using MediCare.Services.Persistence;
+using MediCare.Services.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -112,7 +112,10 @@ namespace DepiProject
                 })
                 .AddJwtBearer(options =>
                 {
-                    options.Events = new JwtBearerEvents { OnTokenValidated = SessionValidation.ValidateAsync };
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnTokenValidated = SessionValidation.ValidateAsync,
+                    };
                     options.SaveToken = true;
                     options.RequireHttpsMetadata = false;
 
@@ -142,20 +145,52 @@ namespace DepiProject
                 options.OnRejected = async (context, token) =>
                 {
                     context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
-                    await context.HttpContext.Response.WriteAsJsonAsync(new { Message = "Too many attempts. Try again later." }, token);
+                    await context.HttpContext.Response.WriteAsJsonAsync(
+                        new { Message = "Too many attempts. Try again later." },
+                        token
+                    );
                 };
                 foreach (var (policy, limit) in new[] { ("login", 40), ("recovery", 30) })
-                    options.AddPolicy(policy, http => RateLimitPartition.GetFixedWindowLimiter(
-                        http.Connection.RemoteIpAddress?.ToString() ?? "local",
-                        _ => new FixedWindowRateLimiterOptions { PermitLimit = limit, Window = TimeSpan.FromMinutes(1) }));
+                    options.AddPolicy(
+                        policy,
+                        http =>
+                            RateLimitPartition.GetFixedWindowLimiter(
+                                http.Connection.RemoteIpAddress?.ToString() ?? "local",
+                                _ => new FixedWindowRateLimiterOptions
+                                {
+                                    PermitLimit = limit,
+                                    Window = TimeSpan.FromMinutes(1),
+                                }
+                            )
+                    );
             });
             builder.Services.AddSingleton(sp => new RecoveryCredentials(
-                sp.GetRequiredService<IConfiguration>()["Otp:HashKey"] ?? throw new InvalidOperationException("Recovery key is missing.")));
+                sp.GetRequiredService<IConfiguration>()["Otp:HashKey"]
+                    ?? throw new InvalidOperationException("Recovery key is missing.")
+            ));
             builder.Services.AddScoped<IPasswordRecovery, PasswordRecovery>();
             builder.Services.AddScoped<IRecoveryDelivery, RecoveryDelivery>();
             builder.Services.AddSingleton(TimeProvider.System);
-            builder.Services.AddScoped<MediCare.Services.Scheduling.IScheduleRepository, MediCare.Data.Scheduling.ScheduleRepository>();
+            builder.Services.AddScoped<
+                MediCare.Services.Scheduling.IScheduleRepository,
+                MediCare.Data.Scheduling.ScheduleRepository
+            >();
             builder.Services.AddScoped<MediCare.Services.Scheduling.SchedulingService>();
+            builder.Services.AddScoped<
+                MediCare.Services.Booking.IBookingStore,
+                MediCare.Data.Booking.BookingStore
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Booking.IFollowUpEligibility,
+                MediCare.Services.Booking.FollowUpEligibility
+            >();
+            builder.Services.AddScoped<MediCare.Services.Booking.BookingService>();
+            builder.Services.AddScoped<MediCare.Services.Booking.IAppointmentStore,MediCare.Data.Booking.AppointmentStore>();
+            builder.Services.AddScoped<MediCare.Services.Booking.AppointmentManagement>();
+            builder.Services.AddScoped<MediCare.Services.Operations.ILeaveStore,MediCare.Data.Operations.LeaveStore>();
+            builder.Services.AddScoped<MediCare.Services.Operations.LeaveService>();
+            builder.Services.AddScoped<MediCare.Services.Operations.IContactStore,MediCare.Data.Operations.ContactStore>();
+            builder.Services.AddScoped<MediCare.Services.Operations.ContactService>();
             builder.Services.AddScoped<Controllers.ScheduleWriteFilter>();
             builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
             builder.Services.AddScoped<IDoctorDirectoryService, DoctorDirectoryService>();

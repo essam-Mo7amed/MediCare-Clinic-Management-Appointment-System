@@ -24,3 +24,9 @@ Day numbers are sequencing targets. Priority P0 protects a runnable, secure acad
 | REL-01 P0 D6–7 | Delivered slices, DEC-01/03/04/09 | Build pipeline, test suite, operator/user docs, academic evidence | Reproducible build, reviewed migrations, tested access, documented deployment/restore, measured performance and browser/UAT results, diagrams/demo aligned with delivered scope | SQL concurrency, critical/high UAT per Design pp. 66–67, actual load report, responsive/keyboarding, staging smoke and rollback drill |
 
 **Deferred by design**: online payments, autonomous medical decisions, AI appointment mutation, native mobile, video and hospital integrations. Microservices, CQRS and MediatR are outside this engineering baseline. Optional enhancements include persistent chatbot conversation history and advanced dashboards beyond agreed reports. Live cloud/channel deployment depends on account access. Any deadline-driven deferral of a documented P0/P1 behavior needs an explicit owner/reviewer disposition; a demo fixture is not delivery.
+
+## BKG-02 execution checkpoint
+
+Backend changes and additive history migration are in the development working tree. Complete the acceptance checks in PROGRESS before marking the milestone done. The accepted BKG-01 baseline tree, including its then-untracked files, is available locally at refs/checkpoints/bkg01-01f3fccb77. This checkpoint does not change branch history.
+
+BKG-02 completed after authorized continuation. All 93 automated tests and the thirteen-step browser/SQL journey passed. OPS-01 is ready for separate authorization under the provisional lifecycle decisions.

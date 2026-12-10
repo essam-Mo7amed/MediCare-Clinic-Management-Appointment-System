@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using DepiProject.Data;
 using DepiProject.Model;
-using DepiProject.Model.Enums;
+using MediCare.Data.Scheduling;
 using MediCare.Data.Persistence;
 using MediCare.Services.Directory;
 using Microsoft.EntityFrameworkCore;
@@ -11,8 +11,7 @@ namespace MediCare.Data.Directory;
 public sealed class DoctorRepository(DepiDbContext context)
     : EfReadRepository<DoctorFilter, DoctorListResponse>, IDoctorRepository
 {
-    private IQueryable<Doctor> Visible => context.Doctors.Where(d =>
-        d.ApprovalStatus == DoctorApprovalStatus.Approved && d.IsActive && d.User.IsActive && d.Specialization.IsActive);
+    private IQueryable<Doctor> Visible => context.PublicDoctors();
 
     private static readonly Expression<Func<Doctor, DoctorListResponse>> Summary = d => new DoctorListResponse
     {

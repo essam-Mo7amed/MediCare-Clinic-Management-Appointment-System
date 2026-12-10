@@ -28,6 +28,13 @@ public sealed class ClinicFixture : IAsyncLifetime
     private bool created;
     private WebApplicationFactory<Program>? host;
 
+    public sealed class ClinicClock : TimeProvider
+    {
+        public DateTimeOffset? FixedUtc { get; set; }
+        public override DateTimeOffset GetUtcNow() => FixedUtc ?? DateTimeOffset.UtcNow;
+    }
+
+    public ClinicClock Clock { get; } = new();
     public TestMailbox Mailbox { get; } = new();
     public const string ManagerEmail = "manager@arc01.invalid";
     public string Password { get; } = "Aa1!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
@@ -66,7 +73,7 @@ public sealed class ClinicFixture : IAsyncLifetime
         {
             await using var db = OpenContext();
             await db.Database.MigrateAsync(); // Program bootstraps roles before it accepts requests.
-            host = new TestHost(Connection(database), Password, Mailbox);
+            host = new TestHost(Connection(database), Password, Mailbox, Clock);
             using var client = OpenClient(); // Complete bootstrap before any test inspects SQL.
         }
         catch
@@ -94,7 +101,7 @@ public sealed class ClinicFixture : IAsyncLifetime
         }
     }
 
-    private sealed class TestHost(string connection, string password, TestMailbox mailbox) : WebApplicationFactory<Program>
+    private sealed class TestHost(string connection, string password, TestMailbox mailbox, TimeProvider clock) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -124,6 +131,8 @@ public sealed class ClinicFixture : IAsyncLifetime
                         throw new InvalidOperationException("Refusing a database outside the test fixture.");
                 });
                 services.AddDataProtection().UseEphemeralDataProtectionProvider();
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton(clock);
                 services.RemoveAll<IEmailService>();
                 services.AddSingleton<IEmailService>(mailbox);
             });
