@@ -12,8 +12,7 @@ public sealed class DeskController(
     ClinicDayService clinicDay,
     AttendanceService attendance,
     BookingService booking
-)
-    : ControllerBase
+) : ControllerBase
 {
     private string Actor => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -56,12 +55,10 @@ public sealed class DeskController(
     public Task<IActionResult> Visits(DateOnly? date, bool waiting, CancellationToken ct) =>
         Run(() => clinicDay.GetDay(date, User.IsInRole("Doctor") ? Actor : null, waiting, ct));
 
-    [
-        HttpPost(
-            "visits/{reference:guid}/{actionName:regex(^(check-in|no-show|arrived-not-seen)$)}"
-        ),
-        Authorize(Roles = "Receptionist")
-    ]
+    [HttpPost(
+        "visits/{reference:guid}/attendance/{actionName:regex(^(check-in|no-show|arrived-not-seen)$)}"
+    )]
+    [Authorize(Roles = "Receptionist")]
     public Task<IActionResult> Attendance(
         Guid reference,
         string actionName,
@@ -69,10 +66,10 @@ public sealed class DeskController(
         CancellationToken ct
     ) => Run(() => attendance.Transition(reference, Actor, ParseAction(actionName), input, ct));
 
-    [
-        HttpPost("visits/{reference:guid}/{actionName:regex(^(start|complete)$)}"),
-        Authorize(Roles = "Doctor")
-    ]
+    [HttpPost(
+        "visits/{reference:guid}/consultation/{actionName:regex(^(start|complete)$)}"
+    )]
+    [Authorize(Roles = "Doctor")]
     public Task<IActionResult> Consult(
         Guid reference,
         string actionName,
