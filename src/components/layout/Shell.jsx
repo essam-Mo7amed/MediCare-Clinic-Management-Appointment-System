@@ -7,6 +7,7 @@ import AppointmentWorkspace from '@/features/patient/AppointmentWorkspace.jsx';
 import PatientRecords from '@/features/patient/PatientRecords.jsx';
 import PatientBilling from '@/features/patient/PatientBilling.jsx';
 import DoctorDirectory from '@/features/patient/DoctorDirectory.jsx';
+import PatientHome from '@/features/patient/PatientHome.jsx';
 import AccountProfile from '@/features/patient/AccountProfile.jsx';
 import ManagerOverview from '@/features/manager/ManagerOverview.jsx';
 import ManagerReports from '@/features/manager/ManagerReports.jsx';
@@ -44,13 +45,7 @@ export default function Shell() {
   if (!page) return <Navigate replace to={'/workspace/' + roleId + '/' + role.firstPage} />;
   let content = <p>This function is not available yet.</p>;
   if (pageId === 'inbox') content = <NotificationsInbox />;
-  if (roleId === 'patient' && pageId === 'home')
-    content = (
-      <>
-        <AccountProfile compact />
-        <DoctorDirectory />
-      </>
-    );
+  if (roleId === 'patient' && pageId === 'home') content = <PatientHome />;
   if (roleId === 'patient' && pageId === 'directory') content = <DoctorDirectory />;
   if (roleId === 'manager' && pageId === 'settings')
     content = <ManagerStaffAdmin />;
