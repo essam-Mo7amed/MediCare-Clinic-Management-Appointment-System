@@ -30,17 +30,37 @@ public sealed class ClinicalStore(DepiDbContext db) : IClinicalStore
                 p.UserId == actor && p.IsActive && p.User != null && p.User.IsActive))
             .OrderByDescending(r => r.CreatedUtc).ToListAsync(ct);
 
-    public async Task<IReadOnlyList<MedicalRecord>> DoctorPatientHistory(int patientId, string actor, CancellationToken ct)
+    public async Task<IReadOnlyList<MedicalRecord>> DoctorPatientHistory(
+    int patientId,
+    string actor,
+    CancellationToken ct)
     {
-        var assigned = await db.Appointments.AnyAsync(a => a.PatientId == patientId &&
-            a.Status == AppointmentStatus.InProgress && a.Doctor.UserId == actor && a.Doctor.IsActive &&
-            a.Doctor.User.IsActive && a.Doctor.ApprovalStatus == DoctorApprovalStatus.Approved, ct);
-        if (!assigned) return [];
-        return await ClinicalRecords().AsNoTracking().Where(r =>
-            r.PatientId == patientId && r.Status == "Released" && db.Patients.Any(p => p.PatientId == patientId && p.IsActive))
-            .OrderByDescending(r => r.CreatedUtc).ToListAsync(ct);
-    }
+        var assigned = await db.Appointments.AnyAsync(a =>
+            a.PatientId == patientId &&
+            (a.Status == AppointmentStatus.InProgress ||
+             a.Status == AppointmentStatus.Completed) &&
+            a.Doctor.UserId == actor &&
+            a.Doctor.IsActive &&
+            a.Doctor.User.IsActive &&
+            a.Doctor.ApprovalStatus == DoctorApprovalStatus.Approved,
+            ct);
 
+        if (!assigned)
+            return [];
+
+        return await ClinicalRecords()
+            .AsNoTracking()
+            .Where(r =>
+                r.PatientId == patientId &&
+                r.Status == "Released" &&
+                db.Patients.Any(p =>
+                    p.PatientId == patientId &&
+                    p.IsActive &&
+                    p.User != null &&
+                    p.User.IsActive))
+            .OrderByDescending(r => r.CreatedUtc)
+            .ToListAsync(ct);
+    }
     public async Task<IReadOnlyList<MedicalRecord>> PatientPrescriptions(string actor, CancellationToken ct) =>
         await ClinicalRecords().AsNoTracking()
             .Where(r => r.Status == "Released" && r.Prescription != null && db.Patients.Any(p =>
