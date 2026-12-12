@@ -19,8 +19,8 @@ export default function PatientRecords() {
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch (error) { notify(error.message); }
   }
-  async function preview(id) {
-    try { setPrint(await request('/clinical/prescriptions/' + id + '/print')); }
+  async function preview(id, record) {
+    try { setPrint({ prescription: await request('/clinical/prescriptions/' + id + '/print'), parties: { patient: record.patientId, doctor: record.doctorId } }); }
     catch (error) { notify(error.message); }
   }
   return (
@@ -28,7 +28,7 @@ export default function PatientRecords() {
       <div>
         <h2 className="mb-1">Released medical records</h2>
         <p className="text-muted mb-0">
-          Released consultation summaries, allergies, prescriptions, and private downloads.
+          Released consultation summaries, prescriptions, and private downloads.
         </p>
       </div>
       {(result.error || message || result.loading) && (
@@ -46,20 +46,8 @@ export default function PatientRecords() {
             <strong>Symptoms:</strong> {record.symptoms}
           </p>
           <p className="mb-0">
-            <strong>Treatment plan:</strong> {record.treatmentPlan}
+            <strong>Treatment notes:</strong> {record.treatmentNotes}
           </p>
-          <p className="mb-0">
-            <strong>Allergies:</strong> {record.allergyStatus} {record.allergies}
-          </p>
-          <p className="mb-0">
-            <strong>History:</strong> {record.medicalHistory}
-          </p>
-          {record.followUpUntil && (
-            <p className="mb-0">
-              <strong>Follow-up recommended by:</strong>{' '}
-              {new Date(record.followUpUntil).toLocaleDateString()}
-            </p>
-          )}
           {record.amendments.map((a) => (
             <p className="small text-muted mb-0" key={a.version}>
               Amendment {a.version}: {a.reason} · {a.symptoms} · {a.diagnosis} · {a.treatmentNotes}
@@ -70,7 +58,7 @@ export default function PatientRecords() {
               <button
                 className="btn btn-primary btn-sm"
                 key={v.id}
-                onClick={() => preview(v.id)}
+                onClick={() => preview(v.id, record)}
                 type="button"
               >
                 Print prescription {v.version} · {v.status}

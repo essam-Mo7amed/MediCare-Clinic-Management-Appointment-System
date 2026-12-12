@@ -58,17 +58,16 @@ public sealed class ClinicalWorkflowTests(ClinicFixture fixture) : BookingTestBa
             var root = "/api/clinical/appointments/" + id;
             var recordPath = root + "/record";
             var patientPath = "/api/clinical/patients/me/records/" + id;
-            var input = new MedicalRecordInput(0, "symptom", "diagnosis", "treatment", "private clinical note",
-                "NoneKnown", null, "history", receipt.StartUtc.AddDays(10));
+            var input = new MedicalRecordInput(0, "symptom", "diagnosis", "treatment");
             var writes = await Task.WhenAll(doctor.PutAsJsonAsync(recordPath, input), doctor.PutAsJsonAsync(recordPath, input));
             Assert.Single(writes, r => r.IsSuccessStatusCode);
             Assert.Single(writes, r => r.StatusCode == HttpStatusCode.Conflict);
             Assert.Equal(HttpStatusCode.NotFound, (await patient.GetAsync(patientPath)).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await otherDoctor.PutAsJsonAsync(recordPath, input)).StatusCode);
             var draft = await doctor.GetFromJsonAsync<MedicalRecordDto>(recordPath);
-            Assert.Equal("private clinical note", draft!.ClinicalNotes);
+            Assert.Equal("treatment", draft!.TreatmentNotes);
             var rx = root + "/prescription";
-            var item = new PrescriptionItemInput("Test medication", "1 unit", "daily", "3 days", "test instructions");
+            var item = new PrescriptionItemInput("Test medication", "1 unit", "daily", "test instructions");
             var rxInput = new PrescriptionDraftInput(0, 0, "test directions", [item, item with { MedicationName = "Second" }]);
             var original = await Success<PrescriptionVersionDto>(doctor.PutAsJsonAsync(rx, rxInput));
             var finalized = await Success<PrescriptionVersionDto>(doctor.PostAsJsonAsync(rx + "/finalize", Target(original)));
@@ -79,7 +78,7 @@ public sealed class ClinicalWorkflowTests(ClinicFixture fixture) : BookingTestBa
             await Success<MedicalRecordDto>(doctor.PostAsJsonAsync(recordPath + "/release", new { expectedVersion = final.Version }));
             Assert.Equal(HttpStatusCode.NotFound, (await otherPatient.GetAsync(patientPath)).StatusCode);
             if (clinicOnly) Assert.Equal(HttpStatusCode.NotFound, (await patient.GetAsync(patientPath)).StatusCode);
-            else Assert.Null((await patient.GetFromJsonAsync<MedicalRecordDto>(patientPath))!.ClinicalNotes);
+            else Assert.False((await patient.GetFromJsonAsync<JsonElement>(patientPath)).TryGetProperty("clinicalNotes", out _));
             var released = await Success<PrescriptionVersionDto>(doctor.PostAsJsonAsync(rx + "/release", Target(finalized)));
             var next = await Success<PrescriptionVersionDto>(doctor.PostAsJsonAsync(rx + "/supersede", Target(released)));
             Assert.Equal(HttpStatusCode.Conflict, (await doctor.PutAsJsonAsync(rx, rxInput with { VersionId = original.Id, ExpectedRevision = next.Revision })).StatusCode);
@@ -110,10 +109,11 @@ public sealed class ClinicalWorkflowTests(ClinicFixture fixture) : BookingTestBa
         (await doctor.PostAsync(root + "/documents/" + doc.Id + "/release", null)).EnsureSuccessStatusCode();
         Assert.Equal(bytes, await patient.GetByteArrayAsync(url));
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync(url)).StatusCode);
-        (await doctor.PostAsync(root + "/documents/" + doc.Id + "/withdraw", null)).EnsureSuccessStatusCode();
+        await using var db = clinic.OpenContext();
+        await db.Set<ClinicalDocument>().Where(d => d.Id == doc.Id).ExecuteUpdateAsync(q => q.SetProperty(d => d.Status, "Withdrawn"));
         Assert.Equal(HttpStatusCode.NotFound, (await patient.GetAsync(url)).StatusCode);
 
-        await using var db = clinic.OpenContext();
+        await db.Set<MedicalRecord>().Where(r => r.AppointmentId == appointmentId).ExecuteUpdateAsync(q => q.SetProperty(r => EF.Property<DateTimeOffset?>(r, "FollowUpUntil"), slot.StartUtc.AddDays(10)));
         await VerifyFileCleanup(appointmentId, slot.DoctorId, bytes);
         db.Add(new DoctorOffering { DoctorId = slot.DoctorId, TypeId = 2, DurationMinutes = 30, Fee = 42, Currency = "EGP", Active = true });
         await db.SaveChangesAsync();

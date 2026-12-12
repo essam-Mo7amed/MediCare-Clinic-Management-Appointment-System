@@ -32,7 +32,7 @@ public sealed class ClinicalService(
         var appointment = await store.AssignedAppointment(appointmentId, actor, ct) ?? throw Missing();
         if (appointment.Status is not ("InProgress" or "Completed"))
             throw new ClinicalError(409, "The assigned visit must be in progress or completed.");
-        var values = Normalize(input.Symptoms, input.Diagnosis, input.TreatmentPlan);
+        var values = Normalize(input.Symptoms, input.Diagnosis, input.TreatmentNotes);
         var record = await store.DoctorRecord(appointmentId, actor, ct);
         var now = clock.GetUtcNow();
         if (record is null)
@@ -60,15 +60,6 @@ public sealed class ClinicalService(
             record.Symptoms = values.symptoms; record.Diagnosis = values.diagnosis; record.TreatmentNotes = values.treatment;
             record.Version++; record.UpdatedUtc = now;
         }
-        if ((input.AllergyStatus == "Reported") != !string.IsNullOrWhiteSpace(input.Allergies))
-            throw new ClinicalError(400, "Specify allergies only for reported allergies.");
-        if (input.FollowUpUntil is { } until && until <= now)
-            throw new ClinicalError(400, "Follow-up eligibility must end in the future.");
-        record.ClinicalNotes = input.ClinicalNotes?.Trim();
-        record.AllergyStatus = input.AllergyStatus;
-        record.Allergies = input.Allergies?.Trim();
-        record.MedicalHistory = input.MedicalHistory?.Trim();
-        record.FollowUpUntil = input.FollowUpUntil;
         await work.SaveChangesAsync(ct);
         return Map(record, includePrivate: true);
     }
@@ -186,15 +177,6 @@ public sealed class ClinicalService(
         return Map(document);
     }
 
-    public async Task<ClinicalDocumentDto> Withdraw(int appointmentId, Guid id, string actor, CancellationToken ct)
-    {
-        var record = await store.DoctorRecord(appointmentId, actor, ct) ?? throw Missing();
-        var doc = record.Documents.SingleOrDefault(d => d.Id == id) ?? throw Missing();
-        doc.Status = "Withdrawn";
-        await work.SaveChangesAsync(ct);
-        return Map(doc);
-    }
-
     public async Task<(Stream content, string contentType, string fileName)> Download(Guid id, string actor, bool patient, CancellationToken ct)
     {
         var document = patient
@@ -293,13 +275,13 @@ public sealed class ClinicalService(
         await work.SaveChangesAsync(ct); return Map(current);
     }
 
-    public async Task<PrescriptionPrintDto> PrintablePrescription(int versionId, string actor, bool patient, CancellationToken ct)
+    public async Task<PrescriptionVersionDto> PrintablePrescription(int versionId, string actor, bool patient, CancellationToken ct)
     {
         var version = patient
             ? await store.PatientPrescriptionVersion(versionId, actor, ct)
             : await store.DoctorPrescriptionVersion(versionId, actor, ct);
         if (version is null || patient && version.ReleasedUtc is null) throw Missing();
-        return new(await store.Parties(version.Prescription.MedicalRecord.AppointmentId, ct), Map(version));
+        return Map(version);
     }
 
     private async Task<PrescriptionVersion> CurrentPrescription(int appointmentId, string actor, CancellationToken ct)
@@ -322,7 +304,6 @@ public sealed class ClinicalService(
         MedicationName = Clean(input.MedicationName),
         Dosage = Clean(input.Dosage),
         Frequency = Clean(input.Frequency),
-        Duration = Clean(input.Duration),
         Instructions = Clean(input.Instructions)
     };
 
@@ -330,8 +311,8 @@ public sealed class ClinicalService(
     {
         var instructions = Clean(input.Instructions);
         if (instructions.Length == 0 || input.Items.Count is < 1 or > 20) throw new ClinicalError(400, "Enter prescription instructions and between 1 and 20 medications.");
-        var items = input.Items.Select(item => new PrescriptionItemInput(Clean(item.MedicationName), Clean(item.Dosage), Clean(item.Frequency), Clean(item.Duration), Clean(item.Instructions))).ToArray();
-        if (items.Any(x => x.MedicationName.Length == 0 || x.Dosage.Length == 0 || x.Frequency.Length == 0 || x.Duration.Length == 0 || x.Instructions.Length == 0))
+        var items = input.Items.Select(item => new PrescriptionItemInput(Clean(item.MedicationName), Clean(item.Dosage), Clean(item.Frequency), Clean(item.Instructions))).ToArray();
+        if (items.Any(x => x.MedicationName.Length == 0 || x.Dosage.Length == 0 || x.Frequency.Length == 0 || x.Instructions.Length == 0))
             throw new ClinicalError(400, "Each medication needs a name, dosage, frequency, and usage instructions.");
         return (instructions, items);
     }
@@ -364,12 +345,12 @@ public sealed class ClinicalService(
         var documents = record.Documents.Where(x => includePrivate || x.Status == "Released").OrderBy(x => x.CreatedUtc).Select(Map).ToArray();
         var prescriptions = (record.Prescription?.Versions ?? []).Where(x => includePrivate || x.ReleasedUtc != null).OrderBy(x => x.Version).Select(Map).ToArray();
         return new(record.Id, record.AppointmentId, record.PatientId, record.DoctorId, record.Symptoms, record.Diagnosis,
-            record.TreatmentNotes, includePrivate ? record.ClinicalNotes : null, record.AllergyStatus, record.Allergies, record.MedicalHistory, record.FollowUpUntil, record.Status, record.Version, record.CreatedUtc, record.UpdatedUtc, record.FinalizedUtc,
+            record.TreatmentNotes, record.Status, record.Version, record.CreatedUtc, record.UpdatedUtc, record.FinalizedUtc,
             record.ReleasedUtc, amendments, documents, prescriptions);
     }
 
     private static ClinicalDocumentDto Map(ClinicalDocument document) => new(document.Id, document.FileName, document.ContentType, document.Length, document.Status, document.CreatedUtc, document.ReleasedUtc);
     private static PrescriptionVersionDto Map(PrescriptionVersion version) => new(version.Id, version.Version, version.Revision, version.Status, version.Instructions,
         version.VoidReason, version.CreatedUtc, version.FinalizedUtc, version.ReleasedUtc,
-        version.Items.OrderBy(x => x.Id).Select(x => new PrescriptionItemDto(x.MedicationName, x.Dosage, x.Frequency, x.Duration, x.Instructions)).ToArray());
+        version.Items.OrderBy(x => x.Id).Select(x => new PrescriptionItemDto(x.MedicationName, x.Dosage, x.Frequency, x.Duration is null ? x.Instructions : $"{x.Duration}. {x.Instructions}")).ToArray());
 }

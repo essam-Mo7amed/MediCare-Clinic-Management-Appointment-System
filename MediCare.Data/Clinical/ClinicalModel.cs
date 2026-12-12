@@ -11,10 +11,11 @@ internal static class ClinicalModel
         model.Entity<MediCare.Data.Booking.BookingRecord>().HasOne<MedicalRecord>().WithMany()
             .HasForeignKey(b => b.RecommendationRecordId).OnDelete(DeleteBehavior.Restrict);
         var record = model.Entity<MedicalRecord>();
-        record.Property(x => x.AllergyStatus).HasMaxLength(12).HasDefaultValue("Unknown");
-        record.Property(x => x.Allergies).HasMaxLength(2000);
-        record.Property(x => x.MedicalHistory).HasMaxLength(12000);
-        record.Property(x => x.ClinicalNotes).HasMaxLength(12000);
+        record.Property<string>("AllergyStatus").IsRequired().HasMaxLength(12).HasDefaultValue("Unknown");
+        record.Property<string>("Allergies").HasMaxLength(2000);
+        record.Property<string>("MedicalHistory").HasMaxLength(12000);
+        record.Property<string>("ClinicalNotes").HasMaxLength(12000);
+        record.Property<DateTimeOffset?>("FollowUpUntil");
         record.HasKey(x => x.Id);
         record.HasIndex(x => x.AppointmentId).IsUnique();
         record.HasIndex(x => new { x.PatientId, x.Status, x.CreatedUtc });

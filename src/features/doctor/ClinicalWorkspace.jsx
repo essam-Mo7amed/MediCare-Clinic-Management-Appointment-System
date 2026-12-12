@@ -34,7 +34,6 @@ export default function ClinicalWorkspace({ reference }) {
       {
         ...values,
         ...version,
-        followUpUntil: values.followUpUntil ? new Date(values.followUpUntil).toISOString() : null,
       },
       'PUT',
     );
@@ -49,8 +48,7 @@ export default function ClinicalWorkspace({ reference }) {
           <div className="d-grid gap-2 mt-2">
             {history.map((r) => (
               <p className="mb-0 small" key={r.id}>
-                <strong>{r.diagnosis}</strong> · {r.medicalHistory} · Allergies: {r.allergyStatus}{' '}
-                {r.allergies}
+                <strong>{r.diagnosis}</strong> · {r.treatmentNotes}
               </p>
             ))}
           </div>
@@ -61,9 +59,7 @@ export default function ClinicalWorkspace({ reference }) {
           {Object.entries({
             symptoms: 'Symptoms',
             diagnosis: 'Diagnosis',
-            treatmentPlan: 'Treatment plan',
-            clinicalNotes: 'Internal clinical notes',
-            medicalHistory: 'Medical history',
+            treatmentNotes: 'Treatment notes',
           }).map(([key, label]) => (
             <label className="d-grid gap-1" key={key}>
               <span className="fw-semibold small">{label}</span>
@@ -71,44 +67,12 @@ export default function ClinicalWorkspace({ reference }) {
                 className="form-control"
                 name={key}
                 rows={2}
-                required={['symptoms', 'diagnosis', 'treatmentPlan'].includes(key)}
+                required={['symptoms', 'diagnosis', 'treatmentNotes'].includes(key)}
                 maxLength={12000}
                 defaultValue={record?.[key] || ''}
               />
             </label>
           ))}
-          <div className="d-flex flex-wrap gap-3">
-            <label className="d-grid gap-1">
-              <span className="fw-semibold small">Allergy status</span>
-              <select
-                className="form-select"
-                name="allergyStatus"
-                defaultValue={record?.allergyStatus || 'Unknown'}
-              >
-                <option>Unknown</option>
-                <option value="NoneKnown">No known allergies</option>
-                <option>Reported</option>
-              </select>
-            </label>
-            <label className="d-grid gap-1 flex-grow-1">
-              <span className="fw-semibold small">Reported allergies</span>
-              <input
-                className="form-control"
-                name="allergies"
-                maxLength={2000}
-                defaultValue={record?.allergies || ''}
-              />
-            </label>
-            <label className="d-grid gap-1">
-              <span className="fw-semibold small">Recommend follow-up until</span>
-              <input
-                className="form-control"
-                type="date"
-                name="followUpUntil"
-                defaultValue={record?.followUpUntil?.slice(0, 10)}
-              />
-            </label>
-          </div>
           {draft && (
             <div>
               <button className="btn btn-primary btn-sm" type="submit">
@@ -180,15 +144,6 @@ export default function ClinicalWorkspace({ reference }) {
                         type="button"
                       >
                         Release attachment
-                      </button>
-                    )}
-                    {doc.status !== 'Withdrawn' && (
-                      <button
-                        className="btn btn-outline-secondary btn-sm"
-                        onClick={() => save('/documents/' + doc.id + '/withdraw')}
-                        type="button"
-                      >
-                        Withdraw attachment
                       </button>
                     )}
                   </div>

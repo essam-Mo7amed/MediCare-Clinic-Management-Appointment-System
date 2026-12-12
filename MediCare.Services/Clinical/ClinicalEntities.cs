@@ -17,11 +17,6 @@ public sealed class MedicalRecord
     public string Symptoms { get; set; } = null!;
     public string Diagnosis { get; set; } = null!;
     public string TreatmentNotes { get; set; } = null!;
-    public string? ClinicalNotes { get; set; }
-    public string AllergyStatus { get; set; } = "Unknown";
-    public string? Allergies { get; set; }
-    public string? MedicalHistory { get; set; }
-    public DateTimeOffset? FollowUpUntil { get; set; }
     public string Status { get; set; } = "Draft";
     public int Version { get; set; } = 1;
     public DateTimeOffset CreatedUtc { get; set; }
@@ -78,6 +73,7 @@ public sealed class PrescriptionItem
     public PrescriptionVersion PrescriptionVersion { get; set; } = null!;
     public string MedicationName { get; set; } = null!;
     public string Dosage { get; set; } = null!;
+    // Persisted on older drafts. Preserve directions when reading or revising these items.
     public string? Duration { get; set; }
     public string Frequency { get; set; } = null!;
     public string Instructions { get; set; } = null!;

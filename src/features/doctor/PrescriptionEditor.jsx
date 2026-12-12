@@ -4,7 +4,6 @@ const fields = {
   medicationName: 'Medication',
   dosage: 'Dosage',
   frequency: 'Frequency',
-  duration: 'Duration',
   instructions: 'Medication instructions',
 };
 
