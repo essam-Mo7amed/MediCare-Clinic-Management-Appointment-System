@@ -8,6 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+    <Content Remove="App_Data/**;**/appsettings.Local.json" />
     <ProjectReference Include="../MediCare.Services/MediCare.Services.csproj" />
     <ProjectReference Include="../MediCare.Data/MediCare.Data.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />

@@ -129,7 +129,7 @@ public sealed class AssistantService(
         try
         {
             var external = await provider.CompleteAsync(
-                new AiPromptContext(roleLabel, question, facts),
+                new AiPromptContext(roleLabel, "Explain this public clinic guidance: " + BuildFaqFallback(lower, policy, specialties, doctors, null), facts),
                 ct
             );
             if (external.Handled && !string.IsNullOrWhiteSpace(external.Answer))

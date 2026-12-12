@@ -13,3 +13,7 @@
 
 ### Confirmed Live Connected Workspaces
 All active routes across **Patient**, **Receptionist**, **Doctor**, and **Manager** in [roles.js](file:///C:/DEPI%20Project/MediCare-Clinic-Management-Appointment-System/src/app/roles.js) and [Shell.jsx](file:///C:/DEPI%20Project/MediCare-Clinic-Management-Appointment-System/src/components/layout/Shell.jsx) consume live authorized REST/SignalR APIs backed by SQL Server LocalDB.
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+FINAL-02 completed doctor consultation, record and follow-up filters, tablet directory overflow fixes, focus treatment and light/dark responsive checks. Antigravity removed the unused prototype files in the preserved final-ui tree. A full keyboard/screen-reader and contrast audit, richer clinical previews and the nonblocking Vite chunk-size warning remain open.

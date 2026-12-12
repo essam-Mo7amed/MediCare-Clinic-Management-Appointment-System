@@ -62,3 +62,7 @@ Following owner authorization for Phase 4 (`MSG-01 + AI-01` academic MVP):
 - **Personal appointment privacy in `AI-01`:** Caller-specific appointment queries execute via `LocalClinicData` (`IAppointmentStore`) without forwarding personal appointment details to external `IAiAssistantProvider` endpoints.
 - **UI cleanup vs rewrite policy:** Legacy unimported Phase-0 `DemoProvider` / `demo.js` files remain disconnected from live routes and are cataloged as `P3` cleanup rather than modified during `FINAL-01`, avoiding regression risk prior to owner manual acceptance.
 - **Unresolved academic decisions preserved:** `DEC-01` (React SPA vs MVC), `DEC-03` (role mapping), `DEC-04` (immediate confirmation vs doctor acceptance), `DEC-05` (policy), `DEC-07` (credential rotation), `DEC-08` (external accounts), `DEC-09` (performance/UAT targets).
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+Release engineering uses Windows LocalDB CI, a single Windows App Service instance for the academic deployment and a dedicated Azure SQL catalog. React versus MVC, Manager role mapping, provisional booking confirmation, operating policies, credential rotation, provider consent and UAT/performance targets remain open.

@@ -24,6 +24,8 @@ namespace DepiProject
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
+
             // Controllers
             builder
                 .Services.AddControllers()
@@ -281,6 +283,16 @@ namespace DepiProject
 
             var app = builder.Build();
 
+            if (app.Environment.IsProduction())
+            {
+                foreach (var setting in new[] { "Jwt:Key", "Otp:HashKey" })
+                    if (Encoding.UTF8.GetByteCount(app.Configuration[setting] ?? "") < 32)
+                        throw new InvalidOperationException($"Configure a private {setting} of at least 32 bytes.");
+                if (app.Configuration["WEBSITE_SITE_NAME"] != null &&
+                    string.IsNullOrWhiteSpace(app.Configuration["ClinicalDocuments:StoragePath"]))
+                    throw new InvalidOperationException("Azure requires an explicit persistent clinical storage path.");
+            }
+
             // Create Roles
             using (var scope = app.Services.CreateScope())
             {
@@ -312,7 +324,10 @@ namespace DepiProject
                 app.UseSwaggerUI();
             }
 
+            if (app.Environment.IsProduction()) app.UseHsts();
             app.UseHttpsRedirection();
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
 
             app.UseRouting();
             app.UseRateLimiter();
@@ -320,7 +335,11 @@ namespace DepiProject
             app.UseAuthorization();
 
             app.MapControllers();
-            app.MapHub<Hubs.NotificationHub>("/api/hubs/notifications");
+            app.MapHub<Hubs.NotificationHub>("/api/hubs/notifications", o => o.CloseOnAuthenticationExpiration = true);
+            app.MapGet("/api/health/ready", async (DepiDbContext db, CancellationToken ct) =>
+                await db.Database.CanConnectAsync(ct) ? Results.Ok() : Results.StatusCode(503));
+            app.MapFallback("/api/{**path}", () => Results.NotFound());
+            app.MapFallbackToFile("index.html");
 
             app.Run();
         }

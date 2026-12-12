@@ -11,39 +11,20 @@ namespace DepiProject.Hubs;
 [Authorize]
 public sealed class NotificationHub : Hub
 {
-    internal sealed record ActiveConnection(HubCallerContext Context, string? VersionClaim);
-
-    internal static readonly ConcurrentDictionary<
-        string,
-        ConcurrentDictionary<string, ActiveConnection>
-    > Connections = new(StringComparer.Ordinal);
+    internal static readonly ConcurrentDictionary<string, HubCallerContext> Connections = new();
 
     public override Task OnConnectedAsync()
     {
-        var userId = Context.UserIdentifier;
-        if (!string.IsNullOrEmpty(userId))
-        {
-            var version = Context.User?.FindFirst(SessionValidation.VersionClaim)?.Value;
-            var userConns = Connections.GetOrAdd(
-                userId,
-                _ => new ConcurrentDictionary<string, ActiveConnection>(StringComparer.Ordinal)
-            );
-            userConns[Context.ConnectionId] = new ActiveConnection(Context, version);
-        }
+        Connections[Context.ConnectionId] = Context;
         return base.OnConnectedAsync();
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
-        var userId = Context.UserIdentifier;
-        if (!string.IsNullOrEmpty(userId) && Connections.TryGetValue(userId, out var userConns))
-        {
-            userConns.TryRemove(Context.ConnectionId, out _);
-            if (userConns.IsEmpty)
-                Connections.TryRemove(userId, out _);
-        }
+        Connections.TryRemove(Context.ConnectionId, out _);
         return base.OnDisconnectedAsync(exception);
     }
+
 }
 
 public sealed class SignalRNotificationPublisher(
@@ -57,32 +38,26 @@ public sealed class SignalRNotificationPublisher(
         CancellationToken ct
     )
     {
-        if (!NotificationHub.Connections.TryGetValue(userId, out var userConns) || userConns.IsEmpty)
-            return;
+        var connections = NotificationHub.Connections.Where(pair => pair.Value.UserIdentifier == userId).ToArray();
+        if (connections.Length == 0) return;
 
-        string? currentVersion;
+        SessionValidation.AccountState? account;
         using (var scope = scopes.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<DepiDbContext>();
-            var state = await db.Users
-                .AsNoTracking()
-                .Where(u => u.Id == userId && u.IsActive)
-                .Select(u => u.SecurityStamp)
-                .SingleOrDefaultAsync(ct);
-            currentVersion = state != null ? SessionValidation.Version(state) : null;
+            account = await SessionValidation.CurrentAsync(db, userId, ct);
         }
 
         var validIds = new List<string>();
-        foreach (var (connId, entry) in userConns.ToArray())
+        foreach (var (connId, entry) in connections)
         {
             if (
-                currentVersion == null
-                || !string.Equals(entry.VersionClaim, currentVersion, StringComparison.Ordinal)
+                entry.User is not { } principal || account?.Allows(principal) != true
             )
             {
-                if (userConns.TryRemove(connId, out var removed))
+                if (NotificationHub.Connections.TryRemove(connId, out var removed))
                 {
-                    try { removed.Context.Abort(); } catch { }
+                    removed.Abort();
                 }
             }
             else
@@ -91,20 +66,14 @@ public sealed class SignalRNotificationPublisher(
             }
         }
 
-        if (userConns.IsEmpty)
-            NotificationHub.Connections.TryRemove(userId, out _);
-
         if (validIds.Count > 0)
             await hub.Clients.Clients(validIds).SendAsync("NotificationReceived", notification, ct);
     }
 
     public void RevokeUser(string userId)
     {
-        if (!NotificationHub.Connections.TryRemove(userId, out var userConns))
-            return;
-        foreach (var (_, entry) in userConns)
-        {
-            try { entry.Context.Abort(); } catch { }
-        }
+        foreach (var (id, connection) in NotificationHub.Connections)
+            if (connection.UserIdentifier == userId && NotificationHub.Connections.TryRemove(id, out var removed))
+                removed.Abort();
     }
 }

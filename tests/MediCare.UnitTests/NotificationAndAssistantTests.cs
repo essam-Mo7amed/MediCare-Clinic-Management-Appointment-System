@@ -136,6 +136,7 @@ public class NotificationAndAssistantTests
         Assert.False(aiReply.IsFallback);
         Assert.Equal("ConfiguredLlm", aiReply.Mode);
         Assert.NotNull(externalProvider.LastContext);
+        Assert.DoesNotContain("Which doctors are available in Cardiology?", externalProvider.LastContext.Question);
         Assert.Contains("Dr. Omar", externalProvider.LastContext!.ClinicFacts);
         Assert.DoesNotContain("upcoming appointment", externalProvider.LastContext.ClinicFacts);
         Assert.DoesNotContain("Password", externalProvider.LastContext.ClinicFacts);

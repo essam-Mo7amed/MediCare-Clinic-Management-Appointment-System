@@ -119,3 +119,7 @@ npm run lint; npm test; npm run build
 OPS-02 is complete and verified. See PROGRESS for commands, receipt references and migration parity. Release build was clean, 106 tests passed (50 SQL + 16 backend unit + 40 frontend), frontend lint/build passed and the final 12-step browser-to-SQL acceptance passed. A post-checkpoint separation-of-concerns cleanup retained the API contracts and passed the full automated suite again. The repository-owned regression tests are in DeskOperationsTests.cs and LeaveOperationsTests.cs. The original verified working tree is preserved locally under `refs/checkpoints/ops02-mvp` on development, base 627f425. No shared database was updated.
 
 Next agent: inspect the ref and working tree, read the revised roadmap and UI_BACKLOG, then wait for authorization for CLN-01/CLN-02. Continue to protect MediCare_ManualDev. Medical records and prescriptions are the next phase. Returning to a completed consultation currently exposes its operational history only. Owner manual OPS-01/OPS-02 review and final academic decisions remain open.
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+The current academic candidate uses the FINAL-02 tree 6708106404902200a219c337fd2f7a4053277853, preserved at refs/checkpoints/final-ui and pre-release. See RELEASE.md for packaging, deployment gates and synthetic provisioning. The Azure target and provider credentials remain owner actions. Comprehensive owner acceptance is pending.

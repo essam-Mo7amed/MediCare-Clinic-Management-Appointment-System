@@ -143,3 +143,7 @@ FR-10 (`MSG-01` notifications/reminders/SignalR) and AI informational assistant 
 | Immediate Booking Confirmation vs Doctor Acceptance (`DEC-04`) | Requires instructor approval | `AppointmentFactory` confirms validated bookings immediately while holding capacity (`DEC-04` preserved open). |
 | Azure Cloud Deployment & CI/CD Pipelines | Missing / Deferred (`REL-01`) | Outside academic functional MVP scope; planned under deployment/release phase (`REL-01`). |
 | Online Payment Gateway / Insurance / Payroll Ledgers | Deferred optional enhancement | Excluded from academic MVP scope (`FIN-01` covers manual cash/card/transfer collections). |
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+Release delivery evidence is split between the local SQL/SignalR tests, GitHub Windows verification and separately authorized Azure smoke tests. See RELEASE.md and the owner manual guide.

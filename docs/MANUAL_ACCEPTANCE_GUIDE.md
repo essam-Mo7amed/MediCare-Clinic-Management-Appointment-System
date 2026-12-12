@@ -133,3 +133,7 @@ dotnet user-secrets set "AiAssistant:Model" "gpt-4o-mini"
 ```
 
 *Smoke check note:* Verify only with authorized opt-in test recipients; `Notifications` SQL rows update `EmailStatus`/`SmsStatus` from `Skipped` → `Sent` (or `Failed` with truncated error detail after up to 3 attempts).
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+For the release candidate use the dedicated synthetic database and four-role provisioning steps in RELEASE.md. The historical ManualDev procedure above is owner-controlled. Record local, CI and hosted results separately. Check existing connected notifications after revocation, protected attachment bytes after restart and the application release revision.

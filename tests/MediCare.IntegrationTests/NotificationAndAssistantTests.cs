@@ -305,8 +305,13 @@ public sealed class NotificationAndAssistantTests(ClinicFixture fixture)
         Assert.Contains("NotificationReceived", receivedA);
         Assert.Contains("Realtime check for Patient A only.", receivedA);
 
-        var receivedB = await TryReceiveTextAsync(wsB, TimeSpan.FromMilliseconds(400));
-        Assert.Null(receivedB);
+        // A successful positive control leaves the same socket open for the revocation assertion.
+        using (var scope = clinic.OpenScope())
+        {
+            var publisher = scope.ServiceProvider.GetRequiredService<INotificationRealtimePublisher>();
+            await publisher.NotifyUserAsync(tokenB.UserId, sentNotification with { Title = "B-only control" }, CancellationToken.None);
+        }
+        Assert.Contains("B-only control", await ReceiveTextAsync(wsB, TimeSpan.FromSeconds(5)));
 
         // Disabling an account invalidates BOTH an already-open SignalR connection and future reconnects/HTTP calls.
         using var manager = clinic.OpenClient();
@@ -453,6 +458,11 @@ public sealed class NotificationAndAssistantTests(ClinicFixture fixture)
         await ws.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
         var ack = await ReceiveTextAsync(ws, TimeSpan.FromSeconds(3));
         Assert.Contains("{}\x1e", ack);
+        // The protocol handshake can complete before OnConnectedAsync registers the socket.
+        // A hub invocation completion confirms this connection is processing application frames.
+        var probe = Encoding.UTF8.GetBytes("{\"type\":1,\"invocationId\":\"ready\",\"target\":\"NoSuchMethod\",\"arguments\":[]}\x1e");
+        await ws.SendAsync(probe, WebSocketMessageType.Text, true, CancellationToken.None);
+        Assert.Contains("\"invocationId\":\"ready\"", await ReceiveTextAsync(ws, TimeSpan.FromSeconds(10)));
     }
 
     private static async Task<string> ReceiveTextAsync(WebSocket ws, TimeSpan timeout)
@@ -461,6 +471,27 @@ public sealed class NotificationAndAssistantTests(ClinicFixture fixture)
         var buffer = new byte[4096];
         var res = await ws.ReceiveAsync(buffer, cts.Token);
         return Encoding.UTF8.GetString(buffer, 0, res.Count);
+    }
+
+    [Fact]
+    public async Task OpenSocketStopsReceivingAfterPatientProfileIsDisabled()
+    {
+        var account = await RegisterAndGetToken(Guid.NewGuid().ToString("N") + "@profile.invalid");
+        using var socket = await clinic.CreateWebSocketClient().ConnectAsync(
+            new Uri($"wss://localhost/api/hubs/notifications?access_token={Uri.EscapeDataString(account.Token)}"), CancellationToken.None);
+        await HandshakeAsync(socket);
+        using var scope = clinic.OpenScope();
+        var publisher = scope.ServiceProvider.GetRequiredService<INotificationRealtimePublisher>();
+        var notice = new NotificationView(Guid.NewGuid(), "AppointmentBooked", "Control", "Before deactivation",
+            null, DateTimeOffset.UtcNow, false, null, "Skipped", "Skipped");
+        await publisher.NotifyUserAsync(account.UserId, notice, CancellationToken.None);
+        Assert.Contains("Before deactivation", await ReceiveTextAsync(socket, TimeSpan.FromSeconds(5)));
+        await using var db = clinic.OpenContext();
+        var profile = await db.Patients.SingleAsync(p => p.UserId == account.UserId);
+        profile.IsActive = false;
+        await db.SaveChangesAsync();
+        await publisher.NotifyUserAsync(account.UserId, notice, CancellationToken.None);
+        Assert.Null(await TryReceiveTextAsync(socket, TimeSpan.FromSeconds(2)));
     }
 
     private static async Task<string?> TryReceiveTextAsync(WebSocket ws, TimeSpan timeout)

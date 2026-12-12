@@ -270,3 +270,7 @@ Completed cross-role workspace audit (`Patient`, `Doctor`, `Receptionist`, `Mana
 | Database safety | All disposable DBs dropped; `MediCare_ManualDev` remained untouched |
 
 Verified tree checkpoint: `refs/checkpoints/final-integration`. Application is ready for project-owner manual testing and subsequent focused `P2`/`P3` UI refinement / `REL-01`.
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+Recovered the FINAL-02 working tree and the Chrome harness with three desktop/mobile screenshots. Antigravity reported 28 successful overflow checks at 360, 768, 1024 and 1440 pixels. The harness and screenshots were recovered; the original task-1120 exit receipt was not independently reproduced. The release changes share the HTTP session predicates with connected notification delivery, close expired hub authentication, keep raw user text out of external AI prompts, and package private storage separately from the public SPA.

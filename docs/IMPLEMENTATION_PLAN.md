@@ -66,3 +66,7 @@ Completed under owner authorization on `development` (`bf5dc00` + `fin-adm-mvp`)
 ### FINAL-01 — MVP Integration Audit & Owner Readiness (11 December 2026)
 
 Completed workspace/navigation audit across all four roles, eliminated remaining Patient `profile`/`access` placeholder text via live `AccountProfile.jsx`, hardened `AssistantService` (`LocalClinicData` keeps caller appointments out of external LLM payloads), added SignalR session-revocation & disabled-provider integration assertions, reconciled academic traceability & `P0`–`P3` UI backlog (`docs/UI_BACKLOG.md`), and published `docs/MANUAL_ACCEPTANCE_GUIDE.md`. Focused P2/P3 UI refinement, external live smoke tests (`DEC-08`), and Azure/CI/CD deployment (`REL-01`) await separate owner authorization.
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+FINAL-02 source is preserved. REL-01 introduces same-origin packaging and a manual protected Azure deployment job. Hosted acceptance is pending a dedicated Azure target.
