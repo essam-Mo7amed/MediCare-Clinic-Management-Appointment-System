@@ -4,13 +4,21 @@ import { useAuth } from '@/app/AuthProvider.jsx';
 import { findRole } from '@/app/roles.js';
 import { access } from '@/logic/access.js';
 import AppointmentWorkspace from '@/features/patient/AppointmentWorkspace.jsx';
+import PatientRecords from '@/features/patient/PatientRecords.jsx';
+import PatientBilling from '@/features/patient/PatientBilling.jsx';
 import DoctorDirectory from '@/features/patient/DoctorDirectory.jsx';
+import AccountProfile from '@/features/patient/AccountProfile.jsx';
+import ManagerOverview from '@/features/manager/ManagerOverview.jsx';
+import ManagerReports from '@/features/manager/ManagerReports.jsx';
 import ManagerStaffAdmin from '@/features/manager/ManagerStaffAdmin.jsx';
 import LeaveRequests from '@/features/doctor/LeaveRequests.jsx';
 import { ClinicDay } from '@/features/reception/ClinicDay.jsx';
 import { RegisterAndBook } from '@/features/reception/RegisterAndBook.jsx';
+import CollectionsWorkspace from '@/features/reception/CollectionsWorkspace.jsx';
 import ContactWork from '@/features/reception/ContactWork.jsx';
 import ScheduleSettings from '@/features/manager/ScheduleSettings.jsx';
+import NotificationsInbox from '@/features/notifications/NotificationsInbox.jsx';
+import ClinicAssistant from '@/features/assistant/ClinicAssistant.jsx';
 import Sidebar from './Sidebar.jsx';
 import BottomNav from './BottomNav.jsx';
 import TopBar from './TopBar.jsx';
@@ -20,6 +28,7 @@ export default function Shell() {
   const { roleId, pageId } = useParams();
   const { session } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const gate = access(session, roleId);
   if (gate === 'signin') return <Navigate replace to="/access" />;
   if (gate === 'denied')
@@ -34,11 +43,23 @@ export default function Shell() {
   const page = role.navigation.find((item) => item.id === pageId);
   if (!page) return <Navigate replace to={'/workspace/' + roleId + '/' + role.firstPage} />;
   let content = <p>This function is not available yet.</p>;
-  if (roleId === 'patient' && ['home', 'directory'].includes(pageId)) content = <DoctorDirectory />;
-  if (roleId === 'manager' && ['operations', 'settings'].includes(pageId))
+  if (pageId === 'inbox') content = <NotificationsInbox />;
+  if (roleId === 'patient' && pageId === 'home')
+    content = (
+      <>
+        <AccountProfile compact />
+        <DoctorDirectory />
+      </>
+    );
+  if (roleId === 'patient' && pageId === 'directory') content = <DoctorDirectory />;
+  if (roleId === 'manager' && pageId === 'settings')
     content = <ManagerStaffAdmin />;
+  if (roleId === 'manager' && pageId === 'finance') content = <CollectionsWorkspace />;
+  if (roleId === 'manager' && pageId === 'reports') content = <ManagerReports />;
+  if (roleId === 'receptionist' && pageId === 'collections') content = <CollectionsWorkspace />;
+  if (roleId === 'patient' && pageId === 'billing') content = <PatientBilling />;
   if (roleId === 'patient' && ['access', 'profile'].includes(pageId))
-    content = <p>Signed in as {session.name}.</p>;
+    content = <AccountProfile />;
   if (roleId === 'manager' && pageId === 'managerSchedule')
     content = (
       <>
@@ -57,17 +78,27 @@ export default function Shell() {
   if (pageId === 'contact' && ['receptionist', 'manager'].includes(roleId))
     content = <ContactWork editable={roleId === 'receptionist'} />;
   if (pageId === 'appointments') content = <AppointmentWorkspace key={roleId} role={roleId} />;
+  if (roleId === 'patient' && pageId === 'records') content = <PatientRecords />;
+  if (roleId === 'doctor' && ['clinical', 'followup'].includes(pageId))
+    content = <ClinicDay key={`${roleId}-${pageId}`} role={roleId} mode={pageId} />;
   if (roleId === 'receptionist' && pageId === 'registration') content = <RegisterAndBook />;
   if (
     (['manager', 'receptionist'].includes(roleId) && ['desk', 'waiting'].includes(pageId)) ||
     (roleId === 'doctor' && pageId === 'consultations')
   )
-    content = <ClinicDay role={roleId} waiting={pageId === 'waiting'} />;
+    content = (
+      <ClinicDay
+        key={`${roleId}-${pageId}`}
+        role={roleId}
+        mode={pageId}
+        waiting={pageId === 'waiting'}
+      />
+    );
   if (roleId === 'manager' && pageId === 'operations')
     content = (
       <>
-        <ClinicDay role={roleId} />
-        {content}
+        <ManagerOverview />
+        <ClinicDay role={roleId} mode="operations" />
       </>
     );
   return (
@@ -79,8 +110,20 @@ export default function Shell() {
         pageId={pageId}
       />
       <div className={styles.mainColumn}>
-        <TopBar role={role} pageTitle={page.label} />
-        <main className={styles.content}>{content}</main>
+        <TopBar
+          role={role}
+          pageTitle={page.label}
+          assistantOpen={assistantOpen}
+          onToggleAssistant={() => setAssistantOpen((v) => !v)}
+        />
+        <main className={styles.content}>
+          {assistantOpen ? (
+            <div className="mb-3">
+              <ClinicAssistant onClose={() => setAssistantOpen(false)} />
+            </div>
+          ) : null}
+          {content}
+        </main>
       </div>
       <BottomNav role={role} pageId={pageId} />
     </div>

@@ -51,6 +51,24 @@ publish
 # VS Code (optional)
 .vscode
 
+*.log
+*.trx
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.pfx
+*.publishsettings
+*.pubxml.user
+*.csproj.user
+.env.*
+!.env.example
+secrets.json
+/appsettings.Local.json
+**/appsettings.Local.json
+/artifacts/
+/.tools/
+
 # OS files
 .DS_Store
 Thumbs.db
@@ -70,3 +88,6 @@ Thumbs.db
 node_modules/
 dist/
 .vite/
+
+# Private runtime uploads
+/DepiProject/App_Data/ClinicalDocuments/

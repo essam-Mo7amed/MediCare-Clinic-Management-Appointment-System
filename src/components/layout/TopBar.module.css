@@ -28,9 +28,16 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 0.6rem;
+}
+
+.userName {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
 .demoButton,
@@ -47,6 +54,8 @@
   color: var(--text-primary);
   font: 700 0.88rem var(--font-body);
   white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .demoButton {

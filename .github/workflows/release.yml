@@ -1,0 +1,79 @@
+name: MediCare release
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [development]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy this development revision to the approved academic Azure environment
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Verify LocalDB runner
+        shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          if ($LASTEXITCODE) { throw "SQL Server LocalDB must be available" }
+      - run: dotnet restore DepiProject.sln
+      - run: dotnet build DepiProject.sln -c Release --no-restore
+      - run: dotnet test DepiProject.sln -c Release --no-build -m:1
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Install accepted EF CLI
+        run: dotnet tool install --tool-path ./.tools dotnet-ef --version 10.0.15
+      - name: Package API, SPA and database upgrade
+        shell: pwsh
+        run: ./tools/Package-Release.ps1 -EfTool ./.tools/dotnet-ef.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medicare-${{ github.sha }}
+          path: artifacts/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/development'
+    needs: verify
+    runs-on: windows-2022
+    environment: academic-azure
+    concurrency: academic-azure-deploy
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: medicare-${{ github.sha }}
+          path: artifacts/release
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy approved existing resources
+        shell: pwsh
+        env:
+          APP_ID: ${{ vars.ACADEMIC_APP_RESOURCE_ID }}
+          DATABASE_ID: ${{ vars.ACADEMIC_DATABASE_RESOURCE_ID }}
+        run: ./tools/Deploy-AcademicAzure.ps1

@@ -77,6 +77,7 @@ internal static class LeaveModel
         l.Property(x => x.Reason).HasMaxLength(500);
         l.Property(x => x.TimeZoneId).HasMaxLength(100);
         l.Property(x => x.State).HasMaxLength(20);
+
         l.HasOne(x => x.Doctor)
             .WithMany()
             .HasForeignKey(x => x.DoctorId)

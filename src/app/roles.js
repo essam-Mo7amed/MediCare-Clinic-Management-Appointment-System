@@ -6,12 +6,12 @@ export const roles = [
     firstPage: 'home',
     navigation: [
       { id: 'home', label: 'Overview', icon: 'House', group: 'Care' },
-      { id: 'access', label: 'Access & identity', icon: 'KeyRound', group: 'Account' },
       { id: 'directory', label: 'Find a doctor', icon: 'Search', group: 'Care' },
       { id: 'appointments', label: 'Appointments', icon: 'CalendarDays', group: 'Care' },
       { id: 'records', label: 'My records', icon: 'FolderHeart', group: 'Care' },
+      { id: 'billing', label: 'Billing', icon: 'WalletCards', group: 'Care' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Account' },
-      { id: 'profile', label: 'Profile', icon: 'UserRound', group: 'Account' },
+      { id: 'profile', label: 'Account & profile', icon: 'UserRound', group: 'Account' },
     ],
   },
   {

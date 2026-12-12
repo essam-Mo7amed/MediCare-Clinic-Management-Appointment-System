@@ -1,7 +1,9 @@
 import { Button, Modal } from 'react-bootstrap';
 import styles from './PrescriptionPrintDialog.module.css';
 
-export default function PrescriptionPrintDialog({ show, onHide }) {
+export default function PrescriptionPrintDialog({ show, onHide, data }) {
+  if (!data) return null;
+  const { parties, prescription } = data;
   function printPreview() {
     window.print();
   }
@@ -19,7 +21,7 @@ export default function PrescriptionPrintDialog({ show, onHide }) {
       </Modal.Header>
       <Modal.Body>
         <p id="prescription-print-description">
-          Synthetic layout only. No prescription has been created, finalized, released, or stored.
+          Prescription version {prescription.version} · {prescription.status}
         </p>
         <article className={`${styles.sheet} prescription-print-sheet`}>
           <header>
@@ -29,26 +31,26 @@ export default function PrescriptionPrintDialog({ show, onHide }) {
           <dl>
             <div>
               <dt>Patient</dt>
-              <dd>Synthetic demo patient</dd>
+              <dd>{parties.patient}</dd>
             </div>
             <div>
               <dt>Doctor</dt>
-              <dd>Synthetic author placeholder</dd>
+              <dd>{parties.doctor}</dd>
             </div>
             <div>
               <dt>Issue date</dt>
-              <dd>Example date</dd>
+              <dd>{new Date(prescription.releasedUtc).toLocaleDateString()}</dd>
             </div>
             <div>
               <dt>Version and status</dt>
-              <dd>Example · Draft (not patient-visible)</dd>
+              <dd>{prescription.version} · {prescription.status}</dd>
             </div>
           </dl>
           <section>
             <h2>Instructions</h2>
-            <p>No real medication or instructions are included.</p>
+            <p>{prescription.instructions}</p>
           </section>
-          <footer>For interface review only · no clinical content saved</footer>
+          <ol>{prescription.items.map((item, i) => <li key={i}><strong>{item.medicationName}</strong> · {item.dosage} · {item.frequency} · {item.duration || 'Duration unspecified'}<p>{item.instructions}</p></li>)}</ol>
         </article>
       </Modal.Body>
       <Modal.Footer>

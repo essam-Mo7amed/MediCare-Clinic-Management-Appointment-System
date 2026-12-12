@@ -99,10 +99,43 @@
 .modal-content,
 .dropdown-menu,
 .offcanvas {
+  --bs-card-bg: var(--surface);
+  --bs-card-color: var(--text-primary);
+  --bs-card-border-color: var(--border-subtle);
   border-color: var(--border-subtle);
   border-radius: var(--radius-card);
   background-color: var(--surface);
   color: var(--text-primary);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text-primary);
+  --bs-table-border-color: var(--border-subtle);
+  --bs-table-hover-bg: color-mix(in srgb, var(--brand-primary) 7%, transparent);
+  --bs-table-striped-bg: color-mix(in srgb, var(--brand-primary) 4%, transparent);
+  margin-bottom: 0;
+  color: var(--text-primary);
+}
+
+.table th {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+:root[data-bs-theme='dark'] .btn-outline-secondary {
+  --bs-btn-color: var(--text-primary);
+  --bs-btn-border-color: var(--border-subtle);
+  --bs-btn-hover-bg: #173538;
+  --bs-btn-hover-border-color: var(--brand-primary);
+  --bs-btn-hover-color: var(--text-primary);
 }
 
 .dropdown-item,

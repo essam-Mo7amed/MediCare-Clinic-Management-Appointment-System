@@ -8,6 +8,7 @@ public sealed class BookingRecord
 {
     public int AppointmentId { get; set; }
     public Appointment Appointment { get; set; } = null!;
+    public int? RecommendationRecordId { get; set; }
     public Guid Reference { get; set; }
     public int DoctorId { get; set; }
     public int TypeId { get; set; }

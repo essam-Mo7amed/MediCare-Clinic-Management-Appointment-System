@@ -20,7 +20,9 @@ public sealed class ClinicRegressionTests(ClinicFixture clinic) : IClassFixture<
             "20261129164519_InitialClinicDatabase", "20261130001426_passReset",
             "20261130025604_AddDoctorReviewInformation", "20261204194938_AddDoctorCity",
             "20261204202127_AddWorkingHours", "20261204204159_AddDoctorVacations",
-            "20261204205801_AddAppointments", "20261209044504_SchedulingTerms", "20261209125521_AtomicBooking", "20261209153825_AppointmentManagement", "20261209221833_DoctorLeaveImpact"
+            "20261204205801_AddAppointments", "20261209044504_SchedulingTerms", "20261209125521_AtomicBooking", "20261209153825_AppointmentManagement", "20261209221833_DoctorLeaveImpact",
+            "20261210233101_ClinicalRecordsAndPrescriptions", "20261211090105_ClinicalMvpCompletion",
+            "20261211103634_FinanceBillingPayments", "20261211113824_NotificationsAndDelivery"
         ];
         await using var db = clinic.OpenContext();
         Assert.Equal(historical, db.Database.GetMigrations());

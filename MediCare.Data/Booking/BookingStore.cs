@@ -131,6 +131,7 @@ public sealed class BookingStore(DepiDbContext db) : IBookingStore
         var booking = new BookingRecord
         {
             Appointment = appointment,
+            RecommendationRecordId = d.RecommendationRecordId,
             Reference = r.Reference,
             DoctorId = r.DoctorId,
             TypeId = d.Term.TypeId,
