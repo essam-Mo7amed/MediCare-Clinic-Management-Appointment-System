@@ -136,7 +136,7 @@ DeskController applies role authorization and maps HTTP action names to Attendan
 
 ClinicalController delegates to the contributor’s ClinicalService, IClinicalStore and IClinicalFileStore. ClinicalStore checks Identity-linked actor, profile activity, approval, resource ownership and appointment identities in SQL. The aggregate uses the existing scoped EF Unit of Work. The React doctor view resolves the public booking reference through the assigned encounter endpoint. Patient records and prints use authenticated reads. FollowUpEligibility joins released encounter recommendations to booking reservations under the existing capacity locks.
 
-Use a dedicated private storage directory per database configured by ClinicalDocuments__StoragePath. The default is App_Data/ClinicalDocuments outside wwwroot. Give only the application and backups filesystem access. With the app stopped and a matching database/storage pair, run tools/Recover-ClinicalFiles.ps1 with -Server, -Database and -StorageRoot. It reports missing referenced files and unreferenced blobs or temporary files. Add -Quarantine to move unreferenced files to the private quarantine folder. Restore missing blobs from the corresponding backup and verify the stored SHA-256 before returning the app to service. Coordinate file and SQL backups.
+Use a dedicated private storage directory per database configured by ClinicalDocuments__StoragePath. The default is App_Data/ClinicalDocuments outside wwwroot. Give only the application and backups filesystem access. Coordinate file and SQL backups. Restore missing clinical files from the matching private backup and verify their stored SHA-256 before returning the app to service.
 
 ## FIN-01 / ADM-01 finance, administration and reporting
 

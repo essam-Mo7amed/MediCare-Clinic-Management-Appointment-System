@@ -33,8 +33,6 @@ namespace DepiProject.Controllers
                 {
                     DoctorId = d.DoctorId,
                     DisplayName = d.DisplayName,
-
-
                     SpecializationName = d.Specialization.Name,
                     City = d.City,
                     ProfileImageKey = d.ProfileImageKey
@@ -58,8 +56,6 @@ namespace DepiProject.Controllers
                 {
                     DoctorId = d.DoctorId,
                     DisplayName = d.DisplayName,
-
-
                     SpecializationName = d.Specialization.Name,
                     City = d.City,
                     ProfileImageKey = d.ProfileImageKey
@@ -93,8 +89,6 @@ namespace DepiProject.Controllers
                 {
                     DoctorId = d.DoctorId,
                     DisplayName = d.DisplayName,
-
-
                     SpecializationName = d.Specialization.Name,
                     City = d.City,
                     ProfileImageKey = d.ProfileImageKey
@@ -118,8 +112,6 @@ namespace DepiProject.Controllers
                 {
                     DoctorId = d.DoctorId,
                     DisplayName = d.DisplayName,
-
-
                     SpecializationName = d.Specialization.Name,
                     City = d.City,
                     ProfileImageKey = d.ProfileImageKey
@@ -148,8 +140,6 @@ namespace DepiProject.Controllers
                 {
                     DoctorId = d.DoctorId,
                     DisplayName = d.DisplayName,
-
-
                     SpecializationName = d.Specialization.Name,
                     City = d.City,
                     ProfileImageKey = d.ProfileImageKey
