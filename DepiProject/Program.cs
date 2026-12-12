@@ -114,6 +114,20 @@ namespace DepiProject
                 {
                     options.Events = new JwtBearerEvents
                     {
+                        OnMessageReceived = context =>
+                        {
+                            var accessToken = context.Request.Query["access_token"];
+                            if (
+                                !string.IsNullOrEmpty(accessToken)
+                                && context.HttpContext.Request.Path.StartsWithSegments(
+                                    "/api/hubs/notifications"
+                                )
+                            )
+                            {
+                                context.Token = accessToken;
+                            }
+                            return Task.CompletedTask;
+                        },
                         OnTokenValidated = SessionValidation.ValidateAsync,
                     };
                     options.SaveToken = true;
@@ -139,6 +153,15 @@ namespace DepiProject
             builder.Services.Configure<EmailSettings>(
                 builder.Configuration.GetSection("EmailSettings")
             );
+            builder.Services.Configure<SendGridOptions>(
+                builder.Configuration.GetSection("SendGrid")
+            );
+            builder.Services.Configure<TwilioOptions>(
+                builder.Configuration.GetSection("Twilio")
+            );
+            builder.Services.Configure<AiAssistantOptions>(
+                builder.Configuration.GetSection("AiAssistant")
+            );
 
             builder.Services.AddRateLimiter(options =>
             {
@@ -150,7 +173,7 @@ namespace DepiProject
                         token
                     );
                 };
-                foreach (var (policy, limit) in new[] { ("login", 40), ("recovery", 30) })
+                foreach (var (policy, limit) in new[] { ("login", 40), ("recovery", 30), ("assistant", 20) })
                     options.AddPolicy(
                         policy,
                         http =>
@@ -182,7 +205,7 @@ namespace DepiProject
             >();
             builder.Services.AddScoped<
                 MediCare.Services.Booking.IFollowUpEligibility,
-                MediCare.Services.Booking.FollowUpEligibility
+                MediCare.Data.Clinical.FollowUpEligibility
             >();
             builder.Services.AddScoped<MediCare.Services.Booking.BookingService>();
             builder.Services.AddScoped<MediCare.Services.Booking.IAppointmentStore, MediCare.Data.Booking.AppointmentStore>();
@@ -199,6 +222,28 @@ namespace DepiProject
             builder.Services.AddScoped<MediCare.Services.Operations.ClinicPatientService>();
             builder.Services.AddScoped<MediCare.Services.Operations.ClinicDayService>();
             builder.Services.AddScoped<MediCare.Services.Operations.AttendanceService>();
+            builder.Services.AddScoped<
+                MediCare.Services.Clinical.IClinicalStore,
+                MediCare.Data.Clinical.ClinicalStore
+                >();
+
+            builder.Services.AddScoped<MediCare.Services.Clinical.IClinicalFileStore>(provider =>
+            {
+                var clinicalRoot = Path.GetFullPath(provider.GetRequiredService<IConfiguration>()["ClinicalDocuments:StoragePath"]
+                    ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "ClinicalDocuments"));
+                var webRoot = builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+                var relativeRoot = Path.GetRelativePath(webRoot, clinicalRoot);
+                if (!Path.IsPathRooted(relativeRoot) && relativeRoot != ".." &&
+                    !relativeRoot.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                    throw new InvalidOperationException("Clinical storage must be outside the public web root.");
+                return new MediCare.Data.Clinical.LocalClinicalFileStore(clinicalRoot);
+            });
+
+            builder.Services.AddScoped<MediCare.Services.Clinical.ClinicalService>();
+            builder.Services.AddScoped<MediCare.Services.Finance.IFinanceStore, MediCare.Data.Finance.FinanceStore>();
+            builder.Services.AddScoped<MediCare.Services.Finance.FinanceService>();
+            builder.Services.AddScoped<MediCare.Services.Administration.IAdminAnalyticsStore, MediCare.Data.Administration.AdminAnalyticsStore>();
+            builder.Services.AddScoped<MediCare.Services.Administration.AdminReportService>();
             builder.Services.AddScoped<MediCare.Services.Operations.LeaveService>();
             builder.Services.AddScoped<MediCare.Services.Operations.IContactStore, MediCare.Data.Operations.ContactStore>();
             builder.Services.AddScoped<MediCare.Services.Operations.ContactService>();
@@ -207,6 +252,32 @@ namespace DepiProject
             builder.Services.AddScoped<IDoctorDirectoryService, DoctorDirectoryService>();
             builder.Services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             builder.Services.AddScoped<IEmailService, EmailService>();
+
+            builder.Services.AddSignalR();
+            builder.Services.AddHttpClient<
+                MediCare.Services.Notifications.IEmailNotificationSender,
+                SendGridEmailAdapter
+            >();
+            builder.Services.AddHttpClient<
+                MediCare.Services.Notifications.ISmsNotificationSender,
+                TwilioSmsAdapter
+            >();
+            builder.Services.AddHttpClient<
+                MediCare.Services.Assistant.IAiAssistantProvider,
+                OpenAiAssistantProvider
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Notifications.INotificationStore,
+                MediCare.Data.Notifications.NotificationStore
+            >();
+            builder.Services.AddScoped<MediCare.Services.Notifications.NotificationService>();
+            builder.Services.AddScoped<MediCare.Services.Notifications.NotificationProcessor>();
+            builder.Services.AddSingleton<
+                MediCare.Services.Notifications.INotificationRealtimePublisher,
+                Hubs.SignalRNotificationPublisher
+            >();
+            builder.Services.AddScoped<MediCare.Services.Assistant.AssistantService>();
+            builder.Services.AddHostedService<NotificationBackgroundService>();
 
             var app = builder.Build();
 
@@ -249,6 +320,7 @@ namespace DepiProject
             app.UseAuthorization();
 
             app.MapControllers();
+            app.MapHub<Hubs.NotificationHub>("/api/hubs/notifications");
 
             app.Run();
         }

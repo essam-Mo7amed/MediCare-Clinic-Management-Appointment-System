@@ -60,6 +60,11 @@ public sealed class ClinicFixture : IAsyncLifetime
         HandleCookies = false
     });
 
+    public WebApplicationFactory<Program> OpenDevelopmentHost() =>
+        host!.WithWebHostBuilder(builder => builder.UseEnvironment("Development"));
+
+    public WebSocketClient CreateWebSocketClient() => host!.Server.CreateWebSocketClient();
+
     public async Task InitializeAsync()
     {
         // CREATE fails on collision. Only a successful CREATE confers cleanup ownership.
@@ -110,6 +115,7 @@ public sealed class ClinicFixture : IAsyncLifetime
             {
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
+                    ["ClinicalDocuments:StoragePath"] = Path.Combine(Path.GetTempPath(), new SqlConnectionStringBuilder(connection).InitialCatalog, "clinical"),
                     ["ConnectionStrings:DefaultConnection"] = connection,
                     ["InitialManager:Enabled"] = "true",
                     ["InitialManager:Email"] = ManagerEmail,
@@ -118,7 +124,8 @@ public sealed class ClinicFixture : IAsyncLifetime
                     ["Jwt:Issuer"] = "arc01-host",
                     ["Jwt:Audience"] = "arc01-client",
                     ["Jwt:Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
-                    ["Otp:HashKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+                    ["Otp:HashKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+                    ["Notifications:PollSeconds"] = "300"
                 });
             });
             builder.ConfigureTestServices(services =>

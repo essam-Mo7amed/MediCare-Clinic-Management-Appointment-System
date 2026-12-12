@@ -33,19 +33,34 @@ namespace DepiProject.Controllers
         }
 
         [HttpGet("search")]
-        public async Task<IActionResult> SearchDoctors([FromQuery] string name, CancellationToken cancellationToken)
+        public async Task<IActionResult> SearchDoctors(
+            [FromQuery] string name,
+            CancellationToken cancellationToken
+        )
         {
             if (string.IsNullOrWhiteSpace(name))
                 return BadRequest("Please enter a doctor name to search.");
+
             return Ok(await _directory.ListAsync(new DoctorFilter(Name: name), cancellationToken));
         }
 
         [HttpGet("by-specialization/{specializationId}")]
-        public async Task<IActionResult> GetDoctorsBySpecialization(int specializationId, CancellationToken cancellationToken) =>
-            Ok(await _directory.ListAsync(new DoctorFilter(SpecializationId: specializationId), cancellationToken));
+        public async Task<IActionResult> GetDoctorsBySpecialization(
+            int specializationId,
+            CancellationToken cancellationToken
+        ) =>
+            Ok(
+                await _directory.ListAsync(
+                    new DoctorFilter(SpecializationId: specializationId),
+                    cancellationToken
+                )
+            );
 
         [HttpGet("by-city")]
-        public async Task<IActionResult> GetDoctorsByCity([FromQuery] string city, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetDoctorsByCity(
+            [FromQuery] string city,
+            CancellationToken cancellationToken
+        )
         {
             if (string.IsNullOrWhiteSpace(city))
                 return BadRequest("Please enter a city.");
@@ -54,22 +69,28 @@ namespace DepiProject.Controllers
 
         [HttpGet("available")]
         public async Task<IActionResult> GetAvailableDoctors(
-            [FromQuery] DateTime date, [FromQuery] TimeSpan startTime, [FromQuery] TimeSpan endTime,
-            CancellationToken cancellationToken, [FromQuery] int typeId = 1)
+            [FromQuery] DateTime date,
+            [FromQuery] TimeSpan startTime,
+            [FromQuery] TimeSpan endTime,
+            CancellationToken cancellationToken,
+            [FromQuery] int typeId = 1
+        )
         {
-            var result = await _directory.AvailableAsync(new DirectoryTimeRange(date, startTime, endTime, typeId), cancellationToken);
+            var result = await _directory.AvailableAsync(
+                new DirectoryTimeRange(date, startTime, endTime, typeId),
+                cancellationToken
+            );
+
             return result.Error == null ? Ok(result.Doctors) : BadRequest(result.Error);
         }
 
         // PUT: api/Doctors/9
         [HttpPut("{id}")]
         [Authorize(Roles = "Manager")]
-        public async Task<IActionResult> UpdateDoctor(
-            int id,
-            UpdateDoctorRequest request)
+        public async Task<IActionResult> UpdateDoctor(int id, UpdateDoctorRequest request)
         {
-            var doctor = await _context.Doctors
-                .Include(d => d.User)
+            var doctor = await _context
+                .Doctors.Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.DoctorId == id);
 
             if (doctor == null)
@@ -77,10 +98,9 @@ namespace DepiProject.Controllers
                 return NotFound("Doctor not found.");
             }
 
-            var specializationExists = await _context.Specializations
-                .AnyAsync(s =>
-                    s.SpecializationId == request.SpecializationId &&
-                    s.IsActive);
+            var specializationExists = await _context.Specializations.AnyAsync(s =>
+                s.SpecializationId == request.SpecializationId && s.IsActive
+            );
 
             if (!specializationExists)
             {
@@ -98,13 +118,14 @@ namespace DepiProject.Controllers
 
             return Ok("Doctor updated successfully.");
         }
+
         // PUT: api/Doctors/9/deactivate
         [HttpPut("{id}/deactivate")]
         [Authorize(Roles = "Manager")]
         public async Task<IActionResult> DeactivateDoctor(int id)
         {
-            var doctor = await _context.Doctors
-                .Include(d => d.User)
+            var doctor = await _context
+                .Doctors.Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.DoctorId == id);
 
             if (doctor == null)

@@ -26,7 +26,7 @@ export function errorMessage(status, payload) {
   );
 }
 
-export async function api(path, { method = 'GET', body, token, onUnauthorized, signal } = {}) {
+export async function api(path, { method = 'GET', body, token, onUnauthorized, signal, download = false } = {}) {
   let response;
   try {
     response = await fetch(base + path, {
@@ -35,16 +35,17 @@ export async function api(path, { method = 'GET', body, token, onUnauthorized, s
       credentials: 'omit',
       headers: {
         Accept: 'application/json',
-        ...(body && { 'Content-Type': 'application/json' }),
+        ...(body && !(body instanceof FormData) && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: 'Bearer ' + token }),
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new Error('Cannot reach the clinic. Check your connection and try again.');
   }
   if (token && response.status === 401) onUnauthorized?.(token);
+  if (response.ok && download) return response.blob();
   const raw = await response.text();
   const contentType = response.headers.get('content-type') || '';
   let data = contentType.includes('html') ? null : raw;

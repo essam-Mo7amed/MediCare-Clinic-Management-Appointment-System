@@ -1,6 +1,39 @@
 # MediCare Multi-Agent Handover
 
-## Current handover · OPS-02 MVP
+## Latest verified state · FINAL-01 MVP Integration Audit (11 December 2026)
+
+- **Branch & HEAD:** `development` at `bf5dc00` (working tree includes full audited MVP across Phases 1–4 + FINAL-01 integration fixes)
+- **Preserved checkpoints:** `refs/checkpoints/bkg01-01f3fccb77`, `refs/checkpoints/bkg02-8ab7834757`, `refs/checkpoints/ops01-48689b8695`, `refs/checkpoints/ops02-mvp`, `refs/checkpoints/pre-cln-mvp`, `refs/checkpoints/cln-mvp` (`d21794d1ff324d5eae67d2d6a23631c002c64e65`), `refs/checkpoints/fin-adm-mvp`, `refs/checkpoints/msg-ai-mvp`, and **`refs/checkpoints/final-integration`** (latest verified tree; see `git rev-parse refs/checkpoints/final-integration`)
+- **Active / completed milestone:** `FINAL-01` — MVP Integration Audit & Completion (**Verified & Complete**). Ready for **owner manual acceptance testing** (see [MANUAL_ACCEPTANCE_GUIDE.md](MANUAL_ACCEPTANCE_GUIDE.md)) and subsequent **focused P2/P3 UI refinement / `REL-01`**.
+- **FINAL-01 audit fixes:**
+  1. `AssistantContracts.cs`: isolated caller-specific `ownUpcomingSummary` inside `LocalClinicData` so external AI providers receive only non-personal directory/policy metadata.
+  2. `AccountProfile.jsx`, `Shell.jsx`, `roles.js`: replaced Patient `profile` / `access` placeholder text with live `AccountProfile` metrics (`/appointments/mine`, `/finance/mine`, `/clinical/patients/me/records`, unread count), case-insensitive `'patient'` role matching, and consolidated redundant `access` link.
+  3. Added disabled-adapter zero-HTTP checks & SignalR disabled-account revocation (`SessionValidation` HTTP + WebSocket 401) in `NotificationAndAssistantTests.cs`.
+- **Current migration:** `20261211113824_NotificationsAndDelivery` (15 total EF Core migrations; zero pending model changes).
+- **Latest verification:** Release build `0` warnings/`0` errors; **134 automated tests passing** (`59` SQL integration + `35` backend unit + `40` frontend Vitest); ESLint & Vite production build (`2,044` modules) clean; EF model drift clean; Chrome Browser-to-SQL acceptance (`AccountProfile`, live SignalR, `SafetyGuard`, cross-patient `404`) passed; `MediCare_ManualDev` untouched.
+- **External service limitation:** SendGrid, Twilio, and OpenAI adapters default to disabled (`Skipped` / `FaqFallback`) without User Secrets; contract-verified against fake HTTP handlers only. See [MANUAL_ACCEPTANCE_GUIDE.md](MANUAL_ACCEPTANCE_GUIDE.md#6-external-provider-readiness--live-smoke-configuration) for live smoke keys.
+- **Next agent instructions:** Read `AGENTS.md`, this file, and `UI_BACKLOG.md`. Protect `MediCare_ManualDev`. Do NOT begin `REL-01` UI redesign, Azure deployment, or CI/CD without explicit project-owner authorization.
+
+## Previous verified state · MSG-01 + AI-01 MVP (11 December 2026)
+
+## Previous verified state · FIN-01 + ADM-01 MVP (11 December 2026)
+
+## CLN-01 / CLN-02 academic MVP · 11 December 2026
+
+The owner approved selective integration of Ahmed-Hegazy101’s clinical module. Start with the clinical entry at the end of PROGRESS for verification, checkpoint refs and scope. The older OPS handovers below describe earlier checkpoints.
+
+**Swagger route-conflict fix verified:** Replaced the conflicting `DeskController.Attendance` / `DeskController.Consult` `{actionName}` regex routes in `DepiProject/Controllers/DeskController.cs` with five explicit routes (`check-in`, `no-show`, `arrived-not-seen`, `start`, `complete`), preserving all public `/api/desk/visits/{reference}/*` URLs, role checks, validation, locking and versioning. Verified after the fix: Release build (0 warnings, 0 errors), focused `DeskOperationsTests` (6/6 including `SwaggerGeneratesDocumentAndUiWithAllDeskRoutes`), full backend suite (53 SQL integration + 16 unit tests), live Development `GET /swagger/v1/swagger.json` and `GET /swagger/index.html` (HTTP 200), and `MediCare_ManualDev` untouched. Preserved local checkpoint: `refs/checkpoints/cln-mvp`.
+
+1. Reception registers or selects the patient, books and checks in the visit. In Doctor → Consultations, start the assigned visit and choose **Open clinical record**.
+2. Record symptoms, diagnosis, treatment plan, internal notes, allergy status and medical history. Set a follow-up deadline if appropriate. Save the draft, prepare medications and upload any private attachment.
+3. Complete the visit through the existing desk action. Finalize and release the record, then release any finalized prescription and selected attachments. A replacement prescription becomes current only when the doctor releases it.
+4. A linked patient uses **My records** for released content, version-labeled printing and authenticated downloads. Clinic-only patients have no portal login. Reception and management use operational screens.
+5. Follow-up booking uses the normal directory, type, slot and consent flow. A released recommendation must cover the patient, doctor and selected instant. See BUSINESS_RULES for cancellation and rescheduling.
+6. For storage recovery use the offline SQL inventory and quarantine procedure in ARCHITECTURE. Keep each environment’s clinical storage private and separate. Production scanning, retention, coordinated backups and the outstanding academic decisions remain open.
+
+Preserve the actual development working tree and existing checkpoint refs. FIN-01 and ADM-01 require fresh owner authorization.
+
+## Previous handover · OPS-02 MVP
 
 The owner authorized Phase 1 of the revised academic MVP roadmap. The OPS-01 handover below is historical and accepted. Owner manual verification covered cancellation, rescheduling, history and staff appointment lists. OPS-01 personal testing began and the full developer walkthrough is deferred. The Manager can provision a Receptionist in authorized Swagger while UI-FIX-01 awaits final integration.
 

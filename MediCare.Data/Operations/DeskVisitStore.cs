@@ -40,11 +40,7 @@ public sealed class DeskVisitStore(DepiDbContext db) : IDeskVisitStore
             .AsNoTracking()
             .Include(booking => booking.Appointment)
             .SingleAsync(booking => booking.Reference == reference, cancellationToken);
-        return new(
-            record.AppointmentId,
-            record.TypeId,
-            BookingStore.ReceiptOf(record)
-        );
+        return new(record.AppointmentId, record.TypeId, BookingStore.ReceiptOf(record));
     }
 
     public Task<List<DeskVisit>> Day(
@@ -68,9 +64,7 @@ public sealed class DeskVisitStore(DepiDbContext db) : IDeskVisitStore
                 )
             );
         if (waiting)
-            query = query.Where(record =>
-                record.Appointment.Status == AppointmentStatus.CheckedIn
-            );
+            query = query.Where(record => record.Appointment.Status == AppointmentStatus.CheckedIn);
 
         return query
             .OrderBy(record => record.Appointment.StartUtc)
@@ -85,21 +79,15 @@ public sealed class DeskVisitStore(DepiDbContext db) : IDeskVisitStore
                 record.Appointment.Status.ToString(),
                 record.Version,
                 events
-                    .Where(e =>
-                        e.AppointmentId == record.AppointmentId && e.Kind == "CheckedIn"
-                    )
+                    .Where(e => e.AppointmentId == record.AppointmentId && e.Kind == "CheckedIn")
                     .Select(e => (DateTimeOffset?)e.CreatedUtc)
                     .FirstOrDefault(),
                 events
-                    .Where(e =>
-                        e.AppointmentId == record.AppointmentId && e.Kind == "InProgress"
-                    )
+                    .Where(e => e.AppointmentId == record.AppointmentId && e.Kind == "InProgress")
                     .Select(e => (DateTimeOffset?)e.CreatedUtc)
                     .FirstOrDefault(),
                 events
-                    .Where(e =>
-                        e.AppointmentId == record.AppointmentId && e.Kind == "Completed"
-                    )
+                    .Where(e => e.AppointmentId == record.AppointmentId && e.Kind == "Completed")
                     .Select(e => (DateTimeOffset?)e.CreatedUtc)
                     .FirstOrDefault()
             ))

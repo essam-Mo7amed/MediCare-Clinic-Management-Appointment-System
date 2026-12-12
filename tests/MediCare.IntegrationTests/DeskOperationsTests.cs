@@ -13,41 +13,6 @@ public sealed class DeskOperationsTests(ClinicFixture fixture)
     : BookingTestBase(fixture),
         IClassFixture<ClinicFixture>
 {
-    private const string Profiles = "/api/desk/patients";
-
-    private async Task<HttpClient> Desk()
-    {
-        using var manager = clinic.OpenClient();
-        await Login(manager, ClinicFixture.ManagerEmail);
-        var email = Guid.NewGuid().ToString("N") + "@desk.invalid";
-        (
-            await manager.PostAsJsonAsync(
-                "/api/Manager/create-receptionist",
-                new
-                {
-                    email,
-                    fullName = "Desk staff",
-                    clinic.Password,
-                }
-            )
-        ).EnsureSuccessStatusCode();
-        var desk = clinic.OpenClient();
-        await Login(desk, email);
-        return desk;
-    }
-
-    private static Task<HttpResponseMessage> Act(
-        HttpClient client,
-        Receipt r,
-        string operation,
-        int version,
-        string? reason = null
-    ) =>
-        client.PostAsJsonAsync(
-            $"/api/desk/visits/{r.Reference}/{operation}",
-            new AttendanceInput(version, reason)
-        );
-
     [Fact]
     public async Task AssistedProfilesAreSeparateAndReplayPreservesConsentAndActor()
     {
@@ -304,5 +269,43 @@ public sealed class DeskOperationsTests(ClinicFixture fixture)
             .SingleAsync(b => b.IdempotencyKey == first.IdempotencyKey);
         Assert.Equal(saved.Reference, record.Reference);
         Assert.Equal(saved.PatientId, record.Appointment.PatientId);
+    }
+
+    [Fact]
+    public async Task SwaggerGeneratesDocumentAndUiWithAllDeskRoutes()
+    {
+        using var devHost = clinic.OpenDevelopmentHost();
+        using var client = devHost.CreateClient();
+        using var docResponse = await client.GetAsync("/swagger/v1/swagger.json");
+        Assert.Equal(HttpStatusCode.OK, docResponse.StatusCode);
+        var doc = await docResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var paths = doc.GetProperty("paths");
+        Assert.True(paths.GetProperty("/api/desk/patients").TryGetProperty("get", out _));
+        Assert.True(paths.GetProperty("/api/desk/patients").TryGetProperty("post", out _));
+        Assert.True(paths.GetProperty("/api/desk/visits").TryGetProperty("get", out _));
+        Assert.True(paths.GetProperty("/api/finance/charges").TryGetProperty("get", out _));
+        Assert.True(paths.GetProperty("/api/Manager/dashboard").TryGetProperty("get", out _));
+        Assert.True(paths.GetProperty("/api/Manager/users").TryGetProperty("get", out _));
+        Assert.True(paths.GetProperty("/api/notifications").TryGetProperty("get", out _));
+        Assert.True(paths.GetProperty("/api/notifications/read-all").TryGetProperty("post", out _));
+        Assert.True(paths.GetProperty("/api/assistant/ask").TryGetProperty("post", out _));
+        foreach (
+            var path in new[]
+            {
+                "/api/desk/patients/{id}/bookings",
+                "/api/desk/visits/{reference}/check-in",
+                "/api/desk/visits/{reference}/no-show",
+                "/api/desk/visits/{reference}/arrived-not-seen",
+                "/api/desk/visits/{reference}/start",
+                "/api/desk/visits/{reference}/complete",
+            }
+        )
+        {
+            Assert.True(paths.TryGetProperty(path, out var item), $"Missing OpenAPI path: {path}");
+            Assert.True(item.TryGetProperty("post", out _), $"Missing POST on {path}");
+        }
+        using var uiResponse = await client.GetAsync("/swagger/index.html");
+        Assert.Equal(HttpStatusCode.OK, uiResponse.StatusCode);
+        Assert.Contains("Swagger UI", await uiResponse.Content.ReadAsStringAsync());
     }
 }

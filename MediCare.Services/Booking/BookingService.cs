@@ -43,7 +43,8 @@ public sealed record BookingDraft(
     string Fingerprint,
     string TermsVersion,
     string? Notes,
-    DateTimeOffset CreatedUtc
+    DateTimeOffset CreatedUtc,
+    int? RecommendationRecordId = null
 );
 
 public sealed class BookingError(int status, string message) : Exception(message)
@@ -69,23 +70,13 @@ public interface IBookingStore
 
 public interface IFollowUpEligibility
 {
-    Task<bool> HasRecommendation(
+    Task<bool> CoversReservation(int appointmentId, DateTimeOffset start, CancellationToken ct);
+    Task<int?> AvailableRecommendation(
         int patientId,
         int doctorId,
         DateTimeOffset start,
         CancellationToken ct
     );
-}
-
-// CLN-01 owns recommendation persistence. Until then no recommendation can be proven.
-public sealed class FollowUpEligibility : IFollowUpEligibility
-{
-    public Task<bool> HasRecommendation(
-        int patientId,
-        int doctorId,
-        DateTimeOffset start,
-        CancellationToken ct
-    ) => Task.FromResult(false);
 }
 
 public static class AppointmentFactory
@@ -172,7 +163,12 @@ public sealed class BookingService(
     TimeProvider clock
 )
 {
-    public async Task<Receipt> Book(string actor, BookingRequest input, CancellationToken ct, int? assistedPatient = null)
+    public async Task<Receipt> Book(
+        string actor,
+        BookingRequest input,
+        CancellationToken ct,
+        int? assistedPatient = null
+    )
     {
         if (
             input.IdempotencyKey == Guid.Empty
@@ -202,19 +198,31 @@ public sealed class BookingService(
                 request.Notes,
             }
         );
-        if (assistedPatient.HasValue) fingerprint = AppointmentFactory.Hash(new { assistedPatient, fingerprint });
+        if (assistedPatient.HasValue)
+            fingerprint = AppointmentFactory.Hash(new { assistedPatient, fingerprint });
         Receipt? result = null;
         await work.ExecuteInTransactionAsync(
             async token =>
             {
                 await schedules.LockDoctor(request.DoctorId, token);
-                var patient = assistedPatient ?? await bookings.ActivePatient(actor, token)
+
+                var patient =
+                    assistedPatient
+                    ?? await bookings.ActivePatient(actor, token)
                     ?? throw new BookingError(403, "An active patient profile is required.");
-                var patientKey = await bookings.PatientKey(patient, token)
+
+                var patientKey =
+                    await bookings.PatientKey(patient, token)
                     ?? throw new BookingError(409, "Patient profile is unavailable.");
+
                 if (assistedPatient.HasValue)
-                    await bookings.LockPatient($"staff-booking/{actor}/{request.IdempotencyKey}", token);
+                    await bookings.LockPatient(
+                        $"staff-booking/{actor}/{request.IdempotencyKey}",
+                        token
+                    );
+
                 await bookings.LockPatient(patientKey, token);
+
                 if (await bookings.Previous(actor, request.IdempotencyKey, token) is { } previous)
                 {
                     if (previous.Fingerprint != fingerprint)
@@ -225,6 +233,7 @@ public sealed class BookingService(
                     result = previous.Receipt;
                     return;
                 }
+
                 result = await CreateLocked(
                     actor,
                     patient,
@@ -278,9 +287,9 @@ public sealed class BookingService(
             ?? throw new BookingError(409, "The selected time is unavailable.");
         if (await bookings.Overlaps(patient, slot, token))
             throw new BookingError(409, "This time overlaps an existing patient appointment.");
-        var eligible =
-            term.TypeId == 2
-            && await eligibility.HasRecommendation(patient, request.DoctorId, slot.StartUtc, token);
+        var recommendation = term.TypeId == 2
+            ? await eligibility.AvailableRecommendation(patient, request.DoctorId, slot.StartUtc, token)
+            : null;
         var draft = AppointmentFactory.Create(
             patient,
             actor,
@@ -288,11 +297,11 @@ public sealed class BookingService(
             term,
             policy,
             slot,
-            eligible,
+            recommendation.HasValue,
             fingerprint,
             clock.GetUtcNow()
         );
-        bookings.Add(draft, eventKind);
+        bookings.Add(draft with { RecommendationRecordId = recommendation }, eventKind);
         return draft.Receipt;
     }
 }

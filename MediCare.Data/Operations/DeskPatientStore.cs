@@ -18,8 +18,8 @@ public sealed class DeskPatientStore(DepiDbContext db, IUnitOfWork work, TimePro
             throw new BookingError(400, "Enter a name, phone or patient number.");
 
         int.TryParse(query, out int id);
-        return db.Patients
-            .Where(patient =>
+        return db
+            .Patients.Where(patient =>
                 patient.IsActive
                 && (
                     patient.PatientId == id
@@ -30,14 +30,12 @@ public sealed class DeskPatientStore(DepiDbContext db, IUnitOfWork work, TimePro
             .OrderBy(patient => patient.FullName)
             .ThenBy(patient => patient.PatientId)
             .Take(30)
-            .Select(patient =>
-                new DeskPatient(
-                    patient.PatientId,
-                    patient.FullName,
-                    patient.PhoneNumber,
-                    patient.Email
-                )
-            )
+            .Select(patient => new DeskPatient(
+                patient.PatientId,
+                patient.FullName,
+                patient.PhoneNumber,
+                patient.Email
+            ))
             .ToListAsync(cancellationToken);
     }
 

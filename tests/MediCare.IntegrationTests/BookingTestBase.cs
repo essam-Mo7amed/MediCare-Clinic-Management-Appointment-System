@@ -6,6 +6,7 @@ using System.Text.Json;
 using DepiProject.Model;
 using DepiProject.Model.Enums;
 using MediCare.Data.Booking;
+using MediCare.Services.Operations;
 using MediCare.Data.Scheduling;
 using MediCare.Services.Booking;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,41 @@ public abstract class BookingTestBase(ClinicFixture fixture)
         DateTime.UtcNow.Date.AddDays(7),
         DateTimeKind.Unspecified
     );
+
+    protected const string Profiles = "/api/desk/patients";
+
+    protected async Task<HttpClient> Desk()
+    {
+        using var manager = clinic.OpenClient();
+        await Login(manager, ClinicFixture.ManagerEmail);
+        var email = Guid.NewGuid().ToString("N") + "@desk.invalid";
+        (
+            await manager.PostAsJsonAsync(
+                "/api/Manager/create-receptionist",
+                new
+                {
+                    email,
+                    fullName = "Desk staff",
+                    clinic.Password,
+                }
+            )
+        ).EnsureSuccessStatusCode();
+        var desk = clinic.OpenClient();
+        await Login(desk, email);
+        return desk;
+    }
+
+    protected static Task<HttpResponseMessage> Act(
+        HttpClient client,
+        Receipt r,
+        string operation,
+        int version,
+        string? reason = null
+    ) =>
+        client.PostAsJsonAsync(
+            $"/api/desk/visits/{r.Reference}/{operation}",
+            new AttendanceInput(version, reason)
+        );
 
     protected async Task Login(HttpClient client, string email)
     {

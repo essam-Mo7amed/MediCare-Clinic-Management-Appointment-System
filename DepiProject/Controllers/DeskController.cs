@@ -12,21 +12,9 @@ public sealed class DeskController(
     ClinicDayService clinicDay,
     AttendanceService attendance,
     BookingService booking
-)
-    : ControllerBase
+) : ControllerBase
 {
     private string Actor => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-
-    private static AttendanceAction ParseAction(string actionName) =>
-        actionName switch
-        {
-            "check-in" => AttendanceAction.CheckIn,
-            "no-show" => AttendanceAction.NoShow,
-            "arrived-not-seen" => AttendanceAction.ArrivedNotSeen,
-            "start" => AttendanceAction.Start,
-            "complete" => AttendanceAction.Complete,
-            _ => throw new BookingError(404, "Visit action not found."),
-        };
 
     private async Task<IActionResult> Run<T>(Func<Task<T>> action)
     {
@@ -39,6 +27,13 @@ public sealed class DeskController(
             return StatusCode(e.Status, new { message = e.Message });
         }
     }
+
+    private Task<IActionResult> Transition(
+        Guid reference,
+        AttendanceAction action,
+        AttendanceInput input,
+        CancellationToken ct
+    ) => Run(() => attendance.Transition(reference, Actor, action, input, ct));
 
     [HttpGet("patients"), Authorize(Roles = "Receptionist")]
     public Task<IActionResult> Search([FromQuery] string q, CancellationToken ct) =>
@@ -56,27 +51,35 @@ public sealed class DeskController(
     public Task<IActionResult> Visits(DateOnly? date, bool waiting, CancellationToken ct) =>
         Run(() => clinicDay.GetDay(date, User.IsInRole("Doctor") ? Actor : null, waiting, ct));
 
-    [
-        HttpPost(
-            "visits/{reference:guid}/{actionName:regex(^(check-in|no-show|arrived-not-seen)$)}"
-        ),
-        Authorize(Roles = "Receptionist")
-    ]
-    public Task<IActionResult> Attendance(
+    [HttpPost("visits/{reference:guid}/check-in"), Authorize(Roles = "Receptionist")]
+    public Task<IActionResult> CheckIn(
         Guid reference,
-        string actionName,
         AttendanceInput input,
         CancellationToken ct
-    ) => Run(() => attendance.Transition(reference, Actor, ParseAction(actionName), input, ct));
+    ) => Transition(reference, AttendanceAction.CheckIn, input, ct);
 
-    [
-        HttpPost("visits/{reference:guid}/{actionName:regex(^(start|complete)$)}"),
-        Authorize(Roles = "Doctor")
-    ]
-    public Task<IActionResult> Consult(
+    [HttpPost("visits/{reference:guid}/no-show"), Authorize(Roles = "Receptionist")]
+    public Task<IActionResult> NoShow(
         Guid reference,
-        string actionName,
         AttendanceInput input,
         CancellationToken ct
-    ) => Run(() => attendance.Transition(reference, Actor, ParseAction(actionName), input, ct));
+    ) => Transition(reference, AttendanceAction.NoShow, input, ct);
+
+    [HttpPost("visits/{reference:guid}/arrived-not-seen"), Authorize(Roles = "Receptionist")]
+    public Task<IActionResult> ArrivedNotSeen(
+        Guid reference,
+        AttendanceInput input,
+        CancellationToken ct
+    ) => Transition(reference, AttendanceAction.ArrivedNotSeen, input, ct);
+
+    [HttpPost("visits/{reference:guid}/start"), Authorize(Roles = "Doctor")]
+    public Task<IActionResult> Start(Guid reference, AttendanceInput input, CancellationToken ct) =>
+        Transition(reference, AttendanceAction.Start, input, ct);
+
+    [HttpPost("visits/{reference:guid}/complete"), Authorize(Roles = "Doctor")]
+    public Task<IActionResult> Complete(
+        Guid reference,
+        AttendanceInput input,
+        CancellationToken ct
+    ) => Transition(reference, AttendanceAction.Complete, input, ct);
 }

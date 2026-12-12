@@ -1,4 +1,3 @@
-export { default as AboutDialog } from './AboutDialog.jsx';
 export { default as BottomNav } from './BottomNav.jsx';
 export { default as Brand } from './Brand.jsx';
 export { default as Shell } from './Shell.jsx';

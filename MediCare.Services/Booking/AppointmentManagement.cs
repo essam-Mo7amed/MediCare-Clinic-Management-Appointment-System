@@ -100,6 +100,7 @@ public interface IAppointmentStore
 }
 
 public sealed class AppointmentManagement(
+    IFollowUpEligibility eligibility,
     IAppointmentStore store,
     IBookingStore bookings,
     IScheduleRepository schedules,
@@ -235,6 +236,8 @@ public sealed class AppointmentManagement(
                 Slot? slot = null;
                 if (move)
                 {
+                    if (b.TypeId == 2 && !await eligibility.CoversReservation(b.Id, request.StartUtc!.Value, token))
+                        throw new BookingError(409, "The recommendation does not cover the replacement time.");
                     var (term, policy) = await Terms(b, token);
                     if (request.TermsVersion != AppointmentFactory.Version(term, policy))
                         throw new BookingError(
