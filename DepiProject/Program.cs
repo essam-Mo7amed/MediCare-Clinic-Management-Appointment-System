@@ -4,7 +4,10 @@ using System.Threading.RateLimiting;
 using DepiProject.Data;
 using DepiProject.Model;
 using DepiProject.Services;
+using MediCare.Data.Booking;
+using MediCare.Data.Clinical;
 using MediCare.Data.Directory;
+using MediCare.Data.Operations;
 using MediCare.Data.Persistence;
 using MediCare.Data.Security;
 using MediCare.Services.Directory;
@@ -24,34 +27,36 @@ namespace DepiProject
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Controllers
-            builder
-                .Services.AddControllers()
+            builder.Services
+                .AddControllers()
                 .AddJsonOptions(options =>
                 {
-                    options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+                    options.JsonSerializerOptions.ReferenceHandler =
+                        ReferenceHandler.IgnoreCycles;
                 });
 
             builder.Services.AddEndpointsApiExplorer();
 
-            // Database
-            builder.Services.AddDbContext<DepiDbContext>(options =>
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
-            );
+            // CORS for local development only.
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("LocalSwagger", policy =>
+                {
+                    policy
+                        .WithOrigins(
+                            "https://localhost:7214",
+                            "http://localhost:5001"
+                        )
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
 
-            // Swagger + JWT Bearer
-            /* builder.Services.AddSwaggerGen(c =>
-             {
-                 c.AddSecurityDefinition("Bearer",
-                     new Microsoft.OpenApi.Models.OpenApiSecurityScheme
-                     {
-                         Name = "Authorization",
-                         Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
-                         Scheme = "Bearer",
-                         BearerFormat = "JWT",
-                         In = Microsoft.OpenApi.Models.ParameterLocation.Header,
-                         Description = "JWT Authorization header using the Bearer scheme."
-                     });*/
+            builder.Services.AddDbContext<DepiDbContext>(options =>
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("DefaultConnection")
+                )
+            );
 
             builder.Services.AddSwaggerGen(options =>
             {
@@ -74,11 +79,13 @@ namespace DepiProject
                         {
                             new Microsoft.OpenApi.Models.OpenApiSecurityScheme
                             {
-                                Reference = new Microsoft.OpenApi.Models.OpenApiReference
-                                {
-                                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
-                                    Id = "Bearer",
-                                },
+                                Reference =
+                                    new Microsoft.OpenApi.Models.OpenApiReference
+                                    {
+                                        Type =
+                                            Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                                        Id = "Bearer",
+                                    },
                             },
                             Array.Empty<string>()
                         },
@@ -86,29 +93,27 @@ namespace DepiProject
                 );
             });
 
-            // Identity
-            //   builder.Services.AddIdentity<User, IdentityRole>()
-            //     .AddEntityFrameworkStores<DepiDbContext>();
-            builder
-                .Services.AddIdentity<User, IdentityRole>(options =>
+            builder.Services
+                .AddIdentity<User, IdentityRole>(options =>
                 {
                     options.Lockout.MaxFailedAccessAttempts = 5;
-                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                    options.Lockout.DefaultLockoutTimeSpan =
+                        TimeSpan.FromMinutes(5);
                     options.User.RequireUniqueEmail = true;
                     options.SignIn.RequireConfirmedEmail = false;
                 })
                 .AddEntityFrameworkStores<DepiDbContext>()
                 .AddDefaultTokenProviders();
 
-            // JWT Authentication
-            builder
-                .Services.AddAuthentication(options =>
+            builder.Services
+                .AddAuthentication(options =>
                 {
-                    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-
-                    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-
-                    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+                    options.DefaultAuthenticateScheme =
+                        JwtBearerDefaults.AuthenticationScheme;
+                    options.DefaultChallengeScheme =
+                        JwtBearerDefaults.AuthenticationScheme;
+                    options.DefaultScheme =
+                        JwtBearerDefaults.AuthenticationScheme;
                 })
                 .AddJwtBearer(options =>
                 {
@@ -119,21 +124,21 @@ namespace DepiProject
                     options.SaveToken = true;
                     options.RequireHttpsMetadata = false;
 
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = true,
-                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-
-                        ValidateAudience = true,
-                        ValidAudience = builder.Configuration["Jwt:Audience"],
-
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
-                        ),
-
-                        ValidateLifetime = true,
-                    };
+                    options.TokenValidationParameters =
+                        new TokenValidationParameters
+                        {
+                            ValidateIssuer = true,
+                            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                            ValidateAudience = true,
+                            ValidAudience = builder.Configuration["Jwt:Audience"],
+                            ValidateIssuerSigningKey = true,
+                            IssuerSigningKey = new SymmetricSecurityKey(
+                                Encoding.UTF8.GetBytes(
+                                    builder.Configuration["Jwt:Key"]!
+                                )
+                            ),
+                            ValidateLifetime = true,
+                        };
                 });
 
             builder.Services.Configure<EmailSettings>(
@@ -144,18 +149,27 @@ namespace DepiProject
             {
                 options.OnRejected = async (context, token) =>
                 {
-                    context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                    context.HttpContext.Response.StatusCode =
+                        StatusCodes.Status429TooManyRequests;
+
                     await context.HttpContext.Response.WriteAsJsonAsync(
                         new { Message = "Too many attempts. Try again later." },
                         token
                     );
                 };
-                foreach (var (policy, limit) in new[] { ("login", 40), ("recovery", 30) })
+
+                foreach (var (policy, limit) in new[]
+                {
+                    ("login", 40),
+                    ("recovery", 30),
+                })
+                {
                     options.AddPolicy(
                         policy,
                         http =>
                             RateLimitPartition.GetFixedWindowLimiter(
-                                http.Connection.RemoteIpAddress?.ToString() ?? "local",
+                                http.Connection.RemoteIpAddress?.ToString()
+                                    ?? "local",
                                 _ => new FixedWindowRateLimiterOptions
                                 {
                                     PermitLimit = limit,
@@ -163,19 +177,30 @@ namespace DepiProject
                                 }
                             )
                     );
+                }
             });
-            builder.Services.AddSingleton(sp => new RecoveryCredentials(
-                sp.GetRequiredService<IConfiguration>()["Otp:HashKey"]
-                    ?? throw new InvalidOperationException("Recovery key is missing.")
-            ));
+
+            builder.Services.AddSingleton(sp =>
+                new RecoveryCredentials(
+                    sp.GetRequiredService<IConfiguration>()["Otp:HashKey"]
+                        ?? throw new InvalidOperationException(
+                            "Recovery key is missing."
+                        )
+                )
+            );
+
             builder.Services.AddScoped<IPasswordRecovery, PasswordRecovery>();
             builder.Services.AddScoped<IRecoveryDelivery, RecoveryDelivery>();
             builder.Services.AddSingleton(TimeProvider.System);
+
             builder.Services.AddScoped<
                 MediCare.Services.Scheduling.IScheduleRepository,
                 MediCare.Data.Scheduling.ScheduleRepository
             >();
-            builder.Services.AddScoped<MediCare.Services.Scheduling.SchedulingService>();
+            builder.Services.AddScoped<
+                MediCare.Services.Scheduling.SchedulingService
+            >();
+
             builder.Services.AddScoped<
                 MediCare.Services.Booking.IBookingStore,
                 MediCare.Data.Booking.BookingStore
@@ -185,9 +210,18 @@ namespace DepiProject
                 MediCare.Services.Booking.FollowUpEligibility
             >();
             builder.Services.AddScoped<MediCare.Services.Booking.BookingService>();
-            builder.Services.AddScoped<MediCare.Services.Booking.IAppointmentStore, MediCare.Data.Booking.AppointmentStore>();
-            builder.Services.AddScoped<MediCare.Services.Booking.AppointmentManagement>();
-            builder.Services.AddScoped<MediCare.Services.Operations.ILeaveStore, MediCare.Data.Operations.LeaveStore>();
+            builder.Services.AddScoped<
+                MediCare.Services.Booking.IAppointmentStore,
+                MediCare.Data.Booking.AppointmentStore
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Booking.AppointmentManagement
+            >();
+
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.ILeaveStore,
+                MediCare.Data.Operations.LeaveStore
+            >();
             builder.Services.AddScoped<
                 MediCare.Services.Operations.IDeskPatientStore,
                 MediCare.Data.Operations.DeskPatientStore
@@ -196,29 +230,46 @@ namespace DepiProject
                 MediCare.Services.Operations.IDeskVisitStore,
                 MediCare.Data.Operations.DeskVisitStore
             >();
-            builder.Services.AddScoped<MediCare.Services.Operations.ClinicPatientService>();
-            builder.Services.AddScoped<MediCare.Services.Operations.ClinicDayService>();
-            builder.Services.AddScoped<MediCare.Services.Operations.AttendanceService>();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.ClinicPatientService
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.ClinicDayService
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.AttendanceService
+            >();
+
             builder.Services.AddScoped<
                 MediCare.Services.Clinical.IClinicalStore,
                 MediCare.Data.Clinical.ClinicalStore
-                >();
-
-            builder.Services.AddScoped<MediCare.Services.Clinical.IClinicalFileStore>(_ =>
-                new MediCare.Data.Clinical.LocalClinicalFileStore(
-                    builder.Configuration["ClinicalDocuments:StoragePath"]
-                        ?? Path.Combine(
-                            builder.Environment.ContentRootPath,
-                            "App_Data",
-                            "ClinicalDocuments"
-                        )
-                )
+            >();
+            builder.Services.AddScoped<MediCare.Services.Clinical.IClinicalFileStore>(
+                _ =>
+                    new MediCare.Data.Clinical.LocalClinicalFileStore(
+                        builder.Configuration["ClinicalDocuments:StoragePath"]
+                            ?? Path.Combine(
+                                builder.Environment.ContentRootPath,
+                                "App_Data",
+                                "ClinicalDocuments"
+                            )
+                    )
             );
+            builder.Services.AddScoped<
+                MediCare.Services.Clinical.ClinicalService
+            >();
 
-            builder.Services.AddScoped<MediCare.Services.Clinical.ClinicalService>();
-            builder.Services.AddScoped<MediCare.Services.Operations.LeaveService>();
-            builder.Services.AddScoped<MediCare.Services.Operations.IContactStore, MediCare.Data.Operations.ContactStore>();
-            builder.Services.AddScoped<MediCare.Services.Operations.ContactService>();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.LeaveService
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.IContactStore,
+                MediCare.Data.Operations.ContactStore
+            >();
+            builder.Services.AddScoped<
+                MediCare.Services.Operations.ContactService
+            >();
+
             builder.Services.AddScoped<Controllers.ScheduleWriteFilter>();
             builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
             builder.Services.AddScoped<IDoctorDirectoryService, DoctorDirectoryService>();
@@ -227,14 +278,20 @@ namespace DepiProject
 
             var app = builder.Build();
 
-            // Create Roles
+            // Create roles if they do not already exist.
             using (var scope = app.Services.CreateScope())
             {
                 var roleManager = scope.ServiceProvider.GetRequiredService<
                     RoleManager<IdentityRole>
                 >();
 
-                string[] roles = { "Patient", "Doctor", "Receptionist", "Manager" };
+                string[] roles =
+                {
+                    "Patient",
+                    "Doctor",
+                    "Receptionist",
+                    "Manager",
+                };
 
                 foreach (var role in roles)
                 {
@@ -248,10 +305,12 @@ namespace DepiProject
             if (app.Configuration.GetValue<bool>("InitialManager:Enabled"))
             {
                 using var scope = app.Services.CreateScope();
-                await ManagerBootstrap.CreateInitialAsync(scope.ServiceProvider, app.Configuration);
+                await ManagerBootstrap.CreateInitialAsync(
+                    scope.ServiceProvider,
+                    app.Configuration
+                );
             }
 
-            // HTTP Request Pipeline
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -259,12 +318,11 @@ namespace DepiProject
             }
 
             app.UseHttpsRedirection();
-
             app.UseRouting();
+            app.UseCors("LocalSwagger");
             app.UseRateLimiter();
             app.UseAuthentication();
             app.UseAuthorization();
-
             app.MapControllers();
 
             app.Run();
