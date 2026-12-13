@@ -293,6 +293,8 @@ public sealed class DeskOperationsTests(ClinicFixture fixture)
             var path in new[]
             {
                 "/api/desk/patients/{id}/bookings",
+                "/api/desk/visits/{reference}/attendance/{actionName}",
+                "/api/desk/visits/{reference}/consultation/{actionName}",
                 "/api/desk/visits/{reference}/check-in",
                 "/api/desk/visits/{reference}/no-show",
                 "/api/desk/visits/{reference}/arrived-not-seen",
