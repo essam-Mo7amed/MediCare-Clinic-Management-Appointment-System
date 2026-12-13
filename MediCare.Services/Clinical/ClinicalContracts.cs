@@ -75,7 +75,9 @@ public sealed record PrescriptionVersionDto(
     DateTimeOffset CreatedUtc,
     DateTimeOffset? FinalizedUtc,
     DateTimeOffset? ReleasedUtc,
-    IReadOnlyList<PrescriptionItemDto> Items
+    IReadOnlyList<PrescriptionItemDto> Items,
+    string? PatientName = null,
+    string? DoctorName = null
 );
 
 public sealed record MedicalRecordDto(
@@ -108,6 +110,7 @@ public interface IClinicalStore
     Task<IReadOnlyList<MedicalRecord>> PatientPrescriptions(string actor, CancellationToken ct);
     Task<PrescriptionVersion?> DoctorPrescriptionVersion(int versionId, string actor, CancellationToken ct);
     Task<PrescriptionVersion?> PatientPrescriptionVersion(int versionId, string actor, CancellationToken ct);
+    Task<(string PatientName, string DoctorName)?> PrescriptionParties(int versionId, CancellationToken ct);
     Task<ClinicalDocument?> DoctorDocument(Guid id, string actor, CancellationToken ct);
     Task<ClinicalDocument?> PatientDocument(Guid id, string actor, CancellationToken ct);
     void Add(MedicalRecord record);

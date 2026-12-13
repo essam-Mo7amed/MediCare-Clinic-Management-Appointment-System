@@ -97,7 +97,31 @@ public sealed class ClinicalStore(DepiDbContext db) : IClinicalStore
         db.Set<ClinicalDocument>().Include(d => d.MedicalRecord)
             .SingleOrDefaultAsync(d => d.Id == id && db.Appointments.Any(a => a.AppointmentId == d.MedicalRecord.AppointmentId && a.PatientId == d.MedicalRecord.PatientId && a.DoctorId == d.MedicalRecord.DoctorId) && d.Status == "Released" && d.MedicalRecord.Status == "Released" &&
                 db.Patients.Any(p => p.PatientId == d.MedicalRecord.PatientId && p.UserId == actor && p.IsActive && p.User != null && p.User.IsActive), ct);
+    public async Task<(string PatientName, string DoctorName)?> PrescriptionParties(
+    int versionId,
+    CancellationToken ct)
+    {
+        var parties = await db.Set<PrescriptionVersion>()
+            .Where(v => v.Id == versionId)
+            .Select(v => new
+            {
+                PatientName = db.Patients
+                    .Where(p => p.PatientId == v.Prescription.MedicalRecord.PatientId)
+                    .Select(p => p.FullName)
+                    .FirstOrDefault(),
 
+                DoctorName = db.Doctors
+                    .Where(d => d.DoctorId == v.Prescription.MedicalRecord.DoctorId)
+                    .Select(d => d.DisplayName)
+                    .FirstOrDefault()
+            })
+            .SingleOrDefaultAsync(ct);
+
+        if (parties?.PatientName is null || parties.DoctorName is null)
+            return null;
+
+        return (parties.PatientName, parties.DoctorName);
+    }
     public void Add(MedicalRecord record) => db.Add(record);
     public void Add(ClinicalDocument document) => db.Add(document);
 

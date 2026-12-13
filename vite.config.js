@@ -7,6 +7,7 @@ const sourceDirectory = fileURLToPath(new URL('./src', import.meta.url));
 export default defineConfig({
   base: './',
   server: {
+watch: { ignored: ['**/.vs/**'] },
     proxy: {
       '/api': {
         target: process.env.MEDICARE_API_TARGET || 'http://localhost:5001',
