@@ -1,5 +1,6 @@
 using DepiProject.Data;
 using DepiProject.DTOs;
+using DepiProject.Model.Enums;
 using MediCare.Services.Directory;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,70 +14,151 @@ namespace DepiProject.Controllers
     {
         private readonly DepiDbContext _context;
 
-        private readonly IDoctorDirectoryService _directory;
-
-        public DoctorsController(DepiDbContext context, IDoctorDirectoryService directory)
+        public DoctorsController(DepiDbContext context)
         {
             _context = context;
-            _directory = directory;
         }
 
+        // GET: api/Doctors
         [HttpGet]
-        public async Task<IActionResult> GetApprovedDoctors(CancellationToken cancellationToken) =>
-            Ok(await _directory.ListAsync(new DoctorFilter(), cancellationToken));
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetDoctorById(int id, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetApprovedDoctors()
         {
-            var doctor = await _directory.FindAsync(id, cancellationToken);
-            return doctor == null ? NotFound("Doctor not found.") : Ok(doctor);
-        }
+            var doctors = await _context.Doctors
+                .Where(d =>
+                    d.ApprovalStatus == DoctorApprovalStatus.Approved &&
+                    d.IsActive &&
+                    d.User.IsActive &&
+                    d.Specialization.IsActive)
+                .Select(d => new DoctorListResponse
+                {
+                    DoctorId = d.DoctorId,
+                    DisplayName = d.DisplayName,
+                    SpecializationName = d.Specialization.Name,
+                    City = d.City,
+                    ProfileImageKey = d.ProfileImageKey
+                })
+                .ToListAsync();
 
+            return Ok(doctors);
+        }
+        // GET: api/Doctors/{id}
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetDoctorById(int id)
+        {
+            var doctor = await _context.Doctors
+                .Where(d =>
+                    d.DoctorId == id &&
+                    d.ApprovalStatus == DoctorApprovalStatus.Approved &&
+                    d.IsActive &&
+                    d.User.IsActive &&
+                    d.Specialization.IsActive)
+                .Select(d => new DoctorListResponse
+                {
+                    DoctorId = d.DoctorId,
+                    DisplayName = d.DisplayName,
+                    SpecializationName = d.Specialization.Name,
+                    City = d.City,
+                    ProfileImageKey = d.ProfileImageKey
+                })
+                .FirstOrDefaultAsync();
+
+            if (doctor == null)
+            {
+                return NotFound("Doctor not found.");
+            }
+
+            return Ok(doctor);
+        }
+        // GET: api/Doctors/search?name=Ahmed
         [HttpGet("search")]
-        public async Task<IActionResult> SearchDoctors(
-            [FromQuery] string name,
-            CancellationToken cancellationToken
-        )
+        public async Task<IActionResult> SearchDoctors([FromQuery] string name)
         {
             if (string.IsNullOrWhiteSpace(name))
+            {
                 return BadRequest("Please enter a doctor name to search.");
+            }
 
-            return Ok(await _directory.ListAsync(new DoctorFilter(Name: name), cancellationToken));
+            var doctors = await _context.Doctors
+                .Where(d =>
+                    d.ApprovalStatus == DoctorApprovalStatus.Approved &&
+                    d.IsActive &&
+                    d.User.IsActive &&
+                    d.Specialization.IsActive &&
+                    d.DisplayName.Contains(name.Trim()))
+                .Select(d => new DoctorListResponse
+                {
+                    DoctorId = d.DoctorId,
+                    DisplayName = d.DisplayName,
+                    SpecializationName = d.Specialization.Name,
+                    City = d.City,
+                    ProfileImageKey = d.ProfileImageKey
+                })
+                .ToListAsync();
+
+            return Ok(doctors);
         }
-
+        // GET: api/Doctors/by-specialization/{specializationId}
         [HttpGet("by-specialization/{specializationId}")]
-        public async Task<IActionResult> GetDoctorsBySpecialization(
-            int specializationId,
-            CancellationToken cancellationToken
-        ) =>
-            Ok(
-                await _directory.ListAsync(
-                    new DoctorFilter(SpecializationId: specializationId),
-                    cancellationToken
-                )
-            );
+        public async Task<IActionResult> GetDoctorsBySpecialization(int specializationId)
+        {
+            var doctors = await _context.Doctors
+                .Where(d =>
+                    d.SpecializationId == specializationId &&
+                    d.ApprovalStatus == DoctorApprovalStatus.Approved &&
+                    d.IsActive &&
+                    d.User.IsActive &&
+                    d.Specialization.IsActive)
+                .Select(d => new DoctorListResponse
+                {
+                    DoctorId = d.DoctorId,
+                    DisplayName = d.DisplayName,
+                    SpecializationName = d.Specialization.Name,
+                    City = d.City,
+                    ProfileImageKey = d.ProfileImageKey
+                })
+                .ToListAsync();
 
+            return Ok(doctors);
+        }
+        // GET: api/Doctors/by-city?city=Tanta
         [HttpGet("by-city")]
-        public async Task<IActionResult> GetDoctorsByCity(
-            [FromQuery] string city,
-            CancellationToken cancellationToken
-        )
+        public async Task<IActionResult> GetDoctorsByCity([FromQuery] string city)
         {
             if (string.IsNullOrWhiteSpace(city))
+            {
                 return BadRequest("Please enter a city.");
-            return Ok(await _directory.ListAsync(new DoctorFilter(City: city), cancellationToken));
-        }
+            }
 
+            var doctors = await _context.Doctors
+                .Where(d =>
+                    d.City.Contains(city.Trim()) &&
+                    d.ApprovalStatus == DoctorApprovalStatus.Approved &&
+                    d.IsActive &&
+                    d.User.IsActive &&
+                    d.Specialization.IsActive)
+                .Select(d => new DoctorListResponse
+                {
+                    DoctorId = d.DoctorId,
+                    DisplayName = d.DisplayName,
+                    SpecializationName = d.Specialization.Name,
+                    City = d.City,
+                    ProfileImageKey = d.ProfileImageKey
+                })
+                .ToListAsync();
+
+            return Ok(doctors);
+        }
         [HttpGet("available")]
         public async Task<IActionResult> GetAvailableDoctors(
             [FromQuery] DateTime date,
             [FromQuery] TimeSpan startTime,
             [FromQuery] TimeSpan endTime,
+            [FromServices] IDoctorDirectoryService directory,
             CancellationToken cancellationToken,
             [FromQuery] int typeId = 1
         )
         {
-            var result = await _directory.AvailableAsync(
+            var result = await directory.AvailableAsync(
                 new DirectoryTimeRange(date, startTime, endTime, typeId),
                 cancellationToken
             );
@@ -87,10 +169,12 @@ namespace DepiProject.Controllers
         // PUT: api/Doctors/9
         [HttpPut("{id}")]
         [Authorize(Roles = "Manager")]
-        public async Task<IActionResult> UpdateDoctor(int id, UpdateDoctorRequest request)
+        public async Task<IActionResult> UpdateDoctor(
+            int id,
+            UpdateDoctorRequest request)
         {
-            var doctor = await _context
-                .Doctors.Include(d => d.User)
+            var doctor = await _context.Doctors
+                .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.DoctorId == id);
 
             if (doctor == null)
@@ -98,9 +182,10 @@ namespace DepiProject.Controllers
                 return NotFound("Doctor not found.");
             }
 
-            var specializationExists = await _context.Specializations.AnyAsync(s =>
-                s.SpecializationId == request.SpecializationId && s.IsActive
-            );
+            var specializationExists = await _context.Specializations
+                .AnyAsync(s =>
+                    s.SpecializationId == request.SpecializationId &&
+                    s.IsActive);
 
             if (!specializationExists)
             {
@@ -118,14 +203,13 @@ namespace DepiProject.Controllers
 
             return Ok("Doctor updated successfully.");
         }
-
         // PUT: api/Doctors/9/deactivate
         [HttpPut("{id}/deactivate")]
         [Authorize(Roles = "Manager")]
         public async Task<IActionResult> DeactivateDoctor(int id)
         {
-            var doctor = await _context
-                .Doctors.Include(d => d.User)
+            var doctor = await _context.Doctors
+                .Include(d => d.User)
                 .FirstOrDefaultAsync(d => d.DoctorId == id);
 
             if (doctor == null)
@@ -135,7 +219,6 @@ namespace DepiProject.Controllers
 
             doctor.IsActive = false;
             doctor.User.IsActive = false;
-            doctor.User.SecurityStamp = Guid.NewGuid().ToString("N");
 
             await _context.SaveChangesAsync();
 

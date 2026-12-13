@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Bell, MessageSquare } from 'lucide-react';
+import { Dropdown } from 'react-bootstrap';
+import { Bell, MessageSquare, ChevronDown, UserRound } from 'lucide-react';
 import { findRole } from '@/app/roles.js';
 import ThemeToggle from './ThemeToggle.jsx';
 import { useAuth } from '@/app/AuthProvider.jsx';
@@ -40,20 +41,30 @@ export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssista
             <span>Assistant</span>
           </button>
         ) : null}
-        {session.roles
-          .filter((id) => id !== role.id)
-          .map((id) => {
-            const other = findRole(id);
-            return (
-              <Link
-                className={styles.roleToggle}
-                key={id}
-                to={'/workspace/' + id + '/' + other.firstPage}
+        <Dropdown align="end">
+          <Dropdown.Toggle
+            aria-label={`Switch role. Current role: ${role.label}`}
+            className={styles.roleToggle}
+            id="role-switcher"
+            variant="light"
+          >
+            <UserRound aria-hidden="true" size={17} />
+            <span>{role.label}</span>
+            <ChevronDown aria-hidden="true" size={15} />
+          </Dropdown.Toggle>
+          <Dropdown.Menu className={styles.roleMenu}>
+            {session.roles.map(findRole).map((item) => (
+              <Dropdown.Item
+                aria-current={item.id === role.id ? 'true' : undefined}
+                key={item.id}
+                as={Link}
+                to={'/workspace/' + item.id + '/' + item.firstPage}
               >
-                {other.label} workspace
-              </Link>
-            );
-          })}
+                {item.label}
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Menu>
+        </Dropdown>
         <ThemeToggle />
         <button className={styles.roleToggle} onClick={logout} type="button">
           Sign out

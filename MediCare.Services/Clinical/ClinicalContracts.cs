@@ -11,12 +11,7 @@ public sealed record MedicalRecordInput(
     int ExpectedVersion,
     [Required, StringLength(12000)] string Symptoms,
     [Required, StringLength(12000)] string Diagnosis,
-    [Required, StringLength(12000)] string TreatmentPlan,
-    [StringLength(12000)] string? ClinicalNotes,
-    [Required, RegularExpression("Unknown|NoneKnown|Reported")] string AllergyStatus,
-    [StringLength(2000)] string? Allergies,
-    [StringLength(12000)] string? MedicalHistory,
-    DateTimeOffset? FollowUpUntil
+    [Required, StringLength(12000)] string TreatmentNotes
 );
 
 public sealed record MedicalRecordAmendmentInput(
@@ -31,7 +26,6 @@ public sealed record PrescriptionItemInput(
     [Required, StringLength(150)] string MedicationName,
     [Required, StringLength(100)] string Dosage,
     [Required, StringLength(120)] string Frequency,
-    [Required, StringLength(120)] string Duration,
     [Required, StringLength(1000)] string Instructions
 );
 
@@ -68,7 +62,6 @@ public sealed record PrescriptionItemDto(
     string MedicationName,
     string Dosage,
     string Frequency,
-    string? Duration,
     string Instructions
 );
 
@@ -92,12 +85,7 @@ public sealed record MedicalRecordDto(
     int DoctorId,
     string Symptoms,
     string Diagnosis,
-    string TreatmentPlan,
-    string? ClinicalNotes,
-    string AllergyStatus,
-    string? Allergies,
-    string? MedicalHistory,
-    DateTimeOffset? FollowUpUntil,
+    string TreatmentNotes,
     string Status,
     int Version,
     DateTimeOffset CreatedUtc,
@@ -109,12 +97,8 @@ public sealed record MedicalRecordDto(
     IReadOnlyList<PrescriptionVersionDto> Prescriptions
 );
 
-public sealed record PrescriptionParties(string Patient, string Doctor);
-public sealed record PrescriptionPrintDto(PrescriptionParties Parties, PrescriptionVersionDto Prescription);
-
 public interface IClinicalStore
 {
-    Task<PrescriptionParties> Parties(int appointmentId, CancellationToken ct);
     Task<int?> Resolve(Guid reference, string actor, CancellationToken ct);
     Task<ClinicalVisit?> AssignedAppointment(int appointmentId, string actor, CancellationToken ct);
     Task<MedicalRecord?> DoctorRecord(int appointmentId, string actor, CancellationToken ct);

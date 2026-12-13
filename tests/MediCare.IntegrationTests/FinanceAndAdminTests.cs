@@ -104,13 +104,13 @@ public sealed class FinanceAndAdminTests(ClinicFixture fixture)
                     Symptoms = "SecretSymptomsXYZ",
                     Diagnosis = "SecretDiagnosisXYZ",
                     TreatmentNotes = "SecretPlanXYZ",
-                    ClinicalNotes = "SecretInternalNoteXYZ",
                     Status = "Finalized",
                     Version = 1,
                     CreatedUtc = DateTimeOffset.UtcNow,
                     UpdatedUtc = DateTimeOffset.UtcNow,
                 }
             );
+            dbSeed.ChangeTracker.Entries<MedicalRecord>().Single().Property("ClinicalNotes").CurrentValue = "SecretInternalNoteXYZ";
             // Update current offering fee to 500 EGP and verify billed fee remains 123.45 EGP
             await dbSeed
                 .Set<DoctorOffering>()

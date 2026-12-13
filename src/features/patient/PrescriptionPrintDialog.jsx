@@ -50,7 +50,7 @@ export default function PrescriptionPrintDialog({ show, onHide, data }) {
             <h2>Instructions</h2>
             <p>{prescription.instructions}</p>
           </section>
-          <ol>{prescription.items.map((item, i) => <li key={i}><strong>{item.medicationName}</strong> · {item.dosage} · {item.frequency} · {item.duration || 'Duration unspecified'}<p>{item.instructions}</p></li>)}</ol>
+          <ol>{prescription.items.map((item, i) => <li key={i}><strong>{item.medicationName}</strong> · {item.dosage} · {item.frequency}<p>{item.instructions}</p></li>)}</ol>
         </article>
       </Modal.Body>
       <Modal.Footer>

@@ -16,12 +16,7 @@ const MODE_META = {
   clinical: {
     title: 'Notes & prescriptions',
     subtitle:
-      'Filtered to started and completed encounters ready for clinical notes, allergies, prescriptions, and attachments.',
-  },
-  followup: {
-    title: 'Follow-up planning',
-    subtitle:
-      'Filtered to completed and active consultations to set or update follow-up recommendations and deadlines.',
+      'Filtered to started and completed encounters ready for clinical notes, prescriptions, and attachments.',
   },
 };
 
@@ -31,7 +26,7 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
   const [date, setDate] = useState('');
   const [queueOnly, setQueueOnly] = useState(false);
   const [includeAllVisits, setIncludeAllVisits] = useState(
-    !['clinical', 'followup'].includes(mode),
+    mode !== 'clinical',
   );
   const [revision, reload] = useState(0);
   const [message, notify] = useState('');
@@ -89,11 +84,7 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
   const rawItems = data?.items || [];
   const filteredItems = includeAllVisits
     ? rawItems
-    : rawItems.filter((visit) =>
-        mode === 'followup'
-          ? visit.status === 'Completed' || visit.status === 'InProgress'
-          : ['InProgress', 'Completed'].includes(visit.status),
-      );
+    : rawItems.filter((visit) => ['InProgress', 'Completed'].includes(visit.status));
 
   return (
     <section className="d-grid gap-3">
@@ -122,7 +113,7 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
             <span>Waiting only</span>
           </label>
         )}
-        {role === 'doctor' && ['clinical', 'followup'].includes(mode) && (
+        {role === 'doctor' && mode === 'clinical' && (
           <label className="d-inline-flex align-items-center gap-2 pb-2">
             <input
               type="checkbox"
@@ -151,7 +142,7 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
       )}
       {!visits.loading && data && filteredItems.length === 0 && (
         <p className="card p-3 mb-0">
-          {mode === 'clinical' || mode === 'followup'
+          {mode === 'clinical'
             ? 'No started or completed consultations match this date yet. Check "Show queued/confirmed visits too" or pick another clinic date.'
             : 'No appointments recorded for this date.'}
         </p>
