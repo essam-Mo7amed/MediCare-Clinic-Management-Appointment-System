@@ -37,3 +37,9 @@ The reduced academic deliverable supports the contributor's symptoms, diagnosis,
 ## Verification scope
 
 The enhanced baseline passed 135 checks in [the release CI run](https://github.com/essam-Mo7amed/MediCare-Clinic-Management-Appointment-System/actions/runs/48980621539). Original workflows include registration, doctor approval, search, released records and prescription lifecycle. Integration coverage includes appointments, finance, operations, notifications and assistant. Security and integrity checks cover role denial, ownership, concurrent writes and release filtering. No test case was deleted. The SQL harness creates its own GUID-named LocalDB database, applies the historical migrations, checks EF model compatibility and exercises development Swagger generation. No migration files changed.
+
+### Recorded candidate results
+
+The final Release run passed all 60 SQL integration tests and all 35 backend unit tests, including Swagger and EF model compatibility. All 40 frontend tests passed. ESLint and the production build passed. NuGet reported no vulnerable packages in the five projects, including transitive dependencies. The initial SQL run had two LocalDB connection timeouts. Both cases passed in the full rerun.
+
+Browser acceptance remains open. Chromium received an HTTP response failure on its first navigation to the local preview. No interactive journey completed. The harness removed its disposable database and verified zero matching databases remained. The four remote branch tips were checked again and matched the table above. Owner acceptance and publishing the review branch remain pending.
