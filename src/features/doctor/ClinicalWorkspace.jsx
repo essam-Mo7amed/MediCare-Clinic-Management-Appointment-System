@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/app/AuthProvider.jsx';
 import { useResource } from '@/hooks/useResource.js';
+import ClinicalNoteEditor from './ClinicalNoteEditor.jsx';
 import PrescriptionEditor from './PrescriptionEditor.jsx';
 
 export default function ClinicalWorkspace({ reference }) {
@@ -20,23 +21,10 @@ export default function ClinicalWorkspace({ reference }) {
       reload((n) => n + 1);
     } catch (error) {
       notify(error.message);
+      return error.message;
     } finally {
       setBusy(false);
     }
-  }
-  const version = { expectedVersion: record?.version || 0 };
-  const draft = !record || record.status === 'Draft';
-  function submit(event) {
-    event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.currentTarget));
-    save(
-      '/record',
-      {
-        ...values,
-        ...version,
-      },
-      'PUT',
-    );
   }
   return (
     <fieldset className="d-grid gap-3" disabled={busy}>
@@ -54,56 +42,9 @@ export default function ClinicalWorkspace({ reference }) {
           </div>
         </details>
       )}
-      <form className="d-grid gap-3" onSubmit={submit}>
-        <fieldset className="d-grid gap-2" disabled={!draft}>
-          {Object.entries({
-            symptoms: 'Symptoms',
-            diagnosis: 'Diagnosis',
-            treatmentNotes: 'Treatment notes',
-          }).map(([key, label]) => (
-            <label className="d-grid gap-1" key={key}>
-              <span className="fw-semibold small">{label}</span>
-              <textarea
-                className="form-control"
-                name={key}
-                rows={2}
-                required={['symptoms', 'diagnosis', 'treatmentNotes'].includes(key)}
-                maxLength={12000}
-                defaultValue={record?.[key] || ''}
-              />
-            </label>
-          ))}
-          {draft && (
-            <div>
-              <button className="btn btn-primary btn-sm" type="submit">
-                Save clinical draft
-              </button>
-            </div>
-          )}
-        </fieldset>
-      </form>
+      <ClinicalNoteEditor record={record} visit={visit} save={save} busy={busy} />
       {record && (
         <div className="d-grid gap-3 pt-2 border-top">
-          <div className="d-flex flex-wrap gap-2">
-            {record.status === 'Draft' && visit.status === 'Completed' && (
-              <button
-                className="btn btn-primary btn-sm"
-                onClick={() => save('/record/finalize', version)}
-                type="button"
-              >
-                Finalize record
-              </button>
-            )}
-            {record.status === 'Finalized' && (
-              <button
-                className="btn btn-primary btn-sm"
-                onClick={() => save('/record/release', version)}
-                type="button"
-              >
-                Release record
-              </button>
-            )}
-          </div>
           <PrescriptionEditor record={record} save={save} />
           <form
             className="d-flex flex-wrap gap-2 align-items-end pt-2 border-top"

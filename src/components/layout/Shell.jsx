@@ -74,7 +74,7 @@ export default function Shell() {
     content = <ContactWork editable={roleId === 'receptionist'} />;
   if (pageId === 'appointments') content = <AppointmentWorkspace key={roleId} role={roleId} />;
   if (roleId === 'patient' && pageId === 'records') content = <PatientRecords />;
-  if (roleId === 'doctor' && ['clinical', 'followup'].includes(pageId))
+  if (roleId === 'doctor' && pageId === 'clinical')
     content = <ClinicDay key={`${roleId}-${pageId}`} role={roleId} mode={pageId} />;
   if (roleId === 'receptionist' && pageId === 'registration') content = <RegisterAndBook />;
   if (

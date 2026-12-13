@@ -38,7 +38,6 @@ export const roles = [
       { id: 'doctorSchedule', label: 'My schedule', icon: 'CalendarDays' },
       { id: 'consultations', label: 'Consultations', icon: 'Stethoscope' },
       { id: 'clinical', label: 'Notes & prescriptions', icon: 'FileHeart' },
-      { id: 'followup', label: 'Follow-up', icon: 'ClipboardPlus' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox' },
     ],
   },
