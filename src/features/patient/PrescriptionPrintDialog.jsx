@@ -3,7 +3,7 @@ import styles from './PrescriptionPrintDialog.module.css';
 
 export default function PrescriptionPrintDialog({ show, onHide, data }) {
   if (!data) return null;
-  const { parties, prescription } = data;
+    const { prescription } = data;
   function printPreview() {
     window.print();
   }
@@ -31,11 +31,11 @@ export default function PrescriptionPrintDialog({ show, onHide, data }) {
           <dl>
             <div>
               <dt>Patient</dt>
-              <dd>{parties.patient}</dd>
+              <dd>{prescription.patientName || '—'}</dd>
             </div>
             <div>
               <dt>Doctor</dt>
-              <dd>{parties.doctor}</dd>
+              <dd>{prescription.doctorName || '—'}</dd>
             </div>
             <div>
               <dt>Issue date</dt>

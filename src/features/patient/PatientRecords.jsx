@@ -24,16 +24,15 @@ export default function PatientRecords() {
       notify(error.message);
     }
   }
-  async function preview(id, record) {
-    try {
-      setPrint({
-        prescription: await request('/clinical/prescriptions/' + id + '/print'),
-        parties: { patient: record.patientId, doctor: record.doctorId },
-      });
-    } catch (error) {
-      notify(error.message);
+    async function preview(id) {
+        try {
+            setPrint({
+                prescription: await request('/clinical/prescriptions/' + id + '/print'),
+            });
+        } catch (error) {
+            notify(error.message);
+        }
     }
-  }
   return (
     <section className={styles.page}>
       <div className={styles.intro}>
@@ -74,7 +73,7 @@ export default function PatientRecords() {
                 <button
                   className="btn btn-primary btn-sm"
                   key={v.id}
-                  onClick={() => preview(v.id, record)}
+                  onClick={() => preview(v.id)}
                   type="button"
                 >
                   Print prescription {v.version} · {v.status}
