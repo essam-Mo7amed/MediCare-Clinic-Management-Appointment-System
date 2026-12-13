@@ -17,6 +17,14 @@ The release checkpoint is local branch `backup/enhanced-release-aa05589`, commit
 
 The first three tips are their respective merge bases with the enhanced release. The clinical branch diverged at bf5dc0072562ba1f78b0d7946ad82f9ec0eccd81. Source comparisons follow controller methods and relocated entities into MediCare.Data and MediCare.Services. The clinical tip also contains unrelated application data. Its binary is excluded.
 
+## Authentication source of truth
+
+Use Manar Mohamed’s commit `6ea4a05c45897f8bf16b2279deefad6cca4d8972` for Auth. It is the first parent of PR #1’s merge `de1ffa0`. The protected branch tip in the table identifies the branch for integrity checks. The pre-merge commit defines authentication ownership and the original contracts.
+
+Manar’s patient registration method, manager controller and email service match the pre-merge implementation. Her doctor application fields work without a city. Clients can also supply the city introduced by Nouran for the doctor directory. The pending approval rule and original manager decision workflow apply to both request shapes.
+
+Login follows Manar’s account, doctor-approval, role and JWT flow. Failed-attempt locking and a session-version claim support the shared security controls. Recovery keeps her request, resend, verify and reset workflow, including the five-minute code, one-minute resend cooldown, five-attempt limit and ten-minute reset window. The integrated recovery implementation requires a proof obtained by verifying the code, returns a uniform request acknowledgment and consumes the proof transactionally. Those differences prevent password reset using a request ID alone, account disclosure and concurrent reuse. Manager bootstrap and signing credentials come from deployment configuration.
+
 ## Comparison matrix
 
 A denotes original source, B an optional addition, C an integrated replacement, D cross-module integration, E a safety or compatibility correction, and F independent work.

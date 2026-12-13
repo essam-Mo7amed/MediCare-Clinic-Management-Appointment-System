@@ -270,6 +270,28 @@ public sealed class ClinicRegressionTests(ClinicFixture clinic) : IClassFixture<
         return body.GetProperty("specializationId").GetInt32();
     }
 
+    [Fact]
+    public async Task PreMergeDoctorApplicationAcceptsOriginalFieldsWithoutCity()
+    {
+        using var manager = clinic.OpenClient();
+        await Login(manager, ClinicFixture.ManagerEmail, "Manager");
+        var specialty = await CreateSpecialty(manager, "Original Auth contract");
+        using var guest = clinic.OpenClient();
+        using var response = await guest.PostAsJsonAsync("/api/Auth/apply-doctor", new
+        {
+            email = "original-auth@arc01.invalid", displayName = "Original application",
+            specializationId = specialty, phoneNumber = "01234567890",
+            clinic.Password, confirmPassword = clinic.Password
+        });
+        var application = await Json(response, HttpStatusCode.OK);
+        Assert.Equal("Pending", application.GetProperty("approvalStatus").GetString());
+        var doctorId = application.GetProperty("doctorId").GetInt32();
+        await using var db = clinic.OpenContext();
+        var doctor = await db.Doctors.SingleAsync(d => d.DoctorId == doctorId);
+        Assert.Equal(string.Empty, doctor.City);
+        Assert.Equal(DoctorApprovalStatus.Pending, doctor.ApprovalStatus);
+    }
+
     private async Task<int> ApplyDoctor(HttpClient client, string email, int specialty)
     {
         using var response = await client.PostAsJsonAsync("/api/Auth/apply-doctor", new
