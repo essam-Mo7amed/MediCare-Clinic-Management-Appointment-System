@@ -1,40 +1,99 @@
-import { useDemo } from '@/app/DemoProvider.jsx';
-import { Link } from 'react-router-dom';
-import { EmptyState } from '@/components/ui/index.js';
-import ClinicalDocuments from './ClinicalDocuments.jsx';
+import { useState } from 'react';
+import { useAuth } from '@/app/AuthProvider.jsx';
+import { useResource } from '@/hooks/useResource.js';
 import ClinicalNoteEditor from './ClinicalNoteEditor.jsx';
 import PrescriptionEditor from './PrescriptionEditor.jsx';
-import styles from './ClinicalWorkspace.module.css';
 
-export default function ClinicalWorkspace() {
-  const { visits, appointments } = useDemo();
-  const assignedVisits = visits.map((visit) => ({
-    visit,
-    appointment: appointments.find((item) => item.ref === visit.appointmentRef),
-  })).filter((item) => item.appointment);
-  const activeVisit = assignedVisits.find(({ visit }) => visit.status === 'In consultation' || visit.status === 'Finished');
-
+export default function ClinicalWorkspace({ reference }) {
+  const { request } = useAuth();
+  const [revision, reload] = useState(0);
+  const [message, notify] = useState('');
+  const [busy, setBusy] = useState(false);
+  const result = useResource('/clinical/visits/' + reference, request, revision);
+  if (!result.data) return <p role="status">{result.error || 'Loading clinical record…'}</p>;
+  const { visit, record, history } = result.data;
+  const base = '/clinical/appointments/' + visit.appointmentId;
+  async function save(path, body, method = 'POST') {
+    setBusy(true);
+    try {
+      await request(base + path, { method, body });
+      notify('Clinical changes saved.');
+      reload((n) => n + 1);
+    } catch (error) {
+      notify(error.message);
+      return error.message;
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <div className={styles.page}>
-      <section className={styles.intro}>
-        <p>Clinical workspace</p>
-        <h2>Author your clinical record with care.</h2>
-        <span>Drafts remain author-only. Visit completion and note finalization are separate decisions.</span>
-      </section>
-      {activeVisit ? (
-        <>
-          <div className={styles.patientBar}>
-            <div><span>Assigned patient</span><strong>{activeVisit.appointment.patient}</strong></div>
-            <div><span>Visit status</span><strong>{activeVisit.visit.status}</strong></div>
-            <div><span>Scheduled</span><strong>{activeVisit.appointment.start}–{activeVisit.appointment.end}</strong></div>
+    <fieldset className="d-grid gap-3" disabled={busy}>
+      <legend className="h5 mb-0">Clinical record · {record?.status || 'New'}</legend>
+      {message && <p role="status" className="alert alert-info mb-0">{message}</p>}
+      {history.length > 0 && (
+        <details className="card p-3">
+          <summary className="fw-semibold">Released medical history ({history.length})</summary>
+          <div className="d-grid gap-2 mt-2">
+            {history.map((r) => (
+              <p className="mb-0 small" key={r.id}>
+                <strong>{r.diagnosis}</strong> · {r.treatmentNotes}
+              </p>
+            ))}
           </div>
-          <ClinicalNoteEditor visit={activeVisit.visit} />
-          <PrescriptionEditor />
-          <ClinicalDocuments />
-        </>
-      ) : (
-        <EmptyState description="Start an assigned consultation from the checked-in visit before creating an author-only draft." title="No active consultation" action={<Link className={styles.link} to="/workspace/doctor/consultations">Open consultations</Link>} />
+        </details>
       )}
-    </div>
+      <ClinicalNoteEditor record={record} visit={visit} save={save} busy={busy} />
+      {record && (
+        <div className="d-grid gap-3 pt-2 border-top">
+          <PrescriptionEditor record={record} save={save} />
+          <form
+            className="d-flex flex-wrap gap-2 align-items-end pt-2 border-top"
+            onSubmit={(e) => {
+              e.preventDefault();
+              save('/documents', new FormData(e.currentTarget));
+            }}
+          >
+            <label className="d-grid gap-1">
+              <span className="fw-semibold small">Clinical attachment</span>
+              <input
+                className="form-control"
+                required
+                type="file"
+                name="file"
+                accept=".png,.jpg,.jpeg,.pdf"
+              />
+            </label>
+            <button className="btn btn-outline-secondary btn-sm" type="submit">
+              Upload attachment
+            </button>
+          </form>
+          {record.documents.length > 0 && (
+            <div className="d-grid gap-2">
+              {record.documents.map((doc) => (
+                <div
+                  className="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 border rounded"
+                  key={doc.id}
+                >
+                  <span>
+                    {doc.fileName} · <strong>{doc.status}</strong>
+                  </span>
+                  <div className="d-flex flex-wrap gap-2">
+                    {doc.status === 'Private' && record.status === 'Released' && (
+                      <button
+                        className="btn btn-primary btn-sm"
+                        onClick={() => save('/documents/' + doc.id + '/release')}
+                        type="button"
+                      >
+                        Release attachment
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </fieldset>
   );
 }

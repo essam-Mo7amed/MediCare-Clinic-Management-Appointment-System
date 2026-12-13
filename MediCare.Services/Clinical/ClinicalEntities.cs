@@ -1,4 +1,4 @@
-﻿namespace MediCare.Services.Clinical;
+namespace MediCare.Services.Clinical;
 
 public sealed class ClinicalVisit(int appointmentId, int doctorId, int patientId, string status)
 {
@@ -73,6 +73,8 @@ public sealed class PrescriptionItem
     public PrescriptionVersion PrescriptionVersion { get; set; } = null!;
     public string MedicationName { get; set; } = null!;
     public string Dosage { get; set; } = null!;
+    // Persisted on older drafts. Preserve directions when reading or revising these items.
+    public string? Duration { get; set; }
     public string Frequency { get; set; } = null!;
     public string Instructions { get; set; } = null!;
 }

@@ -13,6 +13,7 @@ public sealed class ContactStore(DepiDbContext db) : IContactStore
     {
         if (page is < 1 or > 1000000)
             throw new BookingError(400, "Invalid page.");
+
         return (
             from t in db.Set<LeaveContact>()
             join b in db.Set<BookingRecord>()
@@ -52,7 +53,8 @@ public sealed class ContactStore(DepiDbContext db) : IContactStore
                 x.Original.DoctorId,
                 x.Original.TypeId,
                 x.Original.Appointment.PatientId,
-                x.Original.Appointment.Patient.UserId ?? "clinic-profile/" + x.Original.Appointment.PatientId,
+                x.Original.Appointment.Patient.UserId
+                    ?? "clinic-profile/" + x.Original.Appointment.PatientId,
                 x.Original.Appointment.Status == AppointmentStatus.Cancelled,
                 x.State,
                 x.Version

@@ -37,3 +37,32 @@ The owner accepted BKG-02. OPS-01 preserves provisional DEC-04 and the saved pol
 ## OPS-02 MVP disposition
 
 Use the existing nullable Patient.UserId for clinic-only patients. Create no account link during assisted registration. Append enum values after historical Completed (3). Persist actor, actual timestamps, status and version using AppointmentChanges and BookingEvents within the booking transaction. Keep the existing eleven-migration schema. Show legacy outcomes without synthesizing encounter timestamps. These technical choices do not change DEC-01 or DEC-04.
+
+### Clinical integration authorized 11 December 2026
+
+The owner approved selective reuse of Ahmed-Hegazy101’s clinical commit 6d96f86 from origin/medical-records-prescriptions, reviewed tip f2f2cf1. Preserve all eleven historical migrations. Deployment of 20261210233101_ClinicalRecordsAndPrescriptions in other supported environments could not be established. Preserve its original migration and designer, then apply forward migration 20261211090105_ClinicalMvpCompletion using EF 10.0.15. Existing prescription rows may have unspecified duration and existing allergy status defaults to Unknown. Exclude incoming desk routes, default connection changes, package upgrades, project-file encoding changes and unrelated assets. Prior academic decisions remain open.
+
+### FIN-01 / ADM-01 MVP disposition — 11 December 2026
+
+Following owner authorization for Phase 3 (`FIN-01 + ADM-01` academic MVP):
+- **Charge derivation:** Derive payable charges from `BookingRecord` + `Appointment.Status == Completed` without duplicating `Fee` into a separate charge header or recalculating from current offerings; persist append-only `PaymentTransactions` in migration 14 (`20261211103634_FinanceBillingPayments`).
+- **Deferred scope:** Online payment gateways, taxation/insurance/payroll/expense ledgers, and manual payment refunds/reversals remain deferred outside this MVP.
+- **Export implementation:** PDF 1.4 and OpenXML `.xlsx` exports are generated directly in `MediCare.Services` (`ReportExporter`) without adding external reporting dependencies. `chart.js` was added to `package.json` for Manager analytics charts.
+- **Unresolved academic decisions preserved:** `DEC-01` (React presentation vs MVC views), `DEC-03` (role mapping), `DEC-04` (immediate confirmation vs doctor acceptance), `DEC-05` (clinic policy confirmation), `DEC-07` (credential rotation), `DEC-08` (notification/AI external accounts), `DEC-09` (performance/UAT targets).
+
+### MSG-01 / AI-01 MVP disposition — 11 December 2026
+
+Following owner authorization for Phase 4 (`MSG-01 + AI-01` academic MVP):
+- **Durable notifications & SignalR:** SQL Server remains authoritative (`EventDispatches` + `Notifications` migration 15), using `NotificationFactory` for safe content creation, `NotificationBackgroundService` + `PeriodicTimer` for event/reminder polling without Redis/Hangfire/RabbitMQ, and authenticated `/api/hubs/notifications` SignalR push strictly to intended recipients (`Clients.User(userId)`).
+- **External delivery & AI providers:** `SendGridOptions`, `TwilioOptions`, and `AiAssistantOptions` remain optional external-config bindings with `Skipped` delivery / explicit `FaqFallback` mode when omitted; contract verification used fake HTTP adapters without transmitting live third-party emails, SMS, or LLM traffic. Live production credentials and opt-in compliance remain under `DEC-08` / `REL-01`.
+- **Unresolved academic decisions preserved:** `DEC-01`, `DEC-03`, `DEC-04`, `DEC-05`, `DEC-07`, `DEC-08`, `DEC-09`.
+
+### FINAL-01 Integration Audit disposition — 11 December 2026
+
+- **Personal appointment privacy in `AI-01`:** Caller-specific appointment queries execute via `LocalClinicData` (`IAppointmentStore`) without forwarding personal appointment details to external `IAiAssistantProvider` endpoints.
+- **UI cleanup vs rewrite policy:** Legacy unimported Phase-0 `DemoProvider` / `demo.js` files remain disconnected from live routes and are cataloged as `P3` cleanup rather than modified during `FINAL-01`, avoiding regression risk prior to owner manual acceptance.
+- **Unresolved academic decisions preserved:** `DEC-01` (React SPA vs MVC), `DEC-03` (role mapping), `DEC-04` (immediate confirmation vs doctor acceptance), `DEC-05` (policy), `DEC-07` (credential rotation), `DEC-08` (external accounts), `DEC-09` (performance/UAT targets).
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+Release engineering uses Windows LocalDB CI, a single Windows App Service instance for the academic deployment and a dedicated Azure SQL catalog. React versus MVC, Manager role mapping, provisional booking confirmation, operating policies, credential rotation, provider consent and UAT/performance targets remain open.

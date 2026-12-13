@@ -91,7 +91,7 @@ export default function AuthScreen() {
   }
   function field(name, label, type = 'text', attrs = {}) {
     return (
-      <FormField id={'auth-' + name} label={label} required>
+      <FormField id={'auth-' + name} label={label} required={attrs.required ?? true}>
         <Form.Control name={name} type={type} required {...attrs} />
       </FormField>
     );
@@ -142,7 +142,7 @@ export default function AuthScreen() {
             )}
             {doctor && (
               <>
-                {field('city', 'City')}
+                {field('city', 'City (optional)', 'text', { required: false, maxLength: 100 })}
                 <FormField label="Specialization" id="auth-specialty" required>
                   <Form.Select required name="specializationId" defaultValue="">
                     <option value="">

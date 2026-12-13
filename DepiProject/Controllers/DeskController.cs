@@ -76,4 +76,36 @@ public sealed class DeskController(
         AttendanceInput input,
         CancellationToken ct
     ) => Run(() => attendance.Transition(reference, Actor, ParseAction(actionName), input, ct));
+
+    [HttpPost("visits/{reference:guid}/check-in"), Authorize(Roles = "Receptionist")]
+    public Task<IActionResult> CheckIn(
+        Guid reference,
+        AttendanceInput input,
+        CancellationToken ct
+    ) => Attendance(reference, "check-in", input, ct);
+
+    [HttpPost("visits/{reference:guid}/no-show"), Authorize(Roles = "Receptionist")]
+    public Task<IActionResult> NoShow(
+        Guid reference,
+        AttendanceInput input,
+        CancellationToken ct
+    ) => Attendance(reference, "no-show", input, ct);
+
+    [HttpPost("visits/{reference:guid}/arrived-not-seen"), Authorize(Roles = "Receptionist")]
+    public Task<IActionResult> ArrivedNotSeen(
+        Guid reference,
+        AttendanceInput input,
+        CancellationToken ct
+    ) => Attendance(reference, "arrived-not-seen", input, ct);
+
+    [HttpPost("visits/{reference:guid}/start"), Authorize(Roles = "Doctor")]
+    public Task<IActionResult> Start(Guid reference, AttendanceInput input, CancellationToken ct) =>
+        Consult(reference, "start", input, ct);
+
+    [HttpPost("visits/{reference:guid}/complete"), Authorize(Roles = "Doctor")]
+    public Task<IActionResult> Complete(
+        Guid reference,
+        AttendanceInput input,
+        CancellationToken ct
+    ) => Consult(reference, "complete", input, ct);
 }

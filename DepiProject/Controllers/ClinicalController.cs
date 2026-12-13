@@ -1,4 +1,4 @@
-﻿using MediCare.Services.Clinical;
+using MediCare.Services.Clinical;
 using MediCare.Services.Operations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,6 +16,8 @@ public sealed class ClinicalController(ClinicalService service) : ControllerBase
     {
         try { return Ok(await action()); }
         catch (ClinicalError error) { return StatusCode(error.Status, new { message = error.Message }); }
+        catch (DbUpdateException error) when (error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        { return Conflict(new { message = "A concurrent clinical write already exists." }); }
         catch (DbUpdateConcurrencyException) { return Conflict(new { message = "Clinical resource changed. Refresh and review." }); }
     }
 

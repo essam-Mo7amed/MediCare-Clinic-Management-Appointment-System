@@ -1,4 +1,4 @@
-﻿using DepiProject.Model;
+using DepiProject.Model;
 using MediCare.Services.Clinical;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,7 +8,14 @@ internal static class ClinicalModel
 {
     internal static void Configure(ModelBuilder model)
     {
+        model.Entity<MediCare.Data.Booking.BookingRecord>().HasOne<MedicalRecord>().WithMany()
+            .HasForeignKey(b => b.RecommendationRecordId).OnDelete(DeleteBehavior.Restrict);
         var record = model.Entity<MedicalRecord>();
+        record.Property<string>("AllergyStatus").IsRequired().HasMaxLength(12).HasDefaultValue("Unknown");
+        record.Property<string>("Allergies").HasMaxLength(2000);
+        record.Property<string>("MedicalHistory").HasMaxLength(12000);
+        record.Property<string>("ClinicalNotes").HasMaxLength(12000);
+        record.Property<DateTimeOffset?>("FollowUpUntil");
         record.HasKey(x => x.Id);
         record.HasIndex(x => x.AppointmentId).IsUnique();
         record.HasIndex(x => new { x.PatientId, x.Status, x.CreatedUtc });
@@ -54,6 +61,7 @@ internal static class ClinicalModel
         ));
 
         var item = model.Entity<PrescriptionItem>();
+        item.Property(x => x.Duration).HasMaxLength(120);
         item.HasKey(x => x.Id);
         item.Property(x => x.MedicationName).HasMaxLength(150).IsRequired();
         item.Property(x => x.Dosage).HasMaxLength(100).IsRequired();
@@ -62,6 +70,7 @@ internal static class ClinicalModel
         item.HasOne(x => x.PrescriptionVersion).WithMany(x => x.Items).HasForeignKey(x => x.PrescriptionVersionId).OnDelete(DeleteBehavior.Cascade);
 
         var document = model.Entity<ClinicalDocument>();
+        document.Property(x => x.Status).IsConcurrencyToken();
         document.HasKey(x => x.Id);
         document.Property(x => x.StorageKey).HasMaxLength(32).IsRequired();
         document.HasIndex(x => x.StorageKey).IsUnique();
@@ -73,7 +82,7 @@ internal static class ClinicalModel
         document.HasOne(x => x.MedicalRecord).WithMany(x => x.Documents).HasForeignKey(x => x.MedicalRecordId).OnDelete(DeleteBehavior.Restrict);
         document.ToTable("ClinicalDocuments", table => table.HasCheckConstraint(
             "CK_ClinicalDocuments_Metadata",
-            "[Length]>0 AND [Status] IN ('Private','Released')"
+            "[Length]>0 AND [Status] IN ('Private','Released','Withdrawn')"
         ));
     }
 }

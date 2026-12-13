@@ -1,4 +1,4 @@
-﻿using MediCare.Services.Clinical;
+using MediCare.Services.Clinical;
 
 namespace MediCare.Data.Clinical;
 
@@ -12,8 +12,15 @@ public sealed class LocalClinicalFileStore(string storagePath) : IClinicalFileSt
         var key = Guid.NewGuid().ToString("N");
         var temporary = Path.Combine(_root, key + ".tmp");
         var destination = Path.Combine(_root, key);
-        await File.WriteAllBytesAsync(temporary, content, ct);
-        File.Move(temporary, destination);
+        try
+        {
+            await File.WriteAllBytesAsync(temporary, content, ct);
+            File.Move(temporary, destination);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
         return key;
     }
 

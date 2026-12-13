@@ -33,6 +33,8 @@ namespace DepiProject.Data
             MediCare.Data.Booking.BookingModel.Configure(builder);
             MediCare.Data.Operations.LeaveModel.Configure(builder);
             MediCare.Data.Clinical.ClinicalModel.Configure(builder);
+            MediCare.Data.Finance.FinanceModel.Configure(builder);
+            MediCare.Data.Notifications.NotificationModel.Configure(builder);
 
             // Patient - User
             builder.Entity<Patient>()

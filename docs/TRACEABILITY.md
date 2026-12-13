@@ -9,7 +9,7 @@ The [requirements discovery ledgers](REQUIREMENTS_DISCOVERY.md#appendix-a-formal
 | FR-03; RQ-008–012 | Patient booking, agreed terms, atomic event and ownership checks verified on SQL Server. Initial status is provisional under DEC-04 | BKG-02, DEC-04 |
 | FR-05/06; RQ-015–021 | Demo attendance, clinical, follow-up and print screens. No clinical persistence/ownership guarantee | OPS-02, CLN-01/02 |
 | FR-07; RQ-022/023 | Demo inbox, OTP SMTP unrelated to appointment delivery | MSG-01 |
-| FR-09; RQ-024–026 | Demo arithmetic, reports, settings, no persistent ledger/exports | FIN-01, ADM-01 |
+| FR-09; RQ-024–026 | Completed-visit billing (`BookingRecords` + `PaymentTransactions`), manual partial/full payments, real SQL dashboard + Chart.js, Manager user/receptionist administration, PDF & formula-safe `.xlsx` exports verified on SQL Server and browser | Deferred: online gateway, refunds/reversals, tax/payroll/ledgers |
 | FR-24–30 | Assistant absent; read-only availability approval differs across sources | AI-01, DEC-08 |
 | NFR-01–04, 07–11; RQ-027 | Baseline builds and helper tests are distinct from clinical privacy, accessibility, performance, resilience and UAT | REC-01, SQL-backed slice tests, SEC-01, REL-01 |
 | NFR-05/06, Design pp. 49, 54, 57 | React prototype and single API assembly, architecture extraction planned | ARC-01/02/03, domain slices, REL-01 |
@@ -109,3 +109,41 @@ Full verification on 10 December 2026 passed 45 SQL integration tests, 16 backen
 Reception registration/booking and FR-05/06 attendance map to DeskController, ClinicPatientService, ClinicDayService, AttendanceService, the focused IDeskPatientStore/IDeskVisitStore adapters and BookingService. React separates registration/booking (RegisterAndBook) from day and queue work (ClinicDay). Receptionist-only GET/POST /api/desk/patients and POST /api/desk/patients/{id}/bookings expose lookup, creation and consented booking. GET /api/desk/visits accepts date and waiting filters for Receptionist/Manager or the authenticated doctor's own schedule. POST /api/desk/visits/{reference}/{action} requires expectedVersion. The controller translates route names to typed AttendanceAction values. Reception actions are check-in, no-show and arrived-not-seen. Doctor actions are start and complete. Visit events retain the assigned patient, acting identity through history, actual times, and before/after receipts. Release of clinical records belongs to CLN-01. See PROGRESS for verification status.
 
 OPS-02 verification passed all 50 integration, 16 unit and 40 frontend tests, plus a full 12-step browser-to-SQL journey. DeskOperationsTests covers duplicate registration, independent staff idempotency and capacity conflicts, local-day check-in, version/ownership checks, ordered queues, consultation exclusion, failure rollback, both attendance outcomes and races with leave approval or patient cancellation. The populated-schema preservation check runs in LeaveOperationsTests. No schema migration was required. After separating the patient, day-query and attendance services/adapters and splitting the React screens, the same full automated suite passed again with existing routes and response contracts unchanged.
+
+### CLN-01 / CLN-02 implementation evidence
+
+FR-05/06 and RQ-015–021 map to ClinicalController, ClinicalService, ClinicalStore, ClinicalModel, FollowUpEligibility, ClinicalWorkspace, PrescriptionEditor, PatientRecords and PrescriptionPrintDialog. ClinicalWorkflowTests exercises linked and clinic-only care, assignment, denial, release, internal-note redaction, immutable finalization, concurrent creation, version-bound prescription replacement, document release/withdrawal and follow-up booking. The clinical browser journey starts from the accepted OPS-02 queue, uses the original desk URLs and checks persisted relationships, print output and downloaded file bytes. See PROGRESS for actual verification results.
+
+### FIN-01 / ADM-01 evidence
+
+FR-09 and RQ-024–026 map to `FinanceController`, `FinanceService`, `FinanceStore`, `FinanceModel`, `ManagerController`, `AdminReportService`, `AdminAnalyticsStore`, `ReportExporter`, `CollectionsWorkspace.jsx`, `PatientBilling.jsx`, `ManagerStaffAdmin.jsx`, `ManagerOverview.jsx` (`ChartCanvas.jsx`), and `ManagerReports.jsx`. `FinanceAndReportTests` and `FinanceAndAdminTests` verify saved-fee immutability, ineligible outcome rejection, `Unpaid`→`PartiallyPaid`→`Paid`, idempotency replay, concurrent overpayment serialization via `sp_getapplock`, cross-patient and role denial, clinical data exclusion, `UI-FIX-01` receptionist provisioning, last-Manager protection, disabled-staff JWT revocation, SQL dashboard reconciliation, and PDF/`.xlsx` exports with formula-injection escaping. See [PROGRESS](PROGRESS.md#fin-01--adm-01-mvp-verification--11-december-2026).
+
+### MSG-01 & AI-01 verification evidence
+
+FR-10 (`MSG-01` notifications/reminders/SignalR) and AI informational assistant (`AI-01`) map to `NotificationsController`, `NotificationHub`, `NotificationBackgroundService`, `NotificationFactory`, `NotificationProcessor`, `NotificationStore`, `NotificationModel`, `SendGridEmailAdapter`, `TwilioSmsAdapter`, `AssistantController`, `AssistantService`, `OpenAiAssistantProvider`, `NotificationProvider.jsx`, `NotificationsInbox.jsx`, `TopBar.jsx`, and `ClinicAssistant.jsx`. Unit and SQL integration tests (`MediCare.UnitTests/NotificationAndAssistantTests.cs` and `MediCare.IntegrationTests/NotificationAndAssistantTests.cs`) plus headless Chrome Browser-to-SQL verification verify factory content safety, deduplication across retries, bounded retry resilience, `TimeProvider` 24-hour reminder generation, stale/expired reminder exclusion, SignalR WebSocket recipient isolation, cross-patient 404 isolation, `FaqFallback` mode, and `SafetyGuard` rejection of diagnosis/prescribing/secrets/SQL/mutations. See [PROGRESS](PROGRESS.md#msg-01--ai-01-mvp-verification--11-december-2026).
+
+### FINAL-01 Academic Requirements Coverage Matrix (11 December 2026)
+
+| Requirement / Stack Item | Classification | Current Implementation & Evidence |
+|---|---|---|
+| Physical N-Tier Architecture (Presentation / Services / Data) | Implemented and verified | `DepiProject` → `MediCare.Services` / `MediCare.Data`; `MediCare.Data` → `MediCare.Services`. Release build clean across all 5 projects. |
+| Repository Pattern & Unit of Work | Implemented and verified | `IReadRepository`, `EfReadRepository`, `IUnitOfWork`, `EfUnitOfWork`, plus domain stores (`BookingStore`, `ClinicalStore`, `FinanceStore`, `NotificationStore`). |
+| Factory Pattern (`AppointmentFactory`, `NotificationFactory`) | Implemented and verified | `AppointmentFactory` & `NotificationFactory` unit/integration tested for consultation/follow-up terms & safe role-specific notification drafts. |
+| Dependency Injection | Implemented and verified | Scoped stores/services & singleton adapters registered in `Program.cs`. |
+| ASP.NET Core Identity + JWT & Security Stamp Revocation | Implemented and verified | Live DB checks (`SessionValidation`) across HTTP and SignalR + manager deactivation tests. |
+| SignalR Real-Time Notifications | Implemented and verified | `/api/hubs/notifications`, `Clients.User(userId)` isolation, WebSocket test + Chrome UI update. |
+| FullCalendar.js Doctor Calendar | Implemented and verified | `DoctorCalendar.jsx` lazy-loaded inside Doctor `My schedule`. |
+| Chart.js Manager Analytics | Implemented and verified | `ChartCanvas.jsx` wired to real SQL aggregates in `ManagerOverview.jsx` & `ManagerReports.jsx`. |
+| Bootstrap 5 + Dark/Light Themes | Implemented and verified | `bootstrap` 5 CSS overrides (`src/styles/bootstrap-overrides.css`), custom CSS tokens, `ThemeToggle.jsx`. **Responsive refinement** deferred as `P2`. |
+| SendGrid Email & Twilio SMS Adapters | Implemented but requires external configuration | HTTP adapters (`ExternalProviders.cs`) + `Skipped`/retry logic contract-verified with fake handlers; live accounts & keys pending (`DEC-08`). *(SMTP password recovery uses `EmailService` cleanly.)* |
+| Informational AI Assistant | Implemented; LLM requires external configuration | `SafetyGuard`, `LocalClinicData`, & deterministic `FaqFallback` verified; `OpenAiAssistantProvider` contract-verified via fake HTTP handler pending API key (`DEC-08`). |
+| PDF & Excel Reports | Implemented and verified | `ReportExporter` generates native PDF 1.4 and OpenXML `.xlsx` with formula-injection escaping (`AdminAnalyticsStore`). |
+| Responsive Design & Accessibility Polish | Partially implemented (`P2`) | Core grids/cards responsive (`BottomNav` mobile drawer); dedicated mobile/contrast/a11y pass deferred to UI refinement phase. |
+| React SPA vs MVC Razor Views (`DEC-01`) | Requires instructor approval | Production UI uses React + Vite calling ASP.NET Core Web API (`DEC-01` preserved open). |
+| Immediate Booking Confirmation vs Doctor Acceptance (`DEC-04`) | Requires instructor approval | `AppointmentFactory` confirms validated bookings immediately while holding capacity (`DEC-04` preserved open). |
+| Azure Cloud Deployment & CI/CD Pipelines | Missing / Deferred (`REL-01`) | Outside academic functional MVP scope; planned under deployment/release phase (`REL-01`). |
+| Online Payment Gateway / Insurance / Payroll Ledgers | Deferred optional enhancement | Excluded from academic MVP scope (`FIN-01` covers manual cash/card/transfer collections). |
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+Release delivery evidence is split between the local SQL/SignalR tests, GitHub Windows verification and separately authorized Azure smoke tests. See RELEASE.md and the owner manual guide.

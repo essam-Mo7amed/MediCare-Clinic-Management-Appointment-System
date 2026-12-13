@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace MediCare.Services.Clinical;
 
@@ -30,12 +30,13 @@ public sealed record PrescriptionItemInput(
 );
 
 public sealed record PrescriptionDraftInput(
+    int VersionId,
     int ExpectedRevision,
     [Required, StringLength(4000)] string Instructions,
     [Required, MinLength(1), MaxLength(20)] IReadOnlyList<PrescriptionItemInput> Items
 );
 
-public sealed record PrescriptionTransitionInput(int ExpectedRevision, string? Reason = null);
+public sealed record PrescriptionTransitionInput(int VersionId, int ExpectedRevision, string? Reason = null);
 public sealed record MedicalRecordTransitionInput(int ExpectedVersion);
 
 public sealed record MedicalRecordAmendmentDto(
@@ -98,6 +99,7 @@ public sealed record MedicalRecordDto(
 
 public interface IClinicalStore
 {
+    Task<int?> Resolve(Guid reference, string actor, CancellationToken ct);
     Task<ClinicalVisit?> AssignedAppointment(int appointmentId, string actor, CancellationToken ct);
     Task<MedicalRecord?> DoctorRecord(int appointmentId, string actor, CancellationToken ct);
     Task<MedicalRecord?> PatientRecord(int appointmentId, string actor, CancellationToken ct);

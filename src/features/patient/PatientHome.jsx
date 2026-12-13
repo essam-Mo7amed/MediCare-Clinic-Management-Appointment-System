@@ -1,15 +1,18 @@
 import { ArrowRight, CalendarCheck2, HeartPulse, Inbox } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useDemo } from '@/app/DemoProvider.jsx';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/app/AuthProvider.jsx';
+import { useResource } from '@/hooks/useResource.js';
+import { useNotifications } from '@/app/NotificationProvider.jsx';
 import { Button, Card, MetricTile, StatusBadge } from '@/components/ui/index.js';
 import styles from './PatientHome.module.css';
 
-export default function PatientHome({ onBook, onBookFollowup }) {
-  const { appointments, followups } = useDemo();
-  const confirmed = appointments.filter((item) => item.status === 'Confirmed');
-  const nextAppointment = confirmed[0];
-  const followup = followups.find((item) => item.patient === 'Mariam Hassan' && item.status === 'Available');
-
+export default function PatientHome() {
+  const navigate = useNavigate();
+  const { request } = useAuth();
+  const notifications = useNotifications();
+  const appointments = useResource('/appointments/mine?view=upcoming&page=1', request);
+  const records = useResource('/clinical/patients/me/records', request);
+  const nextAppointment = appointments.data?.items[0];
   return (
     <div className={styles.page}>
       <section className={styles.intro}>
@@ -19,12 +22,24 @@ export default function PatientHome({ onBook, onBookFollowup }) {
       </section>
       <div className={styles.metrics}>
         <MetricTile
-          detail="Current example list"
+          detail="Scheduled appointments"
           label="Upcoming visits"
-          value={confirmed.length}
+          value={
+            appointments.data
+              ? appointments.data.items.length + (appointments.data.hasMore ? '+' : '')
+              : '—'
+          }
         />
-        <MetricTile detail="Released items only" label="My records" value="1" />
-        <MetricTile detail="Messages stay in-app" label="Inbox" value="3" />
+        <MetricTile
+          detail="Released items only"
+          label="My records"
+          value={records.data?.length ?? '—'}
+        />
+        <MetricTile
+          detail="Unread messages"
+          label="Inbox"
+          value={notifications?.unreadCount ?? '—'}
+        />
       </div>
       {nextAppointment ? (
         <Card className={styles.nextVisit} title="Next appointment">
@@ -36,8 +51,8 @@ export default function PatientHome({ onBook, onBookFollowup }) {
               <StatusBadge status={nextAppointment.status} />
               <h3>{nextAppointment.doctor}</h3>
               <p>
-                {nextAppointment.start} · {nextAppointment.type} · Scheduled fee{' '}
-                {nextAppointment.fee} EGP
+                {nextAppointment.localStart.replace('T', ' ').slice(0, 16)} · {nextAppointment.type}{' '}
+                · Scheduled fee {nextAppointment.fee} {nextAppointment.currency}
               </p>
             </div>
             <Link
@@ -51,22 +66,14 @@ export default function PatientHome({ onBook, onBookFollowup }) {
         </Card>
       ) : (
         <Card className={styles.nextVisit} title="Your next appointment">
-          <p className={styles.quiet}>Nothing is scheduled yet. Start by finding a doctor.</p>
-          <Button onClick={onBook} variant="primary">
+          <p className={styles.quiet}>
+            {appointments.loading
+              ? 'Loading appointments…'
+              : appointments.error || 'Nothing is scheduled yet. Start by finding a doctor.'}
+          </p>
+          <Button onClick={() => navigate('/workspace/patient/directory')} variant="primary">
             Book a visit
           </Button>
-        </Card>
-      )}
-      {followup && (
-        <Card className={styles.nextVisit} title="Recommended follow-up">
-          <div className={styles.visitBody}>
-            <div className={styles.visitInfo}>
-              <StatusBadge status="Available" />
-              <h3>{followup.doctor}</h3>
-              <p>{followup.durationMinutes} min · {followup.fee} EGP example · recommendation is bound to this doctor.</p>
-            </div>
-            <Button onClick={() => onBookFollowup(followup)} variant="primary">Book follow-up</Button>
-          </div>
         </Card>
       )}
       <div className={styles.links}>
@@ -76,7 +83,7 @@ export default function PatientHome({ onBook, onBookFollowup }) {
           </span>
           <span>
             <strong>Find a doctor</strong>
-            <small>Explore specialties and example times.</small>
+            <small>Explore specialties and available times.</small>
           </span>
           <ArrowRight aria-hidden="true" size={18} />
         </Link>

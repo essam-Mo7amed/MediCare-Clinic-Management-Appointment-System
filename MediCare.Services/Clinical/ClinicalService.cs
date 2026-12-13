@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using MediCare.Services.Persistence;
 
@@ -12,6 +12,16 @@ public sealed class ClinicalService(
 )
 {
     private const long MaximumDocumentBytes = 10 * 1024 * 1024;
+
+    public async Task<object> Encounter(Guid reference, string actor, CancellationToken ct)
+    {
+        var id = await store.Resolve(reference, actor, ct) ?? throw Missing();
+        var visit = await store.AssignedAppointment(id, actor, ct) ?? throw Missing();
+        if (visit.Status is not ("InProgress" or "Completed")) throw Missing();
+        var record = await store.DoctorRecord(id, actor, ct);
+        return new { visit, record = record is null ? null : Map(record, true),
+            history = await DoctorPatientHistory(visit.PatientId, actor, ct) };
+    }
 
     public async Task<MedicalRecordDto> DoctorRecord(int appointmentId, string actor, CancellationToken ct) =>
         Map(await store.DoctorRecord(appointmentId, actor, ct)
@@ -118,7 +128,13 @@ public sealed class ClinicalService(
         var safeName = Path.GetFileName(fileName.Trim());
         if (safeName.Length is 0 or > 255) throw new ClinicalError(400, "File name is invalid.");
         await using var buffer = new MemoryStream();
-        await content.CopyToAsync(buffer, ct);
+        var chunk = new byte[81920];
+        int read;
+        while ((read = await content.ReadAsync(chunk, ct)) != 0)
+        {
+            if (buffer.Length + read > declaredLength) throw new ClinicalError(400, "File exceeds the declared size.");
+            buffer.Write(chunk, 0, read);
+        }
         if (buffer.Length != declaredLength || buffer.Length > MaximumDocumentBytes) throw new ClinicalError(400, "File size is invalid.");
         var bytes = buffer.ToArray();
         var (type, _) = Inspect(bytes, safeName);
@@ -154,6 +170,7 @@ public sealed class ClinicalService(
         var record = await store.DoctorRecord(appointmentId, actor, ct) ?? throw Missing();
         if (record.Status != "Released") throw new ClinicalError(409, "Release the medical record before releasing attachments.");
         var document = record.Documents.SingleOrDefault(x => x.Id == id) ?? throw Missing();
+        if (document.Status == "Withdrawn") throw new ClinicalError(409, "The document was withdrawn.");
         if (document.Status == "Released") return Map(document);
         document.Status = "Released"; document.ReleasedUtc = clock.GetUtcNow();
         await work.SaveChangesAsync(ct);
@@ -182,12 +199,13 @@ public sealed class ClinicalService(
         var visit = await store.AssignedAppointment(appointmentId, actor, ct) ?? throw Missing();
         if (visit.Status is not ("InProgress" or "Completed")) throw new ClinicalError(409, "The assigned visit must be in progress or completed.");
         var record = await store.DoctorRecord(appointmentId, actor, ct) ?? throw Missing();
-        if (record.Status != "Draft") throw new ClinicalError(409, "A prescription draft can only be edited before the medical record is finalized.");
+        if (record.Status != "Draft" && record.Prescription?.Versions.Any(v => v.Version > 1 && v.Status == "Draft") != true) throw new ClinicalError(409, "A prescription draft can only be edited before the medical record is finalized.");
+        if (record.Status == "Draft") record.Version++; // Serialize prescription edits with record finalization.
         var values = ValidatePrescription(input);
         var now = clock.GetUtcNow();
         if (record.Prescription is null)
         {
-            if (input.ExpectedRevision != 0) throw Conflict();
+            if (input.VersionId != 0 || input.ExpectedRevision != 0) throw Conflict();
             var root = new Prescription { MedicalRecordId = record.Id };
             var version = NewPrescriptionVersion(1, actor, values.instructions, values.items, now);
             root.Versions.Add(version); record.Prescription = root;
@@ -196,6 +214,7 @@ public sealed class ClinicalService(
         }
         var current = record.Prescription.Versions.OrderByDescending(x => x.Version).First();
         if (current.Status != "Draft") throw new ClinicalError(409, "Create a superseding version before changing a finalized prescription.");
+        EnsureVersion(current.Id, input.VersionId);
         EnsureVersion(current.Revision, input.ExpectedRevision);
         current.Instructions = values.instructions; current.Items.Clear();
         foreach (var item in values.items) current.Items.Add(ToEntity(item));
@@ -206,6 +225,7 @@ public sealed class ClinicalService(
     public async Task<PrescriptionVersionDto> FinalizePrescription(int appointmentId, string actor, PrescriptionTransitionInput input, CancellationToken ct)
     {
         var current = await CurrentPrescription(appointmentId, actor, ct);
+        EnsureVersion(current.Id, input.VersionId);
         EnsureVersion(current.Revision, input.ExpectedRevision);
         if (current.Status != "Draft" || current.Items.Count == 0) throw new ClinicalError(409, "Only a non-empty draft prescription can be finalized.");
         current.Status = "Finalized"; current.FinalizedUtc = clock.GetUtcNow(); current.Revision++;
@@ -218,8 +238,14 @@ public sealed class ClinicalService(
         if (visit.Status != "Completed") throw new ClinicalError(409, "Complete the consultation before releasing a prescription.");
         var record = await store.DoctorRecord(appointmentId, actor, ct) ?? throw Missing();
         var current = record.Prescription?.Versions.OrderByDescending(x => x.Version).FirstOrDefault() ?? throw Missing();
+        EnsureVersion(current.Id, input.VersionId);
         EnsureVersion(current.Revision, input.ExpectedRevision);
         if (record.Status != "Released" || current.Status != "Finalized") throw new ClinicalError(409, "Release the medical record and finalize the prescription first.");
+        foreach (var previous in record.Prescription!.Versions.Where(v => v.Id != current.Id && v.Status is "Released" or "Finalized"))
+        {
+            previous.Status = "Superseded";
+            previous.Revision++;
+        }
         current.Status = "Released"; current.ReleasedUtc = clock.GetUtcNow(); current.Revision++;
         await work.SaveChangesAsync(ct); return Map(current);
     }
@@ -229,9 +255,10 @@ public sealed class ClinicalService(
         var record = await store.DoctorRecord(appointmentId, actor, ct) ?? throw Missing();
         var root = record.Prescription ?? throw Missing();
         var current = root.Versions.OrderByDescending(x => x.Version).First();
+        EnsureVersion(current.Id, input.VersionId);
         EnsureVersion(current.Revision, input.ExpectedRevision);
         if (current.Status is not ("Finalized" or "Released")) throw new ClinicalError(409, "Only a finalized or released prescription can be superseded.");
-        current.Status = "Superseded"; current.Revision++;
+        current.Revision++;
         var next = NewPrescriptionVersion(current.Version + 1, actor, string.Empty, [], clock.GetUtcNow());
         root.Versions.Add(next);
         await work.SaveChangesAsync(ct); return Map(next);
@@ -240,6 +267,7 @@ public sealed class ClinicalService(
     public async Task<PrescriptionVersionDto> VoidPrescription(int appointmentId, string actor, PrescriptionTransitionInput input, CancellationToken ct)
     {
         var current = await CurrentPrescription(appointmentId, actor, ct);
+        EnsureVersion(current.Id, input.VersionId);
         EnsureVersion(current.Revision, input.ExpectedRevision);
         if (current.Status is not ("Finalized" or "Released") || string.IsNullOrWhiteSpace(input.Reason) || input.Reason.Trim().Length > 1000)
             throw new ClinicalError(400, "A finalized prescription and a reason of up to 1000 characters are required.");
@@ -305,12 +333,9 @@ public sealed class ClinicalService(
     private static (string type, string extension) Inspect(byte[] bytes, string fileName)
     {
         var ext = Path.GetExtension(fileName).ToLowerInvariant();
-        var isPdf = bytes.Length >= 5 && Encoding.ASCII.GetString(bytes, 0, 5) == "%PDF-";
-        var isPng = bytes.Length >= 8 && bytes.AsSpan(0, 8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 });
-        var isJpeg = bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF;
-        if (isPdf && ext == ".pdf") return ("application/pdf", ".pdf");
-        if (isPng && ext == ".png") return ("image/png", ".png");
-        if (isJpeg && ext is ".jpg" or ".jpeg") return ("image/jpeg", ext);
+        if (ext == ".png" && DocumentFormat.Png(bytes)) return ("image/png", ext);
+        if (ext is ".jpg" or ".jpeg" && DocumentFormat.Jpeg(bytes)) return ("image/jpeg", ext);
+        if (ext == ".pdf" && DocumentFormat.Pdf(bytes)) return ("application/pdf", ext);
         throw new ClinicalError(400, "File content must match a PDF, JPEG, or PNG extension.");
     }
 
@@ -327,5 +352,5 @@ public sealed class ClinicalService(
     private static ClinicalDocumentDto Map(ClinicalDocument document) => new(document.Id, document.FileName, document.ContentType, document.Length, document.Status, document.CreatedUtc, document.ReleasedUtc);
     private static PrescriptionVersionDto Map(PrescriptionVersion version) => new(version.Id, version.Version, version.Revision, version.Status, version.Instructions,
         version.VoidReason, version.CreatedUtc, version.FinalizedUtc, version.ReleasedUtc,
-        version.Items.OrderBy(x => x.Id).Select(x => new PrescriptionItemDto(x.MedicationName, x.Dosage, x.Frequency, x.Instructions)).ToArray());
+        version.Items.OrderBy(x => x.Id).Select(x => new PrescriptionItemDto(x.MedicationName, x.Dosage, x.Frequency, x.Duration is null ? x.Instructions : $"{x.Duration}. {x.Instructions}")).ToArray());
 }

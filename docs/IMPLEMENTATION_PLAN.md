@@ -50,3 +50,23 @@ The reviewer accepted OPS-01. Owner manual verification of OPS-01 is in progress
 Only Phase 1 is authorized here. Advanced account linking, duplicate reconciliation/merge, attendance corrections and reversals, queue priorities, automatic reassignment and sophisticated operational reports are deferred. Instructor disposition of DEC-01 and DEC-04 remains open.
 
 Phase 1 (OPS-02 MVP) passed automated and browser-to-SQL verification. Phase 2 is ready for owner authorization. See PROGRESS for evidence and HANDOVER for the local checkpoint.
+
+### Phase 2 clinical integration · 11 December 2026
+
+The project owner authorized selective clinical integration. The Services/Data core is adapted from 6d96f86. Phase 2 delivers assigned encounter editing, releases, real patient printing, private attachments and single-reservation follow-up eligibility. Verification and milestone status are recorded in PROGRESS and HANDOVER. Finance and administration require separate owner authorization.
+
+### Phase 3 · FIN-01 + ADM-01 MVP · 11 December 2026
+
+Completed under owner authorization on `development` (`bf5dc00` + `cln-mvp`): completed-visit billing (`PaymentTransactions` migration 14), partial/full manual payment recording with concurrency & idempotency protection, `PatientBilling`, `CollectionsWorkspace`, `UI-FIX-01` Receptionist creation UI, user activation/deactivation with last-Manager protection, real SQL dashboard (`ManagerOverview.jsx` + `chart.js`), and PDF/XLSX exports (`ManagerReports.jsx`).
+
+### Phase 4 — MSG-01 + AI-01 MVP (11 December 2026)
+
+Completed under owner authorization on `development` (`bf5dc00` + `fin-adm-mvp`): durable event dispatch (`EventDispatches` & `Notifications` migration 15), explicit `NotificationFactory`, background processing (`NotificationBackgroundService` + `NotificationProcessor` with bounded retry & 24-hour clock-controlled reminders), authenticated SignalR `/api/hubs/notifications`, configurable `SendGridEmailAdapter` & `TwilioSmsAdapter`, `NotificationsInbox.jsx` + header unread bell, `AssistantController` / `AssistantService` with safety boundaries, `OpenAiAssistantProvider` + explicit `FaqFallback` mode, and `ClinicAssistant.jsx`.
+
+### FINAL-01 — MVP Integration Audit & Owner Readiness (11 December 2026)
+
+Completed workspace/navigation audit across all four roles, eliminated remaining Patient `profile`/`access` placeholder text via live `AccountProfile.jsx`, hardened `AssistantService` (`LocalClinicData` keeps caller appointments out of external LLM payloads), added SignalR session-revocation & disabled-provider integration assertions, reconciled academic traceability & `P0`–`P3` UI backlog (`docs/UI_BACKLOG.md`), and published `docs/MANUAL_ACCEPTANCE_GUIDE.md`. Focused P2/P3 UI refinement, external live smoke tests (`DEC-08`), and Azure/CI/CD deployment (`REL-01`) await separate owner authorization.
+
+## FINAL-02 and REL-01 · 12 December 2026
+
+FINAL-02 source is preserved. REL-01 introduces same-origin packaging and a manual protected Azure deployment job. Hosted acceptance is pending a dedicated Azure target.

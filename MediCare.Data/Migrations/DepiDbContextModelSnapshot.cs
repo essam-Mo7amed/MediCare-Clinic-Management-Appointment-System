@@ -17,7 +17,7 @@ namespace DepiProject.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.16")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -486,6 +486,9 @@ namespace DepiProject.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("RecommendationRecordId")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("Reference")
                         .HasColumnType("uniqueidentifier");
 
@@ -508,6 +511,8 @@ namespace DepiProject.Migrations
 
                     b.HasKey("AppointmentId");
 
+                    b.HasIndex("RecommendationRecordId");
+
                     b.HasIndex("Reference")
                         .IsUnique();
 
@@ -519,6 +524,171 @@ namespace DepiProject.Migrations
                     b.ToTable("BookingRecords", null, t =>
                         {
                             t.HasCheckConstraint("CK_BookingRecords_Terms", "[Fee]>=0 AND [DurationMinutes]>0 AND [Version]>0 AND ISJSON([PolicyJson])=1");
+                        });
+                });
+
+            modelBuilder.Entity("MediCare.Data.Finance.PaymentTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset>("RecordedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordedUtc");
+
+                    b.HasIndex("ActorId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("AppointmentId", "RecordedUtc");
+
+                    b.ToTable("PaymentTransactions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentTransactions_Valid", "[Amount] > 0 AND [Currency] = 'EGP' AND [Method] IN ('Cash','Card','BankTransfer')");
+                        });
+                });
+
+            modelBuilder.Entity("MediCare.Data.Notifications.EventDispatch", b =>
+                {
+                    b.Property<string>("SourceKey")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTimeOffset>("NextAttemptUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ProcessedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("SourceKey");
+
+                    b.ToTable("EventDispatches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_EventDispatches_Status", "[Attempts] >= 0 AND [Status] IN ('Pending','Completed','Failed')");
+                        });
+                });
+
+            modelBuilder.Entity("MediCare.Data.Notifications.NotificationRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AppointmentReference")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DeliveryAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmailStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<DateTimeOffset?>("ReadUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RecipientUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("SmsStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedUtc");
+
+                    b.HasIndex("RecipientUserId", "SourceKey")
+                        .IsUnique();
+
+                    b.HasIndex("RecipientUserId", "IsRead", "CreatedUtc");
+
+                    b.ToTable("Notifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Notifications_Delivery", "[DeliveryAttempts] >= 0 AND [EmailStatus] IN ('NotApplicable','Pending','Sent','Skipped','Failed') AND [SmsStatus] IN ('NotApplicable','Pending','Sent','Skipped','Failed')");
                         });
                 });
 
@@ -816,6 +986,7 @@ namespace DepiProject.Migrations
                         .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -834,7 +1005,7 @@ namespace DepiProject.Migrations
 
                     b.ToTable("ClinicalDocuments", null, t =>
                         {
-                            t.HasCheckConstraint("CK_ClinicalDocuments_Metadata", "[Length]>0 AND [Status] IN ('Private','Released')");
+                            t.HasCheckConstraint("CK_ClinicalDocuments_Metadata", "[Length]>0 AND [Status] IN ('Private','Released','Withdrawn')");
                         });
                 });
 
@@ -846,8 +1017,23 @@ namespace DepiProject.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Allergies")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("AllergyStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)")
+                        .HasDefaultValue("Unknown");
+
                     b.Property<int>("AppointmentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ClinicalNotes")
+                        .HasMaxLength(12000)
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .HasColumnType("datetimeoffset");
@@ -862,6 +1048,13 @@ namespace DepiProject.Migrations
 
                     b.Property<DateTimeOffset?>("FinalizedUtc")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FollowUpUntil")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("MedicalHistory")
+                        .HasMaxLength(12000)
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
@@ -978,6 +1171,10 @@ namespace DepiProject.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Duration")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("Frequency")
                         .IsRequired()
@@ -1357,6 +1554,11 @@ namespace DepiProject.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("MediCare.Services.Clinical.MedicalRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RecommendationRecordId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("MediCare.Data.Scheduling.DoctorOffering", null)
                         .WithMany()
                         .HasForeignKey("DoctorId", "TypeId")
@@ -1364,6 +1566,26 @@ namespace DepiProject.Migrations
                         .IsRequired();
 
                     b.Navigation("Appointment");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Finance.PaymentTransaction", b =>
+                {
+                    b.HasOne("MediCare.Data.Booking.BookingRecord", "Booking")
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Notifications.NotificationRecord", b =>
+                {
+                    b.HasOne("DepiProject.Model.User", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MediCare.Data.Operations.ContactAttempt", b =>
