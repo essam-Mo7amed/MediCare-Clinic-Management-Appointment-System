@@ -11,6 +11,7 @@ import PatientHome from '@/features/patient/PatientHome.jsx';
 import AccountProfile from '@/features/patient/AccountProfile.jsx';
 import ManagerOverview from '@/features/manager/ManagerOverview.jsx';
 import ManagerReports from '@/features/manager/ManagerReports.jsx';
+import DirectoryAdmin from '@/features/manager/DirectoryAdmin.jsx';
 import ManagerStaffAdmin from '@/features/manager/ManagerStaffAdmin.jsx';
 import LeaveRequests from '@/features/doctor/LeaveRequests.jsx';
 import { ClinicDay } from '@/features/reception/ClinicDay.jsx';
@@ -47,6 +48,7 @@ export default function Shell() {
   if (pageId === 'inbox') content = <NotificationsInbox />;
   if (roleId === 'patient' && pageId === 'home') content = <PatientHome />;
   if (roleId === 'patient' && pageId === 'directory') content = <DoctorDirectory />;
+  if (roleId === 'manager' && pageId === 'directoryAdmin') content = <DirectoryAdmin />;
   if (roleId === 'manager' && pageId === 'settings')
     content = <ManagerStaffAdmin />;
   if (roleId === 'manager' && pageId === 'finance') content = <CollectionsWorkspace />;

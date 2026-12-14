@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Manual UI review · 14 December 2026
+
+Added a role-filtered test guide, manager directory editing and a prescription void form using the existing API. Frontend lint, all 40 Vitest checks, production build and Release API build passed. Vite warned about bundle size. A Chrome and LocalDB run verified the mobile guide at 390px, filters, saved flags, download, sign-in routing, manager specialty creation and doctor editing, registration, booking, queue, clinical records, amendments, replacement, printing, download, billing, account profile, inbox, assistant and voiding. The automated run removed its database. The complete 41-check walkthrough is for manual review, including alternate outcomes, exports, leave and reminders. Record requested changes by test ID.
+
 **8 December 2026 · development · base 00a6802.** Entry state included two untracked audit/discovery reports and an independent working-copy change to DepiProject.csproj (net10.0/10.0.15). The prior audit's successful API and migration runs apply to the earlier net8.0 source. Seven historical migration IDs are listed in ARCHITECTURE.md.
 
 REC-01 has been accepted. ARC-01 verification below establishes the regression baseline for ARC-02. Operator rotation and the decisions register proceed independently.

@@ -1,5 +1,9 @@
 # Implementation trace
 
+## Manual workflow coverage · 14 December 2026
+
+[Manual checks](MANUAL_TESTING.md) cover T01–08 clinic setup, T09–14 patient booking, T15–25 clinic day, T26–30 finance and reports, T31–35 leave and replacement, and T36–41 access and messages. The same IDs appear in the browser guide and downloaded results. Browser marks are tester observations, independent of automated test outcomes.
+
 The [requirements discovery ledgers](REQUIREMENTS_DISCOVERY.md#appendix-a-formal-clause-ledger) retain individual clauses, numbered stories, scenarios, source pages and contradictions. This table tracks delivery against those sources. The [audit](CURRENT_STATE_AUDIT.md#appendix-c-action-by-action-api-inventory) identifies verified API subsets at 00a6802. Update the row when a test changes its evidence.
 
 | Requirements | Implementation/evidence | Open tasks |

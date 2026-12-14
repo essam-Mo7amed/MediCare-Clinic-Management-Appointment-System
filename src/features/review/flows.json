@@ -1,0 +1,371 @@
+[
+  {
+    "id": "T01",
+    "group": "Clinic setup",
+    "role": "manager",
+    "page": "directoryAdmin",
+    "title": "Add a specialty",
+    "steps": "Create a specialty with a unique name, edit its description and try adding the same name again.",
+    "expected": "One entry appears. Duplicate names are rejected. The specialty is available on doctor applications."
+  },
+  {
+    "id": "T02",
+    "group": "Clinic setup",
+    "role": "guest",
+    "page": "access",
+    "title": "Apply as a doctor",
+    "steps": "Create account \u2192 Doctor. Enter a new test email, display name, phone, specialty and matching passwords. Leave city blank. Try signing in.",
+    "expected": "The application is pending. The doctor cannot enter the workspace before approval."
+  },
+  {
+    "id": "T03",
+    "group": "Clinic setup",
+    "role": "manager",
+    "page": "settings",
+    "title": "Approve or reject an application",
+    "steps": "Approve the first applicant. Use a second applicant to test rejection with a reason.",
+    "expected": "Only the approved doctor can sign in and appear in search."
+  },
+  {
+    "id": "T04",
+    "group": "Clinic setup",
+    "role": "manager",
+    "page": "directoryAdmin",
+    "title": "Edit the public doctor profile",
+    "steps": "Select the approved doctor. Change display name, city and specialty. Save and check the directory.",
+    "expected": "Search uses the updated profile. Private contact fields stay hidden."
+  },
+  {
+    "id": "T05",
+    "group": "Clinic setup",
+    "role": "manager",
+    "page": "settings",
+    "title": "Create a receptionist",
+    "steps": "Use Create receptionist account with a unique test email. Sign in as that user.",
+    "expected": "Check-in desk opens with receptionist actions."
+  },
+  {
+    "id": "T06",
+    "group": "Clinic setup",
+    "role": "manager",
+    "page": "managerSchedule",
+    "title": "Publish a consultation",
+    "steps": "Choose the doctor. Set Consultation to 30 minutes, 300 EGP and Published. Save offering. Add working intervals for today and a future weekday, for example 09:00 to 17:00.",
+    "expected": "The patient directory shows the saved terms. Slots must fit the hours and booking notice period."
+  },
+  {
+    "id": "T07",
+    "group": "Clinic setup",
+    "role": "manager",
+    "page": "managerSchedule",
+    "title": "Set breaks and vacation dates",
+    "steps": "Before booking, add a midday break inside the interval and a vacation on a spare date. Check availability, then remove the test dates.",
+    "expected": "Overlapping slots disappear. Removing the blocks restores otherwise eligible times."
+  },
+  {
+    "id": "T08",
+    "group": "Clinic setup",
+    "role": "doctor",
+    "page": "doctorSchedule",
+    "title": "Inspect the doctor calendar",
+    "steps": "Check the assigned appointments and personal hours, breaks, offerings and vacations. Change the calendar date and view.",
+    "expected": "The doctor sees their schedule and assigned visits."
+  },
+  {
+    "id": "T09",
+    "group": "Patient booking",
+    "role": "guest",
+    "page": "access",
+    "title": "Register a patient",
+    "steps": "Create account \u2192 Patient. Use a new test email and matching passwords. Sign in.",
+    "expected": "The patient overview opens. Check Account & profile for the linked identity."
+  },
+  {
+    "id": "T10",
+    "group": "Patient booking",
+    "role": "guest",
+    "page": "directory",
+    "title": "Browse without signing in",
+    "steps": "Filter by name, city and specialty. Clear filters and open details and times.",
+    "expected": "Only active approved profiles appear. Booking needs a patient login."
+  },
+  {
+    "id": "T11",
+    "group": "Patient booking",
+    "role": "patient",
+    "page": "directory",
+    "title": "Book a visit for today",
+    "steps": "Choose a consultation and an available time today, beyond the minimum notice. Verify the fee. Try without consent, then accept and confirm once.",
+    "expected": "Confirmation includes a reference. Save it for check-in. If today is full, use a future date and check in on that day."
+  },
+  {
+    "id": "T12",
+    "group": "Patient booking",
+    "role": "patient",
+    "page": "appointments",
+    "title": "Reschedule a future booking",
+    "steps": "Create a second booking several days ahead. Open its details and reschedule before the cutoff.",
+    "expected": "The new time appears and the change history advances. The old time is available if still eligible."
+  },
+  {
+    "id": "T13",
+    "group": "Patient booking",
+    "role": "patient",
+    "page": "appointments",
+    "title": "Cancel and check the cutoff",
+    "steps": "Cancel the rescheduled booking before its cutoff. Check history. Compare the actions available for a visit inside the cutoff.",
+    "expected": "Cancellation is recorded once. Late changes are unavailable or rejected."
+  },
+  {
+    "id": "T14",
+    "group": "Patient booking",
+    "role": "patient",
+    "page": "directory",
+    "title": "Check slot conflicts and follow-ups",
+    "steps": "Try confirming the same slot from two patient sessions. If a follow-up offering exists, try it with an ineligible patient.",
+    "expected": "One slot can be booked once. A follow-up needs an eligible existing recommendation for that doctor."
+  },
+  {
+    "id": "T15",
+    "group": "Clinic day",
+    "role": "receptionist",
+    "page": "registration",
+    "title": "Book for a patient",
+    "steps": "Find a registered patient by name or create a separate desk-only profile. Select the patient, choose a doctor and slot, capture consent and confirm.",
+    "expected": "The receipt identifies the intended visit. A desk-only profile does not create a patient login."
+  },
+  {
+    "id": "T16",
+    "group": "Clinic day",
+    "role": "receptionist",
+    "page": "desk",
+    "title": "Check in a patient",
+    "steps": "Find today\u2019s confirmed visit by reference. Choose Check in. Open Waiting list.",
+    "expected": "Arrival time appears and the patient enters the queue once."
+  },
+  {
+    "id": "T17",
+    "group": "Clinic day",
+    "role": "doctor",
+    "page": "consultations",
+    "title": "Start a consultation",
+    "steps": "Filter to waiting visits and locate the reference. Clear the filter before starting the visit.",
+    "expected": "The visit moves to InProgress and leaves the waiting queue."
+  },
+  {
+    "id": "T18",
+    "group": "Clinic day",
+    "role": "doctor",
+    "page": "clinical",
+    "title": "Save a note and prescription draft",
+    "steps": "Open clinical record on the active visit. Enter synthetic symptoms, diagnosis and treatment notes. Save clinical draft. Add prescription instructions and medication fields. Save and finalize the prescription.",
+    "expected": "Reopening shows the saved data. The patient cannot read drafts."
+  },
+  {
+    "id": "T19",
+    "group": "Clinic day",
+    "role": "doctor",
+    "page": "clinical",
+    "title": "Attach a document",
+    "steps": "Upload a small synthetic PNG. Verify its name before release.",
+    "expected": "The file starts private. An unrelated patient cannot download it."
+  },
+  {
+    "id": "T20",
+    "group": "Clinic day",
+    "role": "doctor",
+    "page": "consultations",
+    "title": "Complete the visit",
+    "steps": "Complete the active consultation. Reopen the completed record in Notes & prescriptions.",
+    "expected": "The visit appears in history and a charge reflects the agreed fee."
+  },
+  {
+    "id": "T21",
+    "group": "Clinic day",
+    "role": "doctor",
+    "page": "clinical",
+    "title": "Release the record and prescription",
+    "steps": "Finalize the record, release it, then release the attachment and finalized prescription.",
+    "expected": "The patient can now see the released summary, document and prescription."
+  },
+  {
+    "id": "T22",
+    "group": "Clinic day",
+    "role": "patient",
+    "page": "records",
+    "title": "Print and download",
+    "steps": "Open the released prescription. Verify patient name, doctor name, date, version and instructions. Print to PDF and download the attachment.",
+    "expected": "The printout matches the visit and the downloaded file matches the uploaded file."
+  },
+  {
+    "id": "T23",
+    "group": "Clinic day",
+    "role": "doctor",
+    "page": "clinical",
+    "title": "Amend and replace",
+    "steps": "Append a correction with a reason. Prepare a replacement prescription, edit, save, finalize and release it.",
+    "expected": "The note retains its original text and amendment. The previous prescription stays released until its replacement is issued."
+  },
+  {
+    "group": "Clinic day",
+    "role": "doctor",
+    "page": "clinical",
+    "title": "Void a test prescription",
+    "steps": "On a spare finalized or released prescription, expand Void prescription, enter a reason and confirm. Use a different record for the replacement test.",
+    "expected": "The selected version shows Voided. The original entry stays in the record history.",
+    "id": "T24"
+  },
+  {
+    "id": "T25",
+    "group": "Clinic day",
+    "role": "receptionist",
+    "page": "desk",
+    "title": "Record missed visits",
+    "steps": "Use two spare visits. After one confirmed visit ends, record no-show. Check in the other, enter a reason and record arrived but not seen.",
+    "expected": "Each has its own attendance status. Neither becomes a completed consultation."
+  },
+  {
+    "id": "T26",
+    "group": "Payments & reporting",
+    "role": "receptionist",
+    "page": "collections",
+    "title": "Collect payment",
+    "steps": "Search for the completed visit. Manage payments \u2192 record a partial amount and method. Try an overpayment, then pay the remainder.",
+    "expected": "The balance moves from unpaid to partially paid to paid. Excess payment is rejected."
+  },
+  {
+    "id": "T27",
+    "group": "Payments & reporting",
+    "role": "patient",
+    "page": "billing",
+    "title": "Reconcile the patient balance",
+    "steps": "Compare the agreed fee, payments and outstanding amount with the receipt. Check Account & profile.",
+    "expected": "Only this patient\u2019s charges appear and the balance matches."
+  },
+  {
+    "id": "T28",
+    "group": "Payments & reporting",
+    "role": "manager",
+    "page": "finance",
+    "title": "Review collections",
+    "steps": "Filter by payment status and search for the completed visit. Open payment details.",
+    "expected": "Payment amount, method, time and collecting staff agree with the desk records."
+  },
+  {
+    "id": "T29",
+    "group": "Payments & reporting",
+    "role": "manager",
+    "page": "operations",
+    "title": "Check the dashboard and queues",
+    "steps": "Compare overview totals, Appointment desk, Appointments and Waiting list against the visits just created.",
+    "expected": "Counts and visit states agree for the selected dates."
+  },
+  {
+    "id": "T30",
+    "group": "Payments & reporting",
+    "role": "manager",
+    "page": "reports",
+    "title": "Export reports",
+    "steps": "Choose a range covering the test visits. Generate appointment activity and payment reports. Download PDF and XLSX.",
+    "expected": "Both exports open and agree with the displayed totals and dates."
+  },
+  {
+    "id": "T31",
+    "group": "Leave & replacement",
+    "role": "doctor",
+    "page": "doctorSchedule",
+    "title": "Request leave",
+    "steps": "Create a future confirmed visit first. Submit leave covering that date with a reason. Withdraw a separate pending request.",
+    "expected": "The request appears in manager review. The withdrawn request cannot be approved."
+  },
+  {
+    "id": "T32",
+    "group": "Leave & replacement",
+    "role": "manager",
+    "page": "managerSchedule",
+    "title": "Decide leave and review impact",
+    "steps": "Review impact and compare affected references. Supply a reason, acknowledge the impact and approve. Reject a separate pending request.",
+    "expected": "Approved leave blocks the affected times and creates contact work for cancelled bookings. Rejected leave leaves bookings intact."
+  },
+  {
+    "id": "T33",
+    "group": "Leave & replacement",
+    "role": "receptionist",
+    "page": "contact",
+    "title": "Record contact attempts",
+    "steps": "Open a cancellation task. Record Attempted or Unreachable. On a separate task record Declined.",
+    "expected": "Attempts remain visible in history. Declining closes the task without a replacement."
+  },
+  {
+    "id": "T34",
+    "group": "Leave & replacement",
+    "role": "receptionist",
+    "page": "contact",
+    "title": "Arrange a replacement",
+    "steps": "Select Accepted on an open task. Choose an eligible doctor, date and available time. Record agreement and save.",
+    "expected": "A replacement reference appears and the task closes. Check the linked bookings in Appointments."
+  },
+  {
+    "id": "T35",
+    "group": "Leave & replacement",
+    "role": "manager",
+    "page": "contact",
+    "title": "Audit contact work",
+    "steps": "Inspect open and closed contacts after the receptionist saves outcomes.",
+    "expected": "The manager can review outcomes and replacement references."
+  },
+  {
+    "id": "T36",
+    "group": "Access & messages",
+    "role": "guest",
+    "page": "access",
+    "title": "Recover access",
+    "steps": "With a configured test mailbox, choose Recover access. Request a code, verify it, set a new password and sign in again.",
+    "expected": "The new password works. Expired or reused codes fail. A mailbox is required for the successful path."
+  },
+  {
+    "id": "T37",
+    "group": "Access & messages",
+    "role": "patient",
+    "page": "inbox",
+    "title": "Check notifications and reminders",
+    "steps": "Keep Inbox open during booking changes in a second session. Check connection status, refresh and mark messages read. For a reminder, wait for the configured reminder window.",
+    "expected": "New messages reach the intended account. Read count updates. Reminder delivery depends on worker timing."
+  },
+  {
+    "id": "T38",
+    "group": "Access & messages",
+    "role": "patient",
+    "page": "home",
+    "title": "Ask the assistant",
+    "steps": "Open Assistant and ask which specialties are available, then ask about cancellation policy.",
+    "expected": "Answers reflect the clinic directory and policy. The assistant cannot change a booking."
+  },
+  {
+    "id": "T39",
+    "group": "Access & messages",
+    "role": "patient",
+    "page": "profile",
+    "title": "Check role boundaries",
+    "steps": "While signed in as a patient, enter #/workspace/manager/settings in the same tab. Return to your workspace. Sign out and try reopening a private route.",
+    "expected": "The manager screen is denied. Signed-out users are directed to sign in."
+  },
+  {
+    "id": "T40",
+    "group": "Access & messages",
+    "role": "manager",
+    "page": "settings",
+    "title": "Disable and restore an account",
+    "steps": "Use a spare receptionist account in another browser. Deactivate it, try a protected action there, then activate it and sign in again.",
+    "expected": "The old session loses access. The restored account can sign in."
+  },
+  {
+    "id": "T41",
+    "group": "Access & messages",
+    "role": "manager",
+    "page": "directoryAdmin",
+    "title": "Retire a test listing",
+    "steps": "Use only a disposable doctor and unused specialty. Confirm deactivation and search the directory again. This operation has no undo on this screen.",
+    "expected": "The listing disappears. Deactivating a doctor also disables the login."
+  }
+]

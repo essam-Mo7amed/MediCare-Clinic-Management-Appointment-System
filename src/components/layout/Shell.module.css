@@ -85,3 +85,63 @@
     padding: 1.5rem var(--page-gutter) max(6rem, calc(5rem + env(safe-area-inset-bottom)));
   }
 }
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.45rem;
+  overflow-wrap: anywhere;
+  padding-top: 1.75rem;
+}
+.content :global(.card) {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.content :where(select, textarea, input:not([type='checkbox'], [type='radio'], [type='hidden'])) {
+  max-width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-control);
+  padding: 0.48rem 0.75rem;
+}
+.content :where(form, fieldset, label) {
+  min-width: 0;
+  max-width: 100%;
+}
+.content :where(h2) {
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  font-weight: 750;
+}
+.content :global(.btn-primary) {
+  --bs-btn-bg: var(--brand-primary);
+  --bs-btn-color: var(--surface);
+  --bs-btn-border-color: var(--brand-primary);
+  --bs-btn-hover-bg: #0a6260;
+  --bs-btn-hover-border-color: #0a6260;
+}
+.content :global(.btn-sm) {
+  padding: 0.48rem 0.85rem;
+  border-radius: 0.65rem;
+  font-weight: 650;
+}
+.content :global(.table) {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--text-primary);
+  vertical-align: middle;
+}
+.content :global(.table) th {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+@media (max-width: 767px) {
+  .content {
+    padding-bottom: 8rem;
+  }
+  .content :global(.d-flex) {
+    flex-wrap: wrap;
+  }
+}

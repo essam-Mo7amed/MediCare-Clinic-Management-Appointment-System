@@ -1,5 +1,9 @@
 # MediCare Multi-Agent Handover
 
+## Manual UI review · 14 December 2026
+
+Branch `ui/manual-workflow-review` starts at main 4f4b387. Open `/#/review` or [the manual walkthrough](MANUAL_TESTING.md). Start with T01 for an empty clinic or T11 for a clinic with accounts and published hours. Use a separate tab per role. The downloadable report includes test IDs and spaces for actual results and requested changes. A temporary local preview uses a separate disposable database. Credentials and test mail stay outside the repository.
+
 ## Latest verified state · FINAL-01 MVP Integration Audit (11 December 2026)
 
 - **Branch & HEAD:** `development` at `bf5dc00` (working tree includes full audited MVP across Phases 1–4 + FINAL-01 integration fixes)
