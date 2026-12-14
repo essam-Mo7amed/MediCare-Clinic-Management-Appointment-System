@@ -27,7 +27,22 @@ public sealed class AppointmentStore(
     IScheduleRepository schedules
 ) : IAppointmentStore
 {
-    public async Task<Reservation?> Owned(string actor, Guid reference, CancellationToken ct) =>
+    public async Task<Reservation?> Owned(string actor, Guid reference, CancellationToken ct)
+    {
+        try
+        {
+            return await ReadOwned(actor, reference, ct);
+        }
+        catch (Microsoft.Data.SqlClient.SqlException error) when (
+            error.Number == 1205 && db.Database.CurrentTransaction is null &&
+            System.Transactions.Transaction.Current is null)
+        {
+            // Only the standalone lookup can be repeated. The unit of work owns transactional failures.
+            return await ReadOwned(actor, reference, ct);
+        }
+    }
+
+    private async Task<Reservation?> ReadOwned(string actor, Guid reference, CancellationToken ct) =>
         await db.Set<BookingRecord>()
             .AsNoTracking()
             .Include(b => b.Appointment)

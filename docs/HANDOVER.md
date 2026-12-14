@@ -1,5 +1,9 @@
 # MediCare Multi-Agent Handover
 
+## Workflow review, 14 December 2026
+
+The original worktree is on main at 4f4b387. Review branch `fix/workflow-audit-20261214` adds one retry for an isolated booking ownership read selected as a SQL deadlock victim and checks prescription print access. It removes the tracked clinical upload from the index. The original blob remains in repository history. Its contents were not inspected. See [verification evidence](PROGRESS.md#workflow-review-14-december-2026).
+
 ## Latest verified state · FINAL-01 MVP Integration Audit (11 December 2026)
 
 - **Branch & HEAD:** `development` at `bf5dc00` (working tree includes full audited MVP across Phases 1–4 + FINAL-01 integration fixes)

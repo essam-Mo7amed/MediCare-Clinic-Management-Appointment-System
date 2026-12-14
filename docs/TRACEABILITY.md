@@ -1,5 +1,9 @@
 # Implementation trace
 
+## Prescription print and booking verification, 14 December 2026
+
+ClinicalWorkflowTests.ClinicalRecordsRespectEncounterOwnershipAndRelease covers the assigned doctor, another doctor, unrelated patients, a linked patient, a desk-only profile and receptionist denial. Both Chrome runs checked the names on the released print view. DeskOperationsTests.CheckInSerializesAgainstCancellationOrApprovedLeave checks that competing writes produce a single valid transition. The deadlock retry itself requires SQL Server to choose the initial read as a victim, which the test does not force.
+
 The [requirements discovery ledgers](REQUIREMENTS_DISCOVERY.md#appendix-a-formal-clause-ledger) retain individual clauses, numbered stories, scenarios, source pages and contradictions. This table tracks delivery against those sources. The [audit](CURRENT_STATE_AUDIT.md#appendix-c-action-by-action-api-inventory) identifies verified API subsets at 00a6802. Update the row when a test changes its evidence.
 
 | Requirements | Implementation/evidence | Open tasks |

@@ -1,5 +1,11 @@
 # Engineering progress
 
+## Workflow review, 14 December 2026
+
+Main 4f4b387 passed `dotnet build DepiProject.sln -c Release -m:1`, `dotnet test DepiProject.sln -c Release --no-build -m:1` (61 SQL, 35 unit), `npm ci`, `npm run lint`, `npm test` (40) and `npm run build`. The fix branch passed the Release build and all 96 backend cases with expanded print assertions. Its frontend source and lockfile match main. API publish excluded App_Data. Vite reported a large production chunk. NuGet and npm reported no vulnerable packages.
+
+A temporary Chrome harness exercised both main and the branch API with the same built frontend. It covered account registration, access denial, approval, assisted booking, check-in, queue, consultation, amendments, prescription replacement, names on print, download, billing, profile, inbox and assistant. A disposable clinic used America/New_York because UTC had insufficient same-day slots after notice. Each completed browser run verified removal of its own LocalDB database. Live external delivery and Azure deployment were outside the review. Before merging, review the tracked upload in repository history with the owner.
+
 **8 December 2026 · development · base 00a6802.** Entry state included two untracked audit/discovery reports and an independent working-copy change to DepiProject.csproj (net10.0/10.0.15). The prior audit's successful API and migration runs apply to the earlier net8.0 source. Seven historical migration IDs are listed in ARCHITECTURE.md.
 
 REC-01 has been accepted. ARC-01 verification below establishes the regression baseline for ARC-02. Operator rotation and the decisions register proceed independently.
