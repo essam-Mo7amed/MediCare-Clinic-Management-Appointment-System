@@ -281,7 +281,14 @@ public sealed class ClinicalService(
             ? await store.PatientPrescriptionVersion(versionId, actor, ct)
             : await store.DoctorPrescriptionVersion(versionId, actor, ct);
         if (version is null || patient && version.ReleasedUtc is null) throw Missing();
-        return Map(version);
+
+        var parties = await store.PrescriptionParties(versionId, ct) ?? throw Missing();
+
+        return Map(version) with
+        {
+            PatientName = parties.PatientName,
+            DoctorName = parties.DoctorName
+        };
     }
 
     private async Task<PrescriptionVersion> CurrentPrescription(int appointmentId, string actor, CancellationToken ct)
