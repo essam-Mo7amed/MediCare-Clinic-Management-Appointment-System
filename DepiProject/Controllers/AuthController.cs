@@ -145,6 +145,11 @@ namespace DepiProject.Controllers
                 });
             }
 
+            if (await _context.Doctors.AnyAsync(d => d.User.PhoneNumber == dto.PhoneNumber))
+            {
+                return BadRequest(new { Message = "This phone number is already registered." });
+            }
+
             var specialization = await _context.Specializations
                 .FirstOrDefaultAsync(s =>
                     s.SpecializationId == dto.SpecializationId &&

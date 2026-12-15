@@ -1,13 +1,13 @@
 name: MediCare release
 on:
   push:
-    branches: [development]
+    branches: [main, development]
   pull_request:
-    branches: [development]
+    branches: [main, development]
   workflow_dispatch:
     inputs:
       deploy:
-        description: Deploy this development revision to the approved academic Azure environment
+        description: Deploy this main or development revision to the approved academic Azure environment
         type: boolean
         default: false
 
@@ -52,7 +52,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/development'
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/development')
     needs: verify
     runs-on: windows-2022
     environment: academic-azure
