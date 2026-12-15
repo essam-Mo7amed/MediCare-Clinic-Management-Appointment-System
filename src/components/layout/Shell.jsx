@@ -49,7 +49,7 @@ export default function Shell() {
   if (pageId === 'availability') content = <AvailabilitySearch />;
   if (pageId === 'inbox') content = <NotificationsInbox />;
   if (roleId === 'patient' && pageId === 'home') content = <PatientHome />;
-  if (roleId === 'patient' && pageId === 'directory') content = <DoctorDirectory />;
+  if (pageId === 'directory') content = <DoctorDirectory />;
   if (roleId === 'manager' && pageId === 'settings')
     content = <ManagerStaffAdmin />;
   if (roleId === 'manager' && pageId === 'directoryAdmin') content = <ManagerDirectoryAdmin />;
@@ -57,7 +57,7 @@ export default function Shell() {
   if (roleId === 'manager' && pageId === 'reports') content = <ManagerReports />;
   if (roleId === 'receptionist' && pageId === 'collections') content = <CollectionsWorkspace />;
   if (roleId === 'patient' && pageId === 'billing') content = <PatientBilling />;
-  if (roleId === 'patient' && ['access', 'profile'].includes(pageId))
+  if (pageId === 'profile')
     content = <AccountProfile />;
   if (roleId === 'manager' && pageId === 'managerSchedule')
     content = (

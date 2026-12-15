@@ -72,7 +72,6 @@ export const roles = [
       { id: 'contact', label: 'Contact work', icon: 'MessagesSquare', group: 'Operations' },
       { id: 'finance', label: 'Financials', icon: 'ChartNoAxesCombined', group: 'Operations' },
       { id: 'reports', label: 'Reports & exports', icon: 'ChartPie', group: 'Admin' },
-      { id: 'directoryAdmin', label: 'Doctors & specialties', icon: 'Stethoscope', group: 'Admin' },
       { id: 'settings', label: 'Settings & staff', icon: 'Settings2', group: 'Admin' },
       { id: 'directoryAdmin', label: 'Specializations & directory', icon: 'ClipboardPlus', group: 'Admin' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Admin' },

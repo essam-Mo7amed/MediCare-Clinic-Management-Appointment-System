@@ -5,6 +5,12 @@ import flows from '../../docs/manual-flows.json';
 import arabic from '../../docs/manual-flows.ar.json';
 
 describe('Arabic navigation and manual testing', () => {
+  it('keeps workspace routes unique for each role', () => {
+    for (const role of roles) {
+      const ids = role.navigation.map((item) => item.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
   it('covers the menu of each role', () => {
     for (const role of roles) {
       for (const label of [
