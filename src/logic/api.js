@@ -8,6 +8,42 @@ const messages = {
   429: 'Too many attempts. Try again later.',
 };
 
+export const apiRoutes = {
+  assistant: {
+    ask: '/assistant/ask',
+  },
+  doctors: {
+    list: '/Doctors',
+    detail: (id) => `/Doctors/${id}`,
+    update: (id) => `/Doctors/${id}`,
+    deactivate: (id) => `/Doctors/${id}/deactivate`,
+  },
+  specializations: {
+    list: '/Specializations',
+    detail: (id) => `/Specializations/${id}`,
+    create: '/Specializations',
+    update: (id) => `/Specializations/${id}`,
+    deactivate: (id) => `/Specializations/${id}/deactivate`,
+  },
+  workingHours: {
+    list: (doctorId) => `/WorkingHours/doctor/${doctorId}`,
+    create: (doctorId) => `/WorkingHours/doctor/${doctorId}`,
+    update: (id) => `/WorkingHours/${id}`,
+    delete: (id) => `/WorkingHours/${id}`,
+  },
+  vacations: {
+    list: (doctorId) => `/DoctorVacations/doctor/${doctorId}`,
+    create: (doctorId) => `/DoctorVacations/doctor/${doctorId}`,
+    update: (id) => `/DoctorVacations/${id}`,
+    delete: (id) => `/DoctorVacations/${id}`,
+  },
+  appointments: {
+    receipt: (reference) => `/bookings/${reference}`,
+    record: (appointmentId) => `/clinical/appointments/${appointmentId}/record`,
+    patientRecord: (appointmentId) => `/clinical/patients/me/records/${appointmentId}`,
+  },
+};
+
 export function errorMessage(status, payload) {
   if (status >= 500) return 'The clinic service is unavailable. Try again later.';
   const fields = payload?.errors;

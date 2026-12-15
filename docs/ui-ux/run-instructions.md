@@ -2,25 +2,35 @@
 
 ## Prerequisites
 
-- A modern browser (or VS Code's integrated browser) with JavaScript enabled.
-- No package manager, dependencies, backend, database, build tool, credentials, or network connection are required for the static prototype.
+- Node.js **22.12.0 or later on a supported line**: `^22.12.0`, `^24.0.0`, or `>=26.0.0` (Vitest 5 engine requirement).
+- npm (bundled with Node.js).
+- A modern browser.
 
-## Open
+## Install and run
 
-1. Open the project folder in VS Code.
-2. Open the root `index.html` in a browser using VS Code's **Open in Browser** action / the browser integration, or open the file directly from the file manager.
-3. Use **Demo role** to switch among Patient, Receptionist, Doctor, and Manager. Role switching is for design review; it is not sign-in or authorization.
+From the Medicare project root:
 
-The repository contains no `package.json`, project task configuration, README run script, ASP.NET solution/project, or backend. Therefore no `npm`, `dotnet`, database, or server command is claimed or required. I verified the static root page loaded in the integrated browser from the local file URL and its role-aware patient screen rendered. No automated test command exists in the inspected repository.
+```sh
+npm install
+npm run dev
+```
 
-## Manual validation performed
+Open the local URL printed by Vite (normally `http://localhost:5173`). The app uses hash-based routes; select a role from the landing screen or use the role switcher in a workspace.
 
-- Loaded the static page and navigated every role's visible screens in the integrated browser.
-- At 360px, 768px and 1280px browser viewport widths, checked every role's visible screen for page-wide horizontal overflow; none was detected. This is a manual browser review, not a responsive test suite.
-- Exercised booking conflict and changed-terms/reconfirmation paths, successful simulated confirmation, late cancellation denial, failed reschedule preserving the original, manager stale-impact refresh, and early check-in denial.
-- Reviewed patient view to confirm drafts are not rendered, and tried finalizing note with missing content / missing not-assessed reason.
-- Checked editor diagnostics for the active JavaScript and HTML; no diagnostics were reported. No formal automated, security, accessibility, integration, or backend tests were run.
+## Verification commands
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+`npm test` runs Vitest unit tests for the pure business-rule helpers in `src/logic/`. `npm run build` writes the production bundle to `dist/`. `npm run preview` serves that bundle locally. No credentials, database, or backend service are needed.
+
+## Manual UI review
+
+Responsive checks were performed at 360px, 768px, and 1280px for every role route. The review covered light/dark theme rendering, the mobile bottom navigation and More drawer, keyboard-accessible dialogs, booking conflict and changed-terms behavior, failed reschedule preservation, early check-in denial, and the prescription print sheet. These checks complement the unit suite; they are not a formal accessibility, security, or production-readiness certification.
 
 ## Prototype data and persistence
 
-All UI records and actions are synthetic/local and may reset on page reload; theme preference alone is stored in browser `localStorage`. No external requests or service integrations are made. Do not enter real patient information or credentials. A success message describes only a simulated design interaction, never a real booking or saved record.
+All people, appointments, settings, reports, and outcomes are synthetic. Workflow changes are local/in-memory and may reset on reload; only the theme preference is stored in browser `localStorage`. No appointments are truly reserved, records are not persisted, notifications are not sent, files are not uploaded, and payment/export actions are simulations. Do not enter real patient information or credentials.

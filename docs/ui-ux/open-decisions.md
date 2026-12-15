@@ -2,7 +2,7 @@
 
 ## Evidence available
 
-The workspace contains a static frontend: `index.html`, `style.css`, `script.js`, `assets/app.js`, `assets/styles.css`, and an empty `docs/ui-ux/` folder before this work. The supplied workspace includes no `MediCare - Requirements and Decisions - Team Handoff.pdf`, database proposal, Additional Deliverables DOCX, ER diagram/image, original assignment PDF, README, package scripts, ASP.NET solution/project, backend, or tests. The embedded requirements baseline is the only detailed source available here. Exact RQ acceptance criteria, UC-MC-01–23 titles/steps, POL-01–14 wording, and full SC-01–40 scenarios therefore remain unverified. No mapping text is invented; see [requirement-traceability.md](requirement-traceability.md).
+The workspace now contains an active React/Vite front end and UI/UX documentation. The supplied source material did not include the handoff PDF, database proposal, Additional Deliverables DOCX, ER diagram/image, or original assignment PDF. The embedded requirements baseline is the only detailed source available here. Exact acceptance criteria, use-case titles/steps, policy wording, and complete scenario mappings therefore remain unverified. No mapping text is invented; see [requirement-traceability.md](requirement-traceability.md).
 
 ## OPEN decisions from the baseline (preserved verbatim in meaning)
 
@@ -54,14 +54,14 @@ The supplied baseline explicitly notes the initial ER/schema proposal is incompl
 
 - All names, booking references, counts, schedule slots, reports, contact tasks, messages and account/clinical examples are synthetic placeholders; they are not real people or records.
 - Static UI role selection is a demo convenience, not authentication or an authorization security boundary. Do not use for clinic operations or real patients.
-- Demo operations are in-memory only, with no server clock, durable persistence, concurrency, idempotency, notifications, external provider, upload storage, exports, deployment, tests or database.
+- Demo operations are in-memory only, with no authoritative server clock, durable persistence, transaction concurrency, idempotency, notifications, external provider, upload storage, real exports, deployment, or database. Unit tests cover selected business-rule helpers; they do not prove end-to-end or backend behavior.
 - The prototype illustrates local UI pathways and a few boundary outcomes. It does not exhaustively implement every requirement, enforce every role-state combination, or validate every concurrency race, interval boundary, correction, transaction, report formula or backend API.
 - Availability shown is synthetic and cannot prove that a doctor schedule has been published/approved, or that a slot remains free.
 - Password, contact, file, report and transaction screens do not call services. `localStorage` is used only for the local theme preference.
-- There is no FullCalendar or Chart.js library in the repository. An accessible schedule list and textual report summary are used rather than introducing external packages in this no-build static prototype.
+- No calendar or charting dependency is used. An accessible schedule list and textual/synthetic report summary are used; Vite provides the development and production build workflow.
 - No handover/release/deployment dashboard is supplied because no such operational requirement or verified service exists.
 - Current design palette, type scale, spacing and visual styling are a proposal only; there is no approved brand identity. No formal accessibility audit or WCAG certification was run.
 
-## Existing-source discrepancy / retention note
+## Prototype migration note
 
-The workspace's earlier static mock showed hard-coded success/financial and message examples that could be misread as completed operations, role navigation that did not completely match the four-role baseline, and unmarked profile/demo values. The active application now uses the new prototype root with explicit demo labels. The historical markup remains in `index.html` but is hidden from the active presentation, and the old `assets/styles.css` is still linked; it was retained rather than deleting the original static scaffold. Backend, business/data, migrations, secrets and deployment files were not present and were not modified.
+The active React application clearly labels its synthetic outcomes and supported roles. No original production backend, business-data store, migrations, secrets, or deployment services were supplied or modified. The interface remains a front-end demonstration, not an operational clinic system.

@@ -274,3 +274,25 @@ Verified tree checkpoint: `refs/checkpoints/final-integration`. Application is r
 ## FINAL-02 and REL-01 · 12 December 2026
 
 Recovered the FINAL-02 working tree and the Chrome harness with three desktop/mobile screenshots. Antigravity reported 28 successful overflow checks at 360, 768, 1024 and 1440 pixels. The harness and screenshots were recovered; the original task-1120 exit receipt was not independently reproduced. The release changes share the HTTP session predicates with connected notification delivery, close expired hub authentication, keep raw user text out of external AI prompts, and package private storage separately from the public SPA.
+
+## Endpoint-to-frontend audit and focused UI integration · 15 December 2026
+
+The owner authorized proceeding without a five-hour meter reading; no usage amount or remaining-time estimate was available, so none is claimed. Entry branch was `main` at `4f4b387` with `MERGE_HEAD` present (`frontend` merge) and 38 unmerged paths, including conflict markers in the active React import graph. The existing tree, conflict state, and checkpoint refs were inspected before edits. No merge conflict was resolved or overwritten.
+
+Completed a source-grounded inventory of all 19 API controllers, DTOs, service contracts, mapped health endpoint and SignalR hub. The complete endpoint/request-response/role/page/API-caller matrix is [API_FRONTEND_MAPPING.md](API_FRONTEND_MAPPING.md). It distinguishes caller presence from runtime verification and records the existing overlapping regex/explicit Desk routes observed in the current branch.
+
+Implementation in this working tree adds the dedicated role-routed Assistant view, conversation reset/retry/loading/safety disclosures, Manager directory and specialization administration, exact-time doctor availability search, `WorkingHours` list/edit and `DoctorVacations` update calls, a patient booking-receipt detail, and explicit doctor/patient clinical record reads. New API route builders in `src/logic/api.js` are used by the new flows. No backend contract or migration was changed. CSS Modules use theme tokens for new feature styling; the prior global design-system files and existing merge-owned changes were left intact.
+
+| Check | Observed outcome |
+|---|---|
+| Workspace diagnostics | No diagnostics reported in the edited React/JS modules checked (`ClinicAssistant`, `ManagerDirectoryAdmin`, `ScheduleSettings`, `ClinicalWorkspace`, `AppointmentWorkspace`, `PatientRecordsHub`, `AvailabilitySearch`, `Shell`, `TopBar`, `roles.js`, `api.js`). |
+| Merge integrity | Unresolved conflict markers remain in 14 active React source files (including auth, booking, directory, clinical note, manager, patient and landing modules). `WorkspaceContent.jsx` and demo data are unmerged as well. Preserved; no conflict resolution attempted. |
+| Targeted changed-file lint | `npx eslint` over the 11 edited JS/JSX modules passed before dependency restoration was attempted. |
+| Repository lint | Initial `npm run lint` failed on 14 existing conflict-marker parse errors and one temporary Shell `useState` error; Shell import was fixed. A later full lint could not start because `npm ci` failed and left the local ESLint executable unavailable. |
+| Vitest | `npm test` ran 9 files: 7 passed with 41 tests; 2 suites failed. `appointment-management.test.js` could not resolve the already-declared `luxon` package, and `directory-view.test.js` hit the existing merge marker in `DoctorDirectory.jsx`. |
+| Production build | `npm run build` failed resolving the already-declared `@microsoft/signalr` package before it reached the merge-conflicted application source. |
+| Dependency restoration | `npm ci --no-audit --no-fund` failed with Windows `EPERM` unlinking `node_modules/@esbuild/win32-x64/esbuild.exe`, which was held open by the existing esbuild terminal. No further install attempt was made; preserve that process and coordinate before retrying. |
+| Browser/API/backend | Not run. No SQL database or backend test was used. |
+| Database/migrations | No changes and no database operations. `MediCare_ManualDev` was not touched. |
+
+Resolve the frontend merge with its owner first; ensure the esbuild process releases its executable, restore exact locked dependencies with `npm ci`, then run `npm run lint`, `npm test`, and `npm run build`. Correct merge/integration issues without discarding either branch's work, and verify endpoint behavior using existing disposable SQL-backed test conventions. No controller action is currently marked as missing a frontend caller in the audit; readiness and Development Swagger are infrastructure endpoints, not user-workspace screens. Do not claim milestone completion or create a checkpoint until verification passes and merge ownership is understood.

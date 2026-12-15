@@ -1,0 +1,91 @@
+export const demoFixtures = {
+  defaultPatientName: 'Mariam Hassan',
+  patientProfile: {
+    name: 'Mariam Hassan',
+    dateOfBirth: '1991-02-15',
+    email: 'mariam@example.invalid',
+    phone: '',
+    preference: 'neither',
+  },
+  patientRecordPreview: {
+    status: 'Finalized',
+    encounterTitle: 'Encounter summary',
+    encounterDescription: 'Released by the original author. Full clinical content is intentionally omitted from this interface preview.',
+    prescriptionDescription: 'Print view includes patient, author, issue date, instructions, version, and status.',
+    documentsDescription: 'Each download would recheck authorization. No file is stored in this local interface.',
+  },
+  prescriptionPrintPreview: {
+    patient: 'Synthetic demo patient',
+    issueDate: 'Example date',
+    versionStatus: 'Example · Draft (not patient-visible)',
+    instructions: 'No real medication or instructions are included.',
+    footer: 'For interface review only · no clinical content saved',
+  },
+  settings: {
+    timeZone: 'Africa/Cairo',
+    workingHours: 'Sun–Thu · 09:00–17:00',
+    break: '13:00–14:00',
+    minimumNoticeHours: '2',
+    horizonDays: '30',
+    consultationDurationMinutes: '30',
+    followupDurationMinutes: '15',
+    currency: 'EGP',
+  },
+  bookingExamples: {
+    now: '2026-12-01T10:30:00.000Z',
+    boundaryOptions: [
+      { value: 'standard', label: 'Ordinary eligible-slot example' },
+      { value: 'early', label: '10:30 now → 11:00 start (30 minutes; rejected)' },
+      { value: 'minimum', label: '10:30 now → 12:30 start (exactly 2 hours; eligible)' },
+      { value: 'horizon', label: 'Exactly 30 × 24 hours (inclusive; eligible)' },
+      { value: 'beyond', label: '30 days + 5 minutes (outside the horizon)' },
+    ],
+    boundaryStarts: {
+      standard: '2026-12-01T12:30:00.000Z',
+      early: '2026-12-01T11:00:00.000Z',
+      minimum: '2026-12-01T12:30:00.000Z',
+      horizon: '2026-12-31T10:30:00.000Z',
+      beyond: '2026-12-31T10:35:00.000Z',
+    },
+    cancellation: {
+      exactNow: '2026-12-01T10:30:00.000Z',
+      lateNow: '2026-12-01T10:31:00.000Z',
+      originalStart: '2026-12-02T10:30:00.000Z',
+    },
+    reschedule: {
+      allowedNow: '2026-12-01T10:30:00.000Z',
+      lateNow: '2026-12-01T10:31:00.000Z',
+      originalStart: '2026-12-02T10:30:00.000Z',
+      replacementStart: 'Mon 11:00',
+    },
+    checkIn: { clinicLocalDate: '2026-12-01', earlyAppointmentDate: '2026-12-02' },
+    attendance: {
+      beforeEnd: '2026-12-01T10:59:59.000Z',
+      afterEnd: '2026-12-01T11:01:00.000Z',
+      scheduledEnd: '2026-12-01T11:00:00.000Z',
+    },
+  },
+  landingPreview: {
+    days: ['Sun', 'Mon', 'Tue', 'Wed'],
+    times: ['10:30', '11:00', '11:30', '12:00', '12:30', '13:00'],
+  },
+  doctorAgenda: [
+    { time: '09:00–09:30', label: 'Published working interval · consultation slot' },
+    { time: '10:30–11:00', label: 'Scheduled appointment · actual arrival not recorded' },
+    { time: '13:00–14:00', label: 'Break · INITIAL SETTING example' },
+  ],
+  scheduleImpact: {
+    proposal: 'Thu 13:00–15:00',
+    affectedCount: 2,
+    changedAffectedCount: 3,
+  },
+  registrationDuplicate: {
+    name: 'Mariam Hassan',
+    detail: 'Synthetic example · Email and phone remain unverified.',
+  },
+  staffActions: [
+    { title: 'Doctor application', detail: 'Pending applicants remain unprivileged until Manager approval.', action: 'Review application' },
+    { title: 'Reception account', detail: 'Provision a supported role. Deactivation retains authored history.', action: 'Provision receptionist account' },
+    { title: 'Doctor profile', detail: 'Review display name, specialization, fee, and profile fields.', action: 'Review profile fields' },
+  ],
+};

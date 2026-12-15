@@ -9,9 +9,6 @@
   padding: 1.25rem 0.9rem 1rem;
   border-inline-end: 1px solid var(--border-subtle);
   background: var(--surface);
-  transition:
-    width 220ms ease,
-    background-color 300ms ease;
 }
 
 .collapsed {
@@ -34,9 +31,9 @@
 
 .collapseButton {
   display: grid;
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
   place-items: center;
   border: 1px solid transparent;
   border-radius: 0.75rem;
@@ -90,9 +87,7 @@
   font-weight: 600;
   text-decoration: none;
   transition:
-    transform 170ms ease,
-    background-color 170ms ease,
-    color 170ms ease;
+    transform 170ms ease;
 }
 
 .navLink:hover {

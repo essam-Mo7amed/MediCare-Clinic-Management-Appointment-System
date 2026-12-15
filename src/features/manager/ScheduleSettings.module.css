@@ -1,0 +1,27 @@
+.rowActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-inline-start: 0.5rem;
+}
+
+.editForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--brand-primary) 4%, var(--surface));
+}
+
+.editForm > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.privateReasonNote {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}

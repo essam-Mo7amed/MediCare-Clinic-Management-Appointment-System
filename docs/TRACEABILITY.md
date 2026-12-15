@@ -147,3 +147,7 @@ FR-10 (`MSG-01` notifications/reminders/SignalR) and AI informational assistant 
 ## FINAL-02 and REL-01 · 12 December 2026
 
 Release delivery evidence is split between the local SQL/SignalR tests, GitHub Windows verification and separately authorized Azure smoke tests. See RELEASE.md and the owner manual guide.
+
+## React/backend route audit · 15 December 2026
+
+The current controller, DTO, service-contract and frontend caller inventory is maintained in [API_FRONTEND_MAPPING.md](API_FRONTEND_MAPPING.md). This session added a dedicated role-routed Assistant workspace, Manager specialization/doctor profile administration, WorkingHours and DoctorVacations update callers, patient booking receipt details, and explicit clinical record detail calls. The current merge conflicts block end-to-end verification; see [PROGRESS](PROGRESS.md#endpoint-to-frontend-audit-and-focused-ui-integration--15-december-2026). Source endpoints still lacking a matching screen call are explicitly marked `Needs Wiring` in the mapping rather than inferred as complete.

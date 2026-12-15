@@ -88,6 +88,7 @@ Thumbs.db
 node_modules/
 dist/
 .vite/
+coverage/
 
 # Private runtime uploads
 /DepiProject/App_Data/ClinicalDocuments/

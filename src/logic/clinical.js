@@ -52,10 +52,27 @@ export function validateDocumentFile(file) {
  */
 export function validateSettings(settings) {
   const errors = [];
-  if (!settings.timeZone?.trim())
+  if (!settings.timeZone?.trim()) {
     errors.push({ field: 'timeZone', message: 'Enter a clinic time zone.' });
-  if (!settings.workingHours?.trim())
+  } else {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: settings.timeZone.trim() });
+    } catch {
+      errors.push({ field: 'timeZone', message: 'Enter a valid IANA time zone.' });
+    }
+  }
+  const workingHoursMatch = settings.workingHours?.match(
+    /\b([01]\d|2[0-3]):([0-5]\d)\s*[–-]\s*([01]\d|2[0-3]):([0-5]\d)\b/,
+  );
+  if (!settings.workingHours?.trim()) {
     errors.push({ field: 'workingHours', message: 'Enter working hours.' });
+  } else if (
+    !workingHoursMatch ||
+    Number(workingHoursMatch[1]) * 60 + Number(workingHoursMatch[2]) >=
+      Number(workingHoursMatch[3]) * 60 + Number(workingHoursMatch[4])
+  ) {
+    errors.push({ field: 'workingHours', message: 'Enter a valid start and later end time, such as 09:00–17:00.' });
+  }
 
   const minimumNoticeHours = toNumber(settings.minimumNoticeHours);
   const horizonDays = toNumber(settings.horizonDays);
@@ -67,11 +84,25 @@ export function validateSettings(settings) {
   }
   if (!Number.isFinite(horizonDays) || horizonDays < 1) {
     errors.push({ field: 'horizonDays', message: 'The booking horizon must be at least one day.' });
+  } else if (horizonDays > 30) {
+    errors.push({ field: 'horizonDays', message: 'The booking horizon cannot exceed 30 days.' });
   } else if (Number.isFinite(minimumNoticeHours) && horizonDays * 24 <= minimumNoticeHours) {
     errors.push({
       field: 'horizonDays',
       message: 'The booking horizon must exceed minimum notice.',
     });
+  }
+  for (const [field, label] of [
+    ['consultationDurationMinutes', 'Consultation duration'],
+    ['followupDurationMinutes', 'Follow-up duration'],
+  ]) {
+    const duration = toNumber(settings[field]);
+    if (!Number.isInteger(duration) || duration <= 0 || duration % 5 !== 0) {
+      errors.push({ field, message: `${label} must be a positive multiple of the five-minute slot grid.` });
+    }
+  }
+  if (settings.currency !== 'EGP') {
+    errors.push({ field: 'currency', message: 'Only EGP is supported by this synthetic example.' });
   }
   return errors;
 }

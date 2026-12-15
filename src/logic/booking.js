@@ -92,6 +92,75 @@ export function hasScheduleConflict(proposed, appointments) {
   });
 }
 
+/**
+ * Check overlap for the weekly weekday/time labels used by the local demo.
+ * @param {{patient: string, doctor: string, start: string, end: string}} proposed Proposed demo appointment.
+ * @param {Array<{patient: string, doctor: string, start: string, end: string, status: string}>} appointments Existing demo appointments.
+ * @returns {boolean} Whether an active appointment overlaps for the same doctor or patient.
+ */
+export function hasDemoScheduleConflict(proposed, appointments) {
+  const proposedInterval = parseDemoInterval(proposed.start, proposed.end);
+  if (!proposedInterval) return false;
+  const week = 7 * 24 * 60;
+
+  return appointments.some((appointment) => {
+    if (!['Confirmed', 'Checked in'].includes(appointment.status)) return false;
+    if (appointment.doctor !== proposed.doctor && appointment.patient !== proposed.patient) return false;
+    const interval = parseDemoInterval(appointment.start, appointment.end);
+    if (!interval) return false;
+    return [-week, 0, week].some((offset) =>
+      proposedInterval.start < interval.end + offset && interval.start + offset < proposedInterval.end,
+    );
+  });
+}
+
+/**
+ * Resolve the illustrative boundary selector to a stable instant for UI rule demonstrations.
+ * @param {string} boundary Selected boundary scenario.
+ * @returns {string} ISO timestamp used by the local demo.
+ */
+export function getDemoBoundaryStart(boundary, starts) {
+  return starts?.[boundary] ?? starts?.standard ?? null;
+}
+
+/**
+ * Calculate the display end time for a weekday/time slot.
+ * @param {string} slot Demo slot such as "Sun 10:30".
+ * @param {number} durationMinutes Appointment duration.
+ * @returns {string} 24-hour time string.
+ */
+export function getDemoEndTime(slot, durationMinutes) {
+  if (typeof slot !== 'string' || !Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+    return '—';
+  }
+  const time = slot.split(' ').at(-1);
+  if (!/^\d{1,2}:\d{2}$/.test(time)) return '—';
+  const [hours, minutes] = time.split(':').map(Number);
+  if (hours > 23 || minutes > 59) return '—';
+  const endMinutes = hours * 60 + minutes + durationMinutes;
+  return `${String(Math.floor(endMinutes / 60) % 24).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`;
+}
+
+function parseDemoInterval(start, end) {
+  const startMinutes = parseDemoTime(start);
+  const endMinutes = parseDemoTime(end, start);
+  if (startMinutes === null || endMinutes === null) return null;
+  const adjustedEnd = endMinutes <= startMinutes ? endMinutes + 24 * 60 : endMinutes;
+  return { start: startMinutes, end: adjustedEnd };
+}
+
+function parseDemoTime(value, reference = '') {
+  if (typeof value !== 'string') return null;
+  const match = /^(?:(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+)?(\d{1,2}):(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const day = match[1] ?? /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+/.exec(reference)?.[1];
+  const hour = Number(match[2]);
+  const minute = Number(match[3]);
+  const dayIndex = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(day);
+  if (dayIndex < 0 || hour > 23 || minute > 59) return null;
+  return dayIndex * 24 * 60 + hour * 60 + minute;
+}
+
 function toDate(value) {
   if (value === null || value === undefined || value === '') return null;
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);

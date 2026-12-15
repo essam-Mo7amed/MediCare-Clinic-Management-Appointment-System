@@ -101,7 +101,6 @@
 
 .chart i {
   display: block;
-  width: var(--bar-width);
   min-width: 0.6rem;
   height: 0.65rem;
   border-radius: 999px;

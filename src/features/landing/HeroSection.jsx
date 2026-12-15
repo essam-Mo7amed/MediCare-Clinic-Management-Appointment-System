@@ -23,7 +23,6 @@ export default function HeroSection({ bookingPreview, onBookVisit, onChooseRole 
           </linearGradient>
         </defs>
         <path
-          className="landing-ecg__path"
           d="M0 90H300l30-10 20 10h40l25-70 40 140 35-110 25 40h60l30-14 20 14H1200"
           fill="none"
           pathLength="1"

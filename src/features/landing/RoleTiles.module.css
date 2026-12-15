@@ -47,10 +47,7 @@
   color: var(--text-primary);
   text-align: start;
   cursor: pointer;
-  transition:
-    transform 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  transition: transform 200ms ease;
 }
 
 .tile:hover {

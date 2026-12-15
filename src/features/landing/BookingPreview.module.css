@@ -53,10 +53,7 @@
   color: var(--text-primary);
   font: 700 0.92rem var(--font-body);
   cursor: pointer;
-  transition:
-    transform 180ms ease,
-    border-color 180ms ease,
-    background-color 180ms ease;
+  transition: transform 180ms ease;
 }
 
 .day:hover,
@@ -85,15 +82,6 @@
 
 .timeSelected {
   z-index: 0;
-}
-
-.timeSelected::after {
-  position: absolute;
-  z-index: 0;
-  border-radius: inherit;
-  content: '';
-  inset: 0;
-  pointer-events: none;
 }
 
 .visitDetails {
@@ -143,9 +131,7 @@
   color: #fff;
   font: 700 1rem var(--font-body);
   cursor: pointer;
-  transition:
-    transform 180ms ease,
-    box-shadow 180ms ease;
+  transition: transform 180ms ease;
 }
 
 .confirm:hover {

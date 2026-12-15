@@ -1,17 +1,17 @@
 :root {
   color-scheme: light;
   --brand-primary: #0f766e;
-  --brand-secondary: #0891b2;
+  --brand-secondary: #0e7490;
   --brand-mint: #5eead4;
   --page-background: #f2f9f9;
   --surface: #ffffff;
   --text-primary: #0b2a2c;
   --text-muted: #52706f;
   --border-subtle: rgb(11 42 44 / 12%);
-  --status-success: #059669;
-  --status-warning: #d97706;
-  --status-danger: #e11d48;
-  --status-info: #0891b2;
+  --status-success: #047857;
+  --status-warning: #92400e;
+  --status-danger: #be123c;
+  --status-info: #155e75;
   --brand-gradient: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
   --font-display: 'Bricolage Grotesque', 'Segoe UI', sans-serif;
   --font-body: 'Cairo', 'Segoe UI', sans-serif;
@@ -57,9 +57,6 @@ body {
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.5;
-  transition:
-    background-color 300ms ease,
-    color 300ms ease;
 }
 
 h1,

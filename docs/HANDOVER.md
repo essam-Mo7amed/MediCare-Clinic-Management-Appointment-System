@@ -1,5 +1,15 @@
 # MediCare Multi-Agent Handover
 
+## Current workspace checkpoint · 15 December 2026
+
+- **Actual Git state overrides the historical entries below:** branch `main`, HEAD `4f4b387`, active merge with `MERGE_HEAD` present, and 38 unmerged paths. Do not rely on the older `development`/`bf5dc00` snapshot as the live checkout.
+- **Merge safety:** 14 active React source files contain conflict markers; `WorkspaceContent.jsx` and demo data are unmerged. This session preserved all pre-existing merge state and did not resolve any conflict. Coordinate with the merge owner before resolving or aborting it.
+- **Session scope:** source audit and focused frontend integrations are recorded in [PROGRESS.md](PROGRESS.md#endpoint-to-frontend-audit-and-focused-ui-integration--15-december-2026). The full route, role, payload, response, feature and coverage map is [API_FRONTEND_MAPPING.md](API_FRONTEND_MAPPING.md).
+- **Verification:** diagnostics and targeted ESLint passed on the edited modules. Repository lint was blocked by existing merge markers (plus one Shell import subsequently corrected); Vitest had 41 passing tests and two failures (missing local `luxon`, existing `DoctorDirectory.jsx` conflict); Vite could not resolve local `@microsoft/signalr`. `npm ci` failed with `EPERM` because an open esbuild terminal held `esbuild.exe`; a subsequent full lint could not find ESLint. Browser/API verification and backend SQL tests were not run. No DB operation occurred; `MediCare_ManualDev` was not touched.
+- **Routing detail:** current `Shell.jsx` dispatches the new `assistant`, `availability`, `directoryAdmin`, and patient record hub pages. `WorkspaceContent.jsx` itself is unmerged and was not edited; the active dispatcher must be reconciled with the merge owner before final route consolidation.
+- **Next steps:** resolve the merge with its owner; re-audit Git state; stop or close the process holding esbuild, restore lockfile dependencies with `npm ci`, then run `npm run lint`, `npm test`, `npm run build`; resolve genuine issues without discarding either branch's work; verify API calls with synthetic data and a dedicated disposable database; update this handover and progress with actual outcomes. The source endpoint map has no outstanding user-screen callers marked missing.
+- **Usage:** the owner explicitly authorized proceeding without a meter reading. The environment exposed no actual five-hour amount; no fabricated consumption/remaining estimate is recorded.
+
 ## Latest verified state · FINAL-01 MVP Integration Audit (11 December 2026)
 
 - **Branch & HEAD:** `development` at `bf5dc00` (working tree includes full audited MVP across Phases 1–4 + FINAL-01 integration fixes)

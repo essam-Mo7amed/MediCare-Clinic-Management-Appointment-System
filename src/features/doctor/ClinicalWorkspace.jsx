@@ -1,17 +1,49 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/app/AuthProvider.jsx';
 import { useResource } from '@/hooks/useResource.js';
+import { useToast } from '@/hooks/useToast.js';
+import { Skeleton } from '@/components/ui/index.js';
+import { apiRoutes } from '@/logic/api.js';
 import ClinicalNoteEditor from './ClinicalNoteEditor.jsx';
 import PrescriptionEditor from './PrescriptionEditor.jsx';
 
 export default function ClinicalWorkspace({ reference }) {
   const { request } = useAuth();
+  const { showToast } = useToast();
   const [revision, reload] = useState(0);
   const [message, notify] = useState('');
   const [busy, setBusy] = useState(false);
   const result = useResource('/clinical/visits/' + reference, request, revision);
-  if (!result.data) return <p role="status">{result.error || 'Loading clinical record…'}</p>;
-  const { visit, record, history } = result.data;
+  const visit = result.data?.visit;
+  const optionalRecordRequest = useCallback(
+    async (path, options) => {
+      try {
+        return await request(path, options);
+      } catch (error) {
+        if (error.status === 404) return null;
+        throw error;
+      }
+    },
+    [request],
+  );
+  const recordResult = useResource(
+    visit ? apiRoutes.appointments.record(visit.appointmentId) : null,
+    optionalRecordRequest,
+    revision,
+  );
+  const historyResult = useResource(
+    visit ? '/clinical/patients/' + visit.patientId + '/history' : null,
+    request,
+    revision,
+  );
+  useEffect(() => {
+    if (result.error) showToast(result.error, 'error');
+    if (recordResult.error) showToast(recordResult.error, 'error');
+    if (historyResult.error) showToast(historyResult.error, 'error');
+  }, [historyResult.error, recordResult.error, result.error, showToast]);
+  if (!result.data) return result.loading ? <Skeleton lines={5} title /> : <p role="alert">{result.error}</p>;
+  const record = recordResult.data ?? result.data.record;
+  const history = historyResult.data ?? result.data.history;
   const base = '/clinical/appointments/' + visit.appointmentId;
   async function save(path, body, method = 'POST') {
     setBusy(true);

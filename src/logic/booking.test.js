@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateAppointmentEnd,
+  getDemoBoundaryStart,
+  getDemoEndTime,
+  hasDemoScheduleConflict,
   hasScheduleConflict,
   intervalsOverlap,
   isBookingSlotEligible,
@@ -78,5 +81,28 @@ describe('half-open overlap rules', () => {
       ]),
     ).toBe(true);
     expect(hasScheduleConflict(proposed, [{ ...existing, status: 'Cancelled' }])).toBe(false);
+  });
+});
+
+describe('demo schedule conflicts', () => {
+  const appointments = [
+    { patient: 'Mariam Hassan', doctor: 'Dr. Yasmine Karim', start: 'Sun 10:30', end: '11:00', status: 'Confirmed' },
+    { patient: 'Omar Ali', doctor: 'Dr. Ahmed Ali', start: 'Sun 11:15', end: '11:45', status: 'Confirmed' },
+  ];
+
+  it('rejects doctor or patient overlaps while allowing touching intervals', () => {
+    expect(hasDemoScheduleConflict({ patient: 'Other', doctor: 'Dr. Yasmine Karim', start: 'Sun 10:45', end: '11:15' }, appointments)).toBe(true);
+    expect(hasDemoScheduleConflict({ patient: 'Mariam Hassan', doctor: 'Other', start: 'Sun 10:30', end: '11:00' }, appointments)).toBe(true);
+    expect(hasDemoScheduleConflict({ patient: 'Other', doctor: 'Dr. Yasmine Karim', start: 'Sun 11:00', end: '11:30' }, appointments)).toBe(false);
+  });
+});
+
+describe('demo booking display helpers', () => {
+  it('keeps stable boundary examples and calculates a display end time', () => {
+    const starts = { standard: '2026-12-01T12:30:00.000Z', early: '2026-12-01T11:00:00.000Z' };
+    expect(getDemoBoundaryStart('early', starts)).toBe('2026-12-01T11:00:00.000Z');
+    expect(getDemoBoundaryStart('unknown', starts)).toBe('2026-12-01T12:30:00.000Z');
+    expect(getDemoEndTime('Sun 23:45', 30)).toBe('00:15');
+    expect(getDemoEndTime('', 30)).toBe('—');
   });
 });

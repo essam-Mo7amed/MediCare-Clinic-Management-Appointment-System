@@ -2,9 +2,6 @@
   display: grid;
   gap: 1rem;
   box-shadow: 0 8px 26px rgb(11 42 44 / 4%);
-  transition:
-    box-shadow 180ms ease,
-    border-color 180ms ease;
 }
 
 .card:hover {
@@ -81,7 +78,7 @@
 
 .slot {
   position: relative;
-  min-height: 40px;
+  min-height: 44px;
   padding-inline: 0.75rem;
   border: 1px solid var(--border-subtle);
   border-radius: 999px;
@@ -89,10 +86,7 @@
   color: var(--text-primary);
   font: 700 0.82rem var(--font-body);
   cursor: pointer;
-  transition:
-    transform 170ms ease,
-    border-color 170ms ease,
-    background 170ms ease;
+  transition: transform 170ms ease;
 }
 
 .slot:hover {
@@ -109,15 +103,6 @@
 
 :global([data-bs-theme='dark']) .selected {
   color: #04201f;
-}
-
-.selected::after {
-  position: absolute;
-  z-index: 0;
-  border-radius: inherit;
-  content: '';
-  inset: 0;
-  pointer-events: none;
 }
 
 .disclosure,

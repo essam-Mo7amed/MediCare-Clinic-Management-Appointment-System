@@ -10,30 +10,10 @@
   animation-delay: -9s;
 }
 
-.landing-ecg__path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: ecg-draw 2.8s 0.3s ease-out forwards;
-}
-
 .booking-preview--enter {
   opacity: 0;
   transform: translateY(40px) scale(0.94);
   animation: preview-arrive 0.9s 2.2s cubic-bezier(0.2, 0.85, 0.35, 1.18) forwards;
-}
-
-.slot-pill--selected::after {
-  animation: selected-ring 1.6s ease-out infinite;
-}
-
-.auth-art--animated {
-  animation: auth-gradient 18s ease-in-out infinite alternate;
-}
-
-.auth-ecg path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: auth-ecg-draw 2.8s 0.2s ease-out forwards;
 }
 
 .role-tile__glow {
@@ -56,12 +36,6 @@
   }
 }
 
-@keyframes ecg-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @keyframes preview-arrive {
   0% {
     opacity: 0;
@@ -77,40 +51,11 @@
   }
 }
 
-@keyframes selected-ring {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-primary) 40%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 12px transparent;
-  }
-}
-
-@keyframes auth-gradient {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 100% 50%;
-  }
-}
-
-@keyframes auth-ecg-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .landing-blobs__blob,
-  .landing-ecg__path,
-  .booking-preview--enter,
-  .slot-pill--selected::after,
-  .auth-art--animated,
-  .auth-ecg path {
+  .booking-preview--enter {
     animation: none;
     opacity: 1;
-    stroke-dashoffset: 0;
     transform: none;
   }
 }

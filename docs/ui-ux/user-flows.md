@@ -1,10 +1,10 @@
 # MediCare prototype user flows
 
-> Every outcome below is a **local interaction demonstration with synthetic data**. The static prototype does not authenticate users, persist records, reserve slots, deliver notifications, process uploads/collections, or enforce server authorization. Detailed source use-case names and acceptance criteria were not available in the workspace; see [requirement-traceability.md](requirement-traceability.md).
+> Every outcome below is a **local interaction demonstration with synthetic data**. The front-end prototype does not authenticate users, persist records, reserve slots, deliver notifications, process uploads/collections, or enforce server authorization. Detailed source use-case names and acceptance criteria were not available in the workspace; see [requirement-traceability.md](requirement-traceability.md).
 
 ## 1. Patient registration and access
 
-Patient selects **Access & identity** → selects create account → enters name/email/password → required-field validation → continue shows demo-only outcome; no account created and no role can be self-assigned. Sign-in is a UI placeholder. Recovery mode asks for contact but describes the same generic response whether account exists or not; no token or message is issued. Contact changes remain unverified until verification workflow exists.
+Patient selects **Access & identity** → **Create account** → enters email and password only → required-field validation → the simulated account step opens first profile completion, where the full name is collected. Sign-in also asks only for email and password. **Recover access** asks for email only and returns the same generic response whether an account exists or not; no token or message is issued. No username or full-name field appears in the sign-in/create/recovery forms, no account is created, and no role can be self-assigned. Contact changes remain unverified until a verification workflow exists.
 
 ## 2. Discovery and booking
 

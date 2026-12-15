@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { useAuth } from '@/app/AuthProvider.jsx';
 import { useResource } from '@/hooks/useResource.js';
-import { Card, Button } from '@/components/ui/index.js';
+import { useToast } from '@/hooks/useToast.js';
+import { Card, Button, EmptyState, FormField, Skeleton } from '@/components/ui/index.js';
+import { Form } from 'react-bootstrap';
+import styles from './ScheduleSettings.module.css';
+import { apiRoutes } from '@/logic/api.js';
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 function IntervalFields() {
@@ -45,9 +49,11 @@ export default function ScheduleSettings({ own = false }) {
           </select>
         </label>
       )}
-      {doctors.loading && <p role="status">Loading doctors…</p>}
+      {doctors.loading && <Skeleton lines={2} title />}
       {doctors.error && <p role="alert">{doctors.error}</p>}
-      {!own && doctors.data?.length === 0 && <p>No approved doctors are available.</p>}
+      {!own && doctors.data?.length === 0 && (
+        <EmptyState description="Approved doctors will appear when available." title="No approved doctors" />
+      )}
       {(id || own) && <ScheduleEditor key={id || 'mine'} id={id} request={request} own={own} />}
     </section>
   );
@@ -56,14 +62,17 @@ function ScheduleEditor({ id, request, own }) {
   const [revision, refresh] = useState(0),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [message, setMessage] = useState('');
+    [message, setMessage] = useState(''),
+    [editing, setEditing] = useState(null);
+  const { showToast } = useToast();
   const base = '/scheduling/doctor/' + id;
   const state = useResource(own ? '/scheduling/mine' : base, request, revision);
-  const leave = useResource(
-    state.data ? '/DoctorVacations/doctor/' + state.data.doctorId : null,
+  const workingHours = useResource(
+    state.data ? apiRoutes.workingHours.list(state.data.doctorId) : null,
     request,
     revision,
   );
+  const leave = useResource(state.data ? apiRoutes.vacations.list(state.data.doctorId) : null, request, revision);
   async function save(path, method, body) {
     if (busy) return;
     setBusy(true);
@@ -72,9 +81,11 @@ function ScheduleEditor({ id, request, own }) {
     try {
       await request(path, { method, body });
       setMessage('Schedule saved.');
+      showToast('Schedule changes saved.', 'success');
       refresh((n) => n + 1);
     } catch (cause) {
       setError(cause.message);
+      showToast(cause.message, 'error');
     } finally {
       setBusy(false);
     }
@@ -88,10 +99,23 @@ function ScheduleEditor({ id, request, own }) {
         fee: Number(data.fee),
         active: data.active === 'on',
       });
-    if (kind === 'leave')
-      return save('/DoctorVacations/doctor/' + id, 'POST', {
+    if (kind === 'edit-hours')
+      return save(apiRoutes.workingHours.update(data.id), 'PUT', {
+        dayOfWeek: Number(data.day),
+        startTime: data.start + ':00',
+        endTime: data.end + ':00',
+      });
+    if (kind === 'edit-vacation')
+      return save(apiRoutes.vacations.update(data.id), 'PUT', {
         startDate: data.first,
         endDate: data.last,
+        reason: data.reason.trim() || null,
+      });
+    if (kind === 'leave')
+      return save(apiRoutes.vacations.create(id), 'POST', {
+        startDate: data.first,
+        endDate: data.last,
+        reason: data.reason.trim() || null,
       });
     return save(kind === 'break' ? base + '/breaks' : '/WorkingHours/doctor/' + id, 'POST', {
       dayOfWeek: Number(data.day),
@@ -100,13 +124,20 @@ function ScheduleEditor({ id, request, own }) {
     });
   }
   const schedule = state.data;
+  const hours =
+    workingHours.data?.map((item) => ({
+      id: item.workingHourId,
+      dayOfWeek: item.dayOfWeek,
+      startTime: item.startTime,
+      endTime: item.endTime,
+    })) ?? schedule?.hours ?? [];
   return (
     <div className="d-grid gap-3 mt-3">
-      {(error || state.error || leave.error) && (
-        <p role="alert">{error || state.error || leave.error}</p>
+      {(error || state.error || workingHours.error || leave.error) && (
+        <p role="alert">{error || state.error || workingHours.error || leave.error}</p>
       )}
       {message && <p role="status">{message}</p>}
-      {state.loading && <p role="status">Loading schedule…</p>}
+      {state.loading && <Skeleton lines={5} title />}
       {schedule && (
         <>
           <Card title="Appointment offerings">
@@ -147,27 +178,72 @@ function ScheduleEditor({ id, request, own }) {
           </Card>
           {['hours', 'break'].map((kind) => (
             <Card title={kind === 'hours' ? 'Working intervals' : 'Breaks'} key={kind}>
-              {(kind === 'hours' ? schedule.hours : schedule.breaks).length === 0 && (
-                <p>No intervals configured.</p>
+              {(kind === 'hours' ? hours : schedule.breaks).length === 0 && (
+                <EmptyState description="Add an interval to publish this part of the schedule." title="No intervals configured" />
               )}
-              {(kind === 'hours' ? schedule.hours : schedule.breaks).map((x) => (
+              {(kind === 'hours' ? hours : schedule.breaks).map((x) => (
                 <p key={x.id}>
                   {days[x.dayOfWeek]} {x.startTime.slice(0, 5)} – {x.endTime.slice(0, 5)}{' '}
                   {!own && (
-                    <Button
-                      disabled={busy}
-                      onClick={() =>
-                        save(
-                          kind === 'hours' ? '/WorkingHours/' + x.id : base + '/breaks/' + x.id,
-                          'DELETE',
-                        )
-                      }
-                    >
-                      Remove
-                    </Button>
+                    <span className={styles.rowActions}>
+                      {kind === 'hours' && (
+                        <Button
+                          disabled={busy}
+                          onClick={() =>
+                            setEditing({
+                              kind: 'hours',
+                              id: x.id,
+                              day: x.dayOfWeek,
+                              start: x.startTime.slice(0, 5),
+                              end: x.endTime.slice(0, 5),
+                            })
+                          }
+                        >
+                          Edit
+                        </Button>
+                      )}
+                      <Button
+                        disabled={busy}
+                        onClick={() =>
+                          save(
+                            kind === 'hours' ? apiRoutes.workingHours.delete(x.id) : base + '/breaks/' + x.id,
+                            'DELETE',
+                          )
+                        }
+                        variant="danger"
+                      >
+                        Remove
+                      </Button>
+                    </span>
                   )}
                 </p>
               ))}
+              {editing?.kind === 'hours' && kind === 'hours' && (
+                <form className={styles.editForm} onSubmit={(event) => submit(event, 'edit-hours')}>
+                  <input name="id" type="hidden" value={editing.id} />
+                  <FormField id="edit-working-day" label="Weekday" required>
+                    <Form.Select defaultValue={editing.day} name="day">
+                      {days.map((day, index) => (
+                        <option key={day} value={index}>
+                          {day}
+                        </option>
+                      ))}
+                    </Form.Select>
+                  </FormField>
+                  <FormField id="edit-working-start" label="Start" required>
+                    <Form.Control defaultValue={editing.start} name="start" required type="time" />
+                  </FormField>
+                  <FormField id="edit-working-end" label="End" required>
+                    <Form.Control defaultValue={editing.end} name="end" required type="time" />
+                  </FormField>
+                  <Button disabled={busy} type="submit" variant="primary">
+                    Save interval
+                  </Button>
+                  <Button disabled={busy} onClick={() => setEditing(null)}>
+                    Cancel
+                  </Button>
+                </form>
+              )}
               {!own && (
                 <form
                   className="d-flex flex-wrap gap-3 align-items-end"
@@ -182,21 +258,62 @@ function ScheduleEditor({ id, request, own }) {
             </Card>
           ))}
           <Card title="Vacation dates">
-            {leave.loading && <p>Loading dates…</p>}
-            {leave.data?.length === 0 && <p>No vacation dates configured.</p>}
+            {leave.loading && <Skeleton lines={2} />}
+            {leave.data?.length === 0 && (
+              <EmptyState description="Add a whole-date block when a doctor is unavailable." title="No vacation dates" />
+            )}
             {leave.data?.map((x) => (
               <p key={x.doctorVacationId}>
                 {x.startDate.slice(0, 10)} – {x.endDate.slice(0, 10)}{' '}
                 {!own && (
-                  <Button
-                    disabled={busy}
-                    onClick={() => save('/DoctorVacations/' + x.doctorVacationId, 'DELETE')}
-                  >
-                    Remove
-                  </Button>
+                  <span className={styles.rowActions}>
+                    <Button
+                      disabled={busy}
+                      onClick={() =>
+                        setEditing({
+                          kind: 'vacation',
+                          id: x.doctorVacationId,
+                          first: x.startDate.slice(0, 10),
+                          last: x.endDate.slice(0, 10),
+                        })
+                      }
+                    >
+                      Edit
+                    </Button>
+                    <Button
+                      disabled={busy}
+                      onClick={() => save('/DoctorVacations/' + x.doctorVacationId, 'DELETE')}
+                      variant="danger"
+                    >
+                      Remove
+                    </Button>
+                  </span>
                 )}
               </p>
             ))}
+            {editing?.kind === 'vacation' && (
+              <form className={styles.editForm} onSubmit={(event) => submit(event, 'edit-vacation')}>
+                <input name="id" type="hidden" value={editing.id} />
+                <p className={styles.privateReasonNote}>
+                  The read endpoint omits the private reason. Enter its replacement, or leave this blank to clear it.
+                </p>
+                <FormField id="edit-vacation-start" label="First date" required>
+                  <Form.Control defaultValue={editing.first} name="first" required type="date" />
+                </FormField>
+                <FormField id="edit-vacation-end" label="Last date" required>
+                  <Form.Control defaultValue={editing.last} name="last" required type="date" />
+                </FormField>
+                <FormField id="edit-vacation-reason" label="Replacement private reason">
+                  <Form.Control maxLength={500} name="reason" />
+                </FormField>
+                <Button disabled={busy} type="submit" variant="primary">
+                  Save dates
+                </Button>
+                <Button disabled={busy} onClick={() => setEditing(null)}>
+                  Cancel
+                </Button>
+              </form>
+            )}
             {!own && (
               <form
                 className="d-flex flex-wrap gap-3 align-items-end"
@@ -207,6 +324,9 @@ function ScheduleEditor({ id, request, own }) {
                 </label>
                 <label>
                   Last date <input type="date" name="last" required />
+                </label>
+                <label>
+                  Private reason (optional) <input maxLength={500} name="reason" />
                 </label>
                 <Button type="submit" disabled={busy}>
                   Add vacation

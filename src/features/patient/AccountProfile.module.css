@@ -1,0 +1,60 @@
+.page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.intro {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.intro p,
+.intro h2,
+.intro span {
+  margin: 0;
+}
+
+.intro p {
+  color: var(--bs-primary);
+  font-weight: 700;
+}
+
+.card {
+  max-width: 720px;
+}
+
+.details {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+}
+
+.details div {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.details dt {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text-muted);
+}
+
+.details dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}

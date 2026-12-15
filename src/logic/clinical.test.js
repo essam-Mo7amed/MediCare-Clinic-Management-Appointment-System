@@ -54,6 +54,9 @@ describe('clinic settings validation', () => {
     workingHours: 'Sun–Thu · 09:00–17:00',
     minimumNoticeHours: 2,
     horizonDays: 1,
+    consultationDurationMinutes: 30,
+    followupDurationMinutes: 15,
+    currency: 'EGP',
   };
 
   it('accepts the current valid example settings', () => {
@@ -83,5 +86,32 @@ describe('clinic settings validation', () => {
       field: 'minimumNoticeHours',
       message: 'Minimum notice must be zero or more hours.',
     });
+  });
+
+  it('rejects invalid timezone, hours, duration, and unsupported currency', () => {
+    const errors = validateSettings({
+      ...validSettings,
+      timeZone: 'Not/A_Timezone',
+      workingHours: 'nine to five',
+      consultationDurationMinutes: 0,
+      followupDurationMinutes: 7,
+      currency: 'unsupported',
+    });
+    expect(errors.map((error) => error.field)).toEqual([
+      'timeZone',
+      'workingHours',
+      'consultationDurationMinutes',
+      'followupDurationMinutes',
+      'currency',
+    ]);
+  });
+
+  it('rejects a horizon above 30 days and a non-increasing working-hours range', () => {
+    const errors = validateSettings({
+      ...validSettings,
+      workingHours: '17:00–09:00',
+      horizonDays: 31,
+    });
+    expect(errors.map((error) => error.field)).toEqual(['workingHours', 'horizonDays']);
   });
 });

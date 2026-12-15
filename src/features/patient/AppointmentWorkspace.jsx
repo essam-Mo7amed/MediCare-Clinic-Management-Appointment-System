@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { DateTime } from 'luxon';
 import { useAuth } from '@/app/AuthProvider.jsx';
-import { Card, Button } from '@/components/ui/index.js';
+import { Card, Button, Skeleton } from '@/components/ui/index.js';
 import { useResource } from '@/hooks/useResource.js';
 import { calendarRange } from '@/logic/appointment-management.js';
+import { apiRoutes } from '@/logic/api.js';
 import AppointmentChangeDialog from './AppointmentChangeDialog.jsx';
 
 const DoctorCalendar = lazy(() => import('../doctor/DoctorCalendar.jsx'));
@@ -41,6 +42,27 @@ function History({ reference, revision }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+function BookingReceipt({ reference, revision }) {
+  const { request } = useAuth();
+  const receipt = useResource(apiRoutes.appointments.receipt(reference), request, revision);
+  if (receipt.loading) return <Skeleton lines={3} />;
+  if (receipt.error) return <p role="alert">{receipt.error}</p>;
+  if (!receipt.data) return null;
+  const saved = receipt.data;
+  return (
+    <div className="border-top pt-2">
+      <strong>Original booking receipt</strong>
+      <p className="mb-1">
+        {saved.type} · {saved.durationMinutes} minutes · {saved.fee.toFixed(2)} {saved.currency}
+      </p>
+      <p className="mb-0">
+        Bookings open {saved.policy.noticeHours} hours ahead for up to {saved.policy.horizonDays} days;
+        cancellation cutoff is {saved.policy.cancellationHours} hours ({saved.policy.timeZoneId}).
+      </p>
+    </div>
   );
 }
 
@@ -208,6 +230,7 @@ export default function AppointmentWorkspace({ role }) {
               )}
               {patient && x.reference && (
                 <>
+                  <BookingReceipt reference={x.reference} revision={revision} />
                   <History reference={x.reference} revision={revision} />
                   <RelatedBookings reference={x.reference} revision={revision} />
                 </>

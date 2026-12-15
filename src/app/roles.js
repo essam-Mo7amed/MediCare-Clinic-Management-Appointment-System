@@ -7,10 +7,12 @@ export const roles = [
     navigation: [
       { id: 'home', label: 'Overview', icon: 'House', group: 'Care' },
       { id: 'directory', label: 'Find a doctor', icon: 'Search', group: 'Care' },
+      { id: 'availability', label: 'Check availability', icon: 'CalendarClock', group: 'Care' },
       { id: 'appointments', label: 'Appointments', icon: 'CalendarDays', group: 'Care' },
       { id: 'records', label: 'My records', icon: 'FolderHeart', group: 'Care' },
       { id: 'billing', label: 'Billing', icon: 'WalletCards', group: 'Care' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Account' },
+      { id: 'assistant', label: 'Clinic assistant', icon: 'MessagesSquare', group: 'Account' },
       { id: 'profile', label: 'Account & profile', icon: 'UserRound', group: 'Account' },
     ],
   },
@@ -22,11 +24,15 @@ export const roles = [
     navigation: [
       { id: 'desk', label: 'Check-in desk', icon: 'PanelsTopLeft', group: 'Care' },
       { id: 'registration', label: 'Register & book', icon: 'UserRoundPlus', group: 'Care' },
+      { id: 'directory', label: 'Find a doctor', icon: 'Search', group: 'Care' },
+      { id: 'availability', label: 'Check availability', icon: 'CalendarClock', group: 'Care' },
       { id: 'appointments', label: 'Appointments', icon: 'CalendarDays', group: 'Care' },
       { id: 'waiting', label: 'Waiting list', icon: 'ClipboardList', group: 'Care' },
       { id: 'contact', label: 'Contact work', icon: 'MessagesSquare', group: 'Operations' },
       { id: 'collections', label: 'Collections', icon: 'WalletCards', group: 'Operations' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Operations' },
+      { id: 'assistant', label: 'Clinic assistant', icon: 'MessagesSquare', group: 'Operations' },
+      { id: 'profile', label: 'Account', icon: 'UserRound', group: 'Account' },
     ],
   },
   {
@@ -36,9 +42,13 @@ export const roles = [
     firstPage: 'doctorSchedule',
     navigation: [
       { id: 'doctorSchedule', label: 'My schedule', icon: 'CalendarDays' },
+      { id: 'directory', label: 'Find a doctor', icon: 'Search' },
+      { id: 'availability', label: 'Check availability', icon: 'CalendarClock' },
       { id: 'consultations', label: 'Consultations', icon: 'Stethoscope' },
       { id: 'clinical', label: 'Notes & prescriptions', icon: 'FileHeart' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox' },
+      { id: 'assistant', label: 'Clinic assistant', icon: 'MessagesSquare' },
+      { id: 'profile', label: 'Account', icon: 'UserRound', group: 'Account' },
     ],
   },
   {
@@ -50,6 +60,8 @@ export const roles = [
       { id: 'operations', label: 'Overview', icon: 'ChartNoAxesCombined', group: 'Operations' },
       { id: 'desk', label: 'Appointment desk', icon: 'PanelsTopLeft', group: 'Care' },
       { id: 'appointments', label: 'Appointments', icon: 'CalendarDays', group: 'Care' },
+      { id: 'directory', label: 'Find a doctor', icon: 'Search', group: 'Care' },
+      { id: 'availability', label: 'Check availability', icon: 'CalendarClock', group: 'Care' },
       { id: 'waiting', label: 'Waiting list', icon: 'ClipboardList', group: 'Care' },
       {
         id: 'managerSchedule',
@@ -61,7 +73,10 @@ export const roles = [
       { id: 'finance', label: 'Financials', icon: 'ChartNoAxesCombined', group: 'Operations' },
       { id: 'reports', label: 'Reports & exports', icon: 'ChartPie', group: 'Admin' },
       { id: 'settings', label: 'Settings & staff', icon: 'Settings2', group: 'Admin' },
+      { id: 'directoryAdmin', label: 'Specializations & directory', icon: 'ClipboardPlus', group: 'Admin' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Admin' },
+      { id: 'assistant', label: 'Clinic assistant', icon: 'MessagesSquare', group: 'Admin' },
+      { id: 'profile', label: 'Account', icon: 'UserRound', group: 'Account' },
     ],
   },
 ];

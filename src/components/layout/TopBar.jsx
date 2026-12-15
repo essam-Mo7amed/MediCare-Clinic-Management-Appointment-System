@@ -7,7 +7,7 @@ import { useAuth } from '@/app/AuthProvider.jsx';
 import { useNotifications } from '@/app/NotificationProvider.jsx';
 import styles from './TopBar.module.css';
 
-export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssistant }) {
+export default function TopBar({ pageTitle, role }) {
   const { session, logout } = useAuth();
   const notifications = useNotifications();
   const unreadCount = notifications?.unreadCount ?? 0;
@@ -30,16 +30,11 @@ export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssista
             <span className="badge text-bg-primary rounded-pill">{unreadCount}</span>
           ) : null}
         </Link>
-        {onToggleAssistant ? (
-          <button
-            type="button"
-            className={styles.roleToggle}
-            aria-expanded={Boolean(assistantOpen)}
-            onClick={onToggleAssistant}
-          >
+        {role.navigation.some((item) => item.id === 'assistant') ? (
+          <Link className={styles.roleToggle} to={'/workspace/' + role.id + '/assistant'}>
             <MessageSquare size={15} aria-hidden="true" />
             <span>Assistant</span>
-          </button>
+          </Link>
         ) : null}
         <Dropdown align="end">
           <Dropdown.Toggle

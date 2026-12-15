@@ -1,0 +1,7 @@
+.form {
+  min-width: 0;
+}
+
+.help {
+  color: var(--text-muted);
+}
