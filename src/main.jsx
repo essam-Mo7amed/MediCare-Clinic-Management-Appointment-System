@@ -5,7 +5,7 @@ import '@fontsource/cairo/400.css';
 import '@fontsource/cairo/500.css';
 import '@fontsource/cairo/600.css';
 import '@fontsource/cairo/700.css';
-import 'bootstrap/dist/css/bootstrap.min.css';
+import './styles/layout.css';
 import './styles/tokens.css';
 import './styles/bootstrap-overrides.css';
 import './styles/motion.css';

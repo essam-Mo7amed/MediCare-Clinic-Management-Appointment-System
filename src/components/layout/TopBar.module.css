@@ -131,7 +131,7 @@
 .demoButton {
   text-decoration: none;
 }
-@media (max-width: 1250px) {
+@media (max-width: 1420px) {
   .topbar {
     flex-wrap: wrap;
     gap: 0.65rem;
@@ -147,5 +147,55 @@
   }
   .userName {
     display: none;
+  }
+}
+
+.topbar {
+  padding-inline: max(clamp(1.25rem, 3vw, 2.5rem), calc((100% - 1440px) / 2 + 2.5rem));
+}
+@media (max-width: 767px) {
+  .topbar {
+    padding-inline: var(--page-gutter);
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.5rem;
+  }
+  .actions > *,
+  .actions .roleToggle {
+    min-width: 0;
+    width: 100%;
+    font-size: 0.8rem;
+    padding-inline: 0.25rem;
+  }
+  .actions :global(.dropdown) {
+    padding: 0;
+  }
+  .actions .roleToggle {
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .actions :global(.language-toggle) {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  .actions .singleRole {
+    display: none;
+  }
+  .actions > * {
+    min-height: 42px;
+  }
+  .actions > a svg,
+  .actions > button svg {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 420px) {
+  .actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

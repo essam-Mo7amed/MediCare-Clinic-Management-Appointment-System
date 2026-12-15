@@ -21,3 +21,13 @@
   transform: translateY(-2px);
   background: var(--surface);
 }
+
+@media (max-width: 380px) {
+  .toggle {
+    min-width: 42px;
+    padding-inline: 0.5rem;
+  }
+  .toggle span {
+    display: none;
+  }
+}

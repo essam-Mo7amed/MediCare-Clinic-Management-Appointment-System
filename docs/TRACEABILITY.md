@@ -1,5 +1,9 @@
 # Implementation trace
 
+## Arabic workflow release
+
+The bilingual guide shares 41 IDs with the English walkthrough. The Arabic tests check all role menus and test instructions. DemoClinicTests covers registration, approvals, schedules, visits, released clinical data, an attachment, cash and card payments, outstanding charges, leave impact and notification processing. The persistent demo is opt-in and uses its own generated LocalDB.
+
 ## Prescription print and booking verification, 14 December 2026
 
 ClinicalWorkflowTests.ClinicalRecordsRespectEncounterOwnershipAndRelease covers the assigned doctor, another doctor, unrelated patients, a linked patient, a desk-only profile and receptionist denial. Both Chrome runs checked the names on the released print view. DeskOperationsTests.CheckInSerializesAgainstCancellationOrApprovedLeave checks that competing writes produce a single valid transition. The deadlock retry itself requires SQL Server to choose the initial read as a victim, which the test does not force.

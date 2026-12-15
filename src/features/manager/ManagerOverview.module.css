@@ -40,7 +40,9 @@
   height: 100%;
   align-content: start;
   gap: 0.6rem;
-  transition: transform 180ms ease, border-color 180ms ease;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
 }
 
 .linkCard:hover {
@@ -67,5 +69,34 @@
 @media (max-width: 650px) {
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.page,
+.charts {
+  grid-template-columns: minmax(0, 1fr);
+}
+.page > *,
+.charts > * {
+  min-width: 0;
+}
+.charts {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 1150px) {
+  .charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .charts > :first-child {
+    grid-column: 1/-1;
+  }
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .metrics > :last-child {
+    grid-column: 1/-1;
   }
 }

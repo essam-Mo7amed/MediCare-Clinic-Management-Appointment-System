@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { Button, Card } from '@/components/ui/index.js';
@@ -7,6 +8,7 @@ import { useAuth } from '@/app/AuthProvider.jsx';
 import styles from './DoctorCard.module.css';
 
 export default function DoctorCard({ doctor, assistedPatient }) {
+  const { t } = useLanguage();
   const auth = useAuth();
   const patient =
     auth?.session?.roles.includes('patient') ||
@@ -47,33 +49,34 @@ export default function DoctorCard({ doctor, assistedPatient }) {
       </div>
       <p>{profile.city}</p>
       <Button onClick={() => setOpen(!open)}>
-        {open ? 'Hide details' : 'View details and times'}
+        {t(open ? 'Hide details' : 'View details and times')}
       </Button>
       {open && (
         <>
-          {terms.loading && <p role="status">Loading appointment terms…</p>}
+          {terms.loading && <p role="status">{t('Loading appointment terms…')}</p>}
           {terms.error && <p role="alert">{terms.error}</p>}
-          {terms.data && !offering && <p>No appointment types are currently offered.</p>}
+          {terms.data && !offering && <p>{t('No appointment types are currently offered.')}</p>}
           {offering && (
             <>
               <Form.Group controlId={'type-' + doctor.doctorId}>
-                <Form.Label>Appointment type</Form.Label>
+                <Form.Label>{t('Appointment type')}</Form.Label>
                 <Form.Select value={offering.typeId} onChange={(e) => setType(e.target.value)}>
-                  {offerings.map((t) => (
-                    <option key={t.typeId} value={t.typeId}>
-                      {t.name}
+                  {offerings.map((type) => (
+                    <option key={type.typeId} value={type.typeId}>
+                      {t(type.name)}
                     </option>
                   ))}
                 </Form.Select>
               </Form.Group>
               <p>
-                {offering.durationMinutes} minutes · {offering.fee.toFixed(2)} {offering.currency}
+                {offering.durationMinutes} {t('minutes')} · {offering.fee.toFixed(2)}{' '}
+                {offering.currency}
               </p>
               {offering.typeId === 2 && (
-                <p>Follow-up eligibility must be confirmed before booking.</p>
+                <p>{t('Follow-up eligibility must be confirmed before booking.')}</p>
               )}
               <Form.Group controlId={'date-' + doctor.doctorId}>
-                <Form.Label>Availability date</Form.Label>
+                <Form.Label>{t('Availability date')}</Form.Label>
                 <Form.Control
                   type="date"
                   min={terms.data.today}
@@ -81,10 +84,12 @@ export default function DoctorCard({ doctor, assistedPatient }) {
                   onChange={(e) => setDate(e.target.value)}
                 />
               </Form.Group>
-              <small>Clinic time ({terms.data.timeZoneId})</small>
+              <small>
+                {t('Clinic time')} ({terms.data.timeZoneId})
+              </small>
             </>
           )}
-          {(detail.loading || slots.loading) && <p role="status">Loading…</p>}
+          {(detail.loading || slots.loading) && <p role="status">{t('Loading…')}</p>}
           {(detail.error || slots.error) && <p role="alert">{detail.error || slots.error}</p>}
           {slots.data && (
             <>
@@ -110,10 +115,10 @@ export default function DoctorCard({ doctor, assistedPatient }) {
                   })}
                 </div>
               ) : (
-                <p>No available times for this date.</p>
+                <p>{t('No available times for this date.')}</p>
               )}
               {!patient && (
-                <p className={styles.disclosure}>Sign in with a patient account to book.</p>
+                <p className={styles.disclosure}>{t('Sign in with a patient account to book.')}</p>
               )}
             </>
           )}

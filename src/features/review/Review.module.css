@@ -1,5 +1,5 @@
 .guide {
-  width: min(1170px, 100% - 2 * var(--page-gutter));
+  width: min(1312px, 100% - 2 * var(--page-gutter));
   margin: 1.25rem auto 6rem;
   color: var(--text-primary);
 }
@@ -103,7 +103,7 @@
 .grid aside button {
   justify-content: space-between;
   border-color: transparent;
-  text-align: left;
+  text-align: start;
 }
 .grid aside button:hover {
   border-color: var(--brand-primary);
@@ -166,7 +166,7 @@
   padding: 1.05rem;
   display: grid;
   grid-template-columns: auto auto 1fr auto;
-  text-align: left;
+  text-align: start;
   gap: 0.9rem;
 }
 .row strong {
@@ -202,7 +202,7 @@
   margin-bottom: 1rem;
   background: var(--page-background);
   padding: 0.8rem 1rem;
-  border-left: 3px solid var(--brand-primary);
+  border-inline-start: 3px solid var(--brand-primary);
   border-radius: 0 10px 10px 0;
 }
 .expect p {

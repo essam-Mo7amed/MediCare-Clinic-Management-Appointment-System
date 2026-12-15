@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { DateTime } from 'luxon';
 import { useAuth } from '@/app/AuthProvider.jsx';
@@ -45,6 +46,7 @@ function History({ reference, revision }) {
 }
 
 export default function AppointmentWorkspace({ role }) {
+  const { t } = useLanguage();
   const { request } = useAuth();
   const patient = role === 'patient',
     doctor = role === 'doctor';
@@ -91,13 +93,13 @@ export default function AppointmentWorkspace({ role }) {
   return (
     <section className="d-grid gap-3">
       <h2>
-        {doctor ? 'Assigned appointments' : patient ? 'My appointments' : 'Appointment overview'}
+        {t(doctor ? 'Assigned appointments' : patient ? 'My appointments' : 'Appointment overview')}
       </h2>
-      <div className="d-flex flex-wrap align-items-center gap-3">
+      <div className="workspace-filters">
         {doctor ? (
           <>
             <label>
-              Calendar date{' '}
+              {t('Calendar date')}{' '}
               <input
                 type="date"
                 value={date}
@@ -107,16 +109,16 @@ export default function AppointmentWorkspace({ role }) {
               />
             </label>
             <label>
-              Calendar view{' '}
+              {t('Calendar view')}{' '}
               <select value={period} onChange={(e) => setPeriod(e.target.value)}>
-                <option value="day">Day</option>
-                <option value="week">Week</option>
+                <option value="day">{t('Day')}</option>
+                <option value="week">{t('Week')}</option>
               </select>
             </label>
           </>
         ) : (
           <label>
-            Show{' '}
+            {t('Show')}{' '}
             <select
               value={view}
               onChange={(e) => {
@@ -124,15 +126,15 @@ export default function AppointmentWorkspace({ role }) {
                 setPage(1);
               }}
             >
-              <option value="upcoming">Upcoming</option>
-              <option value="history">History and cancelled</option>
-              <option value="all">All appointments</option>
+              <option value="upcoming">{t('Upcoming')}</option>
+              <option value="history">{t('History and cancelled')}</option>
+              <option value="all">{t('All appointments')}</option>
             </select>
           </label>
         )}
         {!patient && (
           <label>
-            Status{' '}
+            {t('Status')}{' '}
             <select
               value={status}
               onChange={(e) => {
@@ -140,7 +142,7 @@ export default function AppointmentWorkspace({ role }) {
                 setPage(1);
               }}
             >
-              <option value="">All statuses</option>
+              <option value="">{t('All statuses')}</option>
               {[
                 'Pending',
                 'Confirmed',
@@ -151,20 +153,22 @@ export default function AppointmentWorkspace({ role }) {
                 'NoShow',
                 'ArrivedNotSeen',
               ].map((s) => (
-                <option key={s}>{s}</option>
+                <option value={s} key={s}>
+                  {t(s)}
+                </option>
               ))}
             </select>
           </label>
         )}
         <Button variant="secondary" onClick={refresh}>
-          Refresh
+          {t('Refresh')}
         </Button>
       </div>
       {notice && <p role="status">{notice}</p>}
-      {result.loading && <p role="status">Loading appointments…</p>}
+      {result.loading && <p role="status">{t('Loading appointments…')}</p>}
       {result.error && <p role="alert">{result.error}</p>}
       {doctor && items && (
-        <Suspense fallback={<p role="status">Loading calendar…</p>}>
+        <Suspense fallback={<p role="status">{t('Loading calendar…')}</p>}>
           <DoctorCalendar
             key={date + period + zone}
             date={date}
@@ -215,10 +219,10 @@ export default function AppointmentWorkspace({ role }) {
               {x.canChange && (
                 <div className="d-flex gap-2">
                   <Button onClick={() => setDialog({ item: x, mode: 'reschedule' })}>
-                    Reschedule
+                    {t('Reschedule')}
                   </Button>
                   <Button variant="danger" onClick={() => setDialog({ item: x, mode: 'cancel' })}>
-                    Cancel appointment
+                    {t('Cancel appointment')}
                   </Button>
                 </div>
               )}
@@ -229,10 +233,10 @@ export default function AppointmentWorkspace({ role }) {
       {!doctor && (page > 1 || result.data?.hasMore) && (
         <div>
           <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
-            Previous page
+            {t('Previous page')}
           </Button>
           <Button disabled={!result.data?.hasMore} onClick={() => setPage(page + 1)}>
-            Next page
+            {t('Next page')}
           </Button>
         </div>
       )}

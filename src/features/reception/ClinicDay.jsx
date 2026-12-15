@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import ClinicalWorkspace from '@/features/doctor/ClinicalWorkspace.jsx';
 import { StatusBadge } from '@/components/ui/index.js';
 import { useState } from 'react';
@@ -11,7 +12,8 @@ const MODE_META = {
   },
   consultations: {
     title: 'Consultations',
-    subtitle: 'Review daily visits, start checked-in consultations, and complete active encounters.',
+    subtitle:
+      'Review daily visits, start checked-in consultations, and complete active encounters.',
   },
   clinical: {
     title: 'Notes & prescriptions',
@@ -21,13 +23,12 @@ const MODE_META = {
 };
 
 export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 'desk' }) {
+  const { ar, t } = useLanguage();
   const { request } = useAuth();
   const [encounter, openEncounter] = useState(null);
   const [date, setDate] = useState('');
   const [queueOnly, setQueueOnly] = useState(false);
-  const [includeAllVisits, setIncludeAllVisits] = useState(
-    mode !== 'clinical',
-  );
+  const [includeAllVisits, setIncludeAllVisits] = useState(mode !== 'clinical');
   const [revision, reload] = useState(0);
   const [message, notify] = useState('');
   const [busy, setBusy] = useState(false);
@@ -72,7 +73,7 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
       onClick={() => act(visit, action)}
       type="button"
     >
-      {label}
+      {t(label)}
     </button>
   );
 
@@ -89,13 +90,13 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
   return (
     <section className="d-grid gap-3">
       <div>
-        <h2 className="mb-1">{meta.title}</h2>
-        <p className="text-muted mb-0">{meta.subtitle}</p>
+        <h2 className="mb-1">{t(meta.title)}</h2>
+        <p className="text-muted mb-0">{t(meta.subtitle)}</p>
       </div>
 
       <div className="card p-3 d-flex flex-wrap gap-3 align-items-end flex-row">
         <label className="d-grid gap-1">
-          <span className="small fw-semibold">Clinic date</span>
+          <span className="small fw-semibold">{t('Clinic date')}</span>
           <input
             className="form-control"
             type="date"
@@ -110,7 +111,7 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
               checked={queueOnly}
               onChange={(event) => setQueueOnly(event.target.checked)}
             />
-            <span>Waiting only</span>
+            <span>{t('Waiting only')}</span>
           </label>
         )}
         {role === 'doctor' && mode === 'clinical' && (
@@ -120,7 +121,7 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
               checked={includeAllVisits}
               onChange={(event) => setIncludeAllVisits(event.target.checked)}
             />
-            <span>Show queued/confirmed visits too</span>
+            <span>{t('Show queued/confirmed visits too')}</span>
           </label>
         )}
         <button
@@ -128,16 +129,31 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
           onClick={() => reload((current) => current + 1)}
           type="button"
         >
-          Refresh
+          {t('Refresh')}
         </button>
       </div>
 
-      {message && <p role="status" className="alert alert-info mb-0">{message}</p>}
-      {visits.error && <p role="alert" className="alert alert-danger mb-0">{visits.error}</p>}
-      {visits.loading && <p role="status">Loading appointments…</p>}
+      {message && (
+        <p role="status" className="alert alert-info mb-0">
+          {message}
+        </p>
+      )}
+      {visits.error && (
+        <p role="alert" className="alert alert-danger mb-0">
+          {visits.error}
+        </p>
+      )}
+      {visits.loading && <p role="status">{t('Loading appointments…')}</p>}
       {data && (
         <p className="text-muted small mb-0">
-          Showing {filteredItems.length} of {rawItems.length} appointments · {data.timeZoneId}
+          {ar ? (
+            'عدد المواعيد ' + filteredItems.length + ' من ' + rawItems.length
+          ) : (
+            <>
+              Showing {filteredItems.length} of {rawItems.length} appointments
+            </>
+          )}{' '}
+          · {data.timeZoneId}
         </p>
       )}
       {!visits.loading && data && filteredItems.length === 0 && (
@@ -183,7 +199,9 @@ export function ClinicDay({ role, waiting = false, mode = waiting ? 'waiting' : 
             {role === 'doctor' && ['InProgress', 'Completed'].includes(visit.status) && (
               <button
                 className="btn btn-primary btn-sm"
-                onClick={() => openEncounter(encounter === visit.reference ? null : visit.reference)}
+                onClick={() =>
+                  openEncounter(encounter === visit.reference ? null : visit.reference)
+                }
                 type="button"
               >
                 {encounter === visit.reference ? 'Close record' : 'Open clinical record'}

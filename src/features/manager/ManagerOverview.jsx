@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CalendarClock, ChartNoAxesCombined, MessagesSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -8,6 +9,7 @@ import ChartCanvas from '@/components/ui/ChartCanvas.jsx';
 import styles from './ManagerOverview.module.css';
 
 export default function ManagerOverview() {
+  const { ar, t } = useLanguage();
   const { request } = useAuth();
   const [fromInput, setFromInput] = useState('');
   const [untilInput, setUntilInput] = useState('');
@@ -97,16 +99,18 @@ export default function ManagerOverview() {
   return (
     <div className={styles.page}>
       <section className={styles.intro}>
-        <p>Clinic operations</p>
-        <h2>Clinic dashboard and analytics</h2>
+        <p>{t('Clinic operations')}</p>
+        <h2>{t('Clinic dashboard and analytics')}</h2>
         <span>
-          Real SQL metrics separating scheduled appointment activity from actual recorded payments.
+          {ar
+            ? 'قارن عدد الزيارات بالمبالغ المحصّلة خلال الفترة المحددة.'
+            : 'Compare scheduled visits and payments collected in the selected period.'}
         </span>
       </section>
 
-      <form className="d-flex flex-wrap gap-2 align-items-end" onSubmit={applyRange}>
+      <form className="workspace-filters" onSubmit={applyRange}>
         <label>
-          From date{' '}
+          {t('From date')}{' '}
           <input
             type="date"
             value={fromInput || data?.fromDate || ''}
@@ -114,50 +118,70 @@ export default function ManagerOverview() {
           />
         </label>
         <label>
-          Until date{' '}
+          {t('Until date')}{' '}
           <input
             type="date"
             value={untilInput || data?.untilDate || ''}
             onChange={(e) => setUntilInput(e.target.value)}
           />
         </label>
-        <Button type="submit">Apply range</Button>
+        <Button type="submit">{t('Apply range')}</Button>
         <Button variant="secondary" type="button" onClick={() => setRevision((r) => r + 1)}>
-          Refresh dashboard
+          {t('Refresh dashboard')}
         </Button>
       </form>
 
-      {dashboard.loading && <p role="status">Loading dashboard metrics…</p>}
+      {dashboard.loading && <p role="status">{t('Loading dashboard metrics…')}</p>}
       {dashboard.error && <p role="alert">{dashboard.error}</p>}
 
       {data && (
         <>
           <div className={styles.metrics}>
-            <MetricTile detail="Active profiles" label="Total patients" value={data.totalPatients} />
-            <MetricTile detail="Active and approved" label="Approved doctors" value={data.approvedDoctors} />
-            <MetricTile detail="Active staff" label="Receptionists" value={data.activeReceptionists} />
             <MetricTile
-              detail={`Clinic date (${data.timeZoneId})`}
-              label="Today's appointments"
+              detail={t('Active profiles')}
+              label={t('Total patients')}
+              value={data.totalPatients}
+            />
+            <MetricTile
+              detail={t('Active and approved')}
+              label={t('Approved doctors')}
+              value={data.approvedDoctors}
+            />
+            <MetricTile
+              detail={t('Active staff')}
+              label={t('Receptionists')}
+              value={data.activeReceptionists}
+            />
+            <MetricTile
+              detail={`${t('Clinic date')} (${data.timeZoneId})`}
+              label={t("Today's appointments")}
               value={data.todaysAppointments}
             />
-            <MetricTile detail="Selected range" label="Completed consultations" value={data.completedConsultations} />
-            <MetricTile detail="Selected range" label="Cancelled appointments" value={data.cancelledAppointments} />
-            <MetricTile detail="Selected range" label="No-shows" value={data.noShows} />
             <MetricTile
-              detail="Actual recorded payments"
-              label="Total recorded payments"
+              detail={t('Selected range')}
+              label={t('Completed consultations')}
+              value={data.completedConsultations}
+            />
+            <MetricTile
+              detail={t('Selected range')}
+              label={t('Cancelled appointments')}
+              value={data.cancelledAppointments}
+            />
+            <MetricTile detail={t('Selected range')} label={t('No-shows')} value={data.noShows} />
+            <MetricTile
+              detail={t('Actual recorded payments')}
+              label={t('Total recorded payments')}
               value={`${data.totalRecordedPayments.toFixed(2)} ${data.currency}`}
             />
             <MetricTile
-              detail="Completed charges minus payments"
-              label="Outstanding balances"
+              detail={t('Completed charges minus payments')}
+              label={t('Outstanding balances')}
               value={`${data.outstandingBalances.toFixed(2)} ${data.currency}`}
             />
           </div>
 
-          <div className="d-grid gap-3">
-            <Card title="Appointments over time">
+          <div className={styles.charts}>
+            <Card title={t('Appointments over time')}>
               {data.appointmentsOverTime.length === 0 ? (
                 <p>No appointments in this date range.</p>
               ) : (
@@ -168,7 +192,7 @@ export default function ManagerOverview() {
                 />
               )}
             </Card>
-            <Card title="Appointment status distribution">
+            <Card title={t('Appointment status distribution')}>
               {data.statusDistribution.length === 0 ? (
                 <p>No appointment statuses in this date range.</p>
               ) : (
@@ -179,7 +203,7 @@ export default function ManagerOverview() {
                 />
               )}
             </Card>
-            <Card title="Recorded payments over time">
+            <Card title={t('Recorded payments over time')}>
               {data.paymentsOverTime.length === 0 ? (
                 <p>No recorded payments in this date range.</p>
               ) : (
@@ -198,24 +222,24 @@ export default function ManagerOverview() {
         <Link to="/workspace/manager/managerSchedule">
           <Card className={styles.linkCard}>
             <CalendarClock aria-hidden="true" size={22} />
-            <strong>Review schedule impact</strong>
-            <span>Refresh changed affected lists before a decision.</span>
+            <strong>{t('Review schedule impact')}</strong>
+            <span>{t('Refresh changed affected lists before a decision.')}</span>
             <ArrowRight aria-hidden="true" size={18} />
           </Card>
         </Link>
         <Link to="/workspace/manager/finance">
           <Card className={styles.linkCard}>
             <ChartNoAxesCombined aria-hidden="true" size={22} />
-            <strong>Review financials</strong>
-            <span>Manage completed appointment charges and payments.</span>
+            <strong>{t('Review financials')}</strong>
+            <span>{t('Manage completed appointment charges and payments.')}</span>
             <ArrowRight aria-hidden="true" size={18} />
           </Card>
         </Link>
         <Link to="/workspace/manager/contact">
           <Card className={styles.linkCard}>
             <MessagesSquare aria-hidden="true" size={22} />
-            <strong>Resolve contact work</strong>
-            <span>A delivery attempt is not patient agreement.</span>
+            <strong>{t('Resolve contact work')}</strong>
+            <span>{t('A delivery attempt is not patient agreement.')}</span>
             <ArrowRight aria-hidden="true" size={18} />
           </Card>
         </Link>

@@ -1,5 +1,9 @@
 # MediCare Multi-Agent Handover
 
+## Arabic workflow release
+
+The approved review UI is included in this release. See [Demo clinic](DEMO_CLINIC.md) for isolated Arabic data and deployment prerequisites. The language toggle mirrors the interface and covers navigation, booking, the test guide and key workspace screens. Some detailed tools and backend messages remain English. Keep private settings outside Git. Azure deployment remains manual.
+
 ## Workflow review, 14 December 2026
 
 The original worktree is on main at 4f4b387. Review branch `fix/workflow-audit-20261214` adds one retry for an isolated booking ownership read selected as a SQL deadlock victim and checks prescription print access. It removes the tracked clinical upload from the index. The original blob remains in repository history. Its contents were not inspected. See [verification evidence](PROGRESS.md#workflow-review-14-december-2026).

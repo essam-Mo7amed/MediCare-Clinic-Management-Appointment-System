@@ -1,3 +1,5 @@
+import { useLanguage } from '@/app/language.js';
+import LanguageToggle from '@/components/layout/LanguageToggle.jsx';
 import { Link } from 'react-router-dom';
 import { Dropdown } from 'react-bootstrap';
 import { Bell, MessageSquare, ChevronDown, UserRound } from 'lucide-react';
@@ -8,25 +10,30 @@ import { useNotifications } from '@/app/NotificationProvider.jsx';
 import styles from './TopBar.module.css';
 
 export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssistant }) {
+  const { ar, t } = useLanguage();
   const { session, logout } = useAuth();
   const notifications = useNotifications();
   const unreadCount = notifications?.unreadCount ?? 0;
   return (
     <header className={styles.topbar}>
       <div className={styles.titleBlock}>
-        <p>{role.label} workspace</p>
-        <h1>{pageTitle}</h1>
+        <p>{ar ? 'مساحة ' + t(role.label) : role.label + ' workspace'}</p>
+        <h1>{t(pageTitle)}</h1>
       </div>
       <div className={styles.actions}>
-        <Link className={styles.demoButton} to="/review">Test guide</Link>
+        <Link className={styles.demoButton} to="/review">
+          {t('Test guide')}
+        </Link>
         <span className={styles.userName}>{session.name}</span>
         <Link
           to={'/workspace/' + role.id + '/inbox'}
-          aria-label={`Notifications (${unreadCount} unread)`}
+          aria-label={
+            ar ? 'إشعارات غير مقروءة ' + unreadCount : `Notifications (${unreadCount} unread)`
+          }
           className={styles.roleToggle}
         >
           <Bell size={16} aria-hidden="true" />
-          <span>Notifications</span>
+          <span>{t('Notifications')}</span>
           {unreadCount > 0 ? (
             <span className="badge text-bg-primary rounded-pill">{unreadCount}</span>
           ) : null}
@@ -39,10 +46,13 @@ export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssista
             onClick={onToggleAssistant}
           >
             <MessageSquare size={15} aria-hidden="true" />
-            <span>Assistant</span>
+            <span>{t('Assistant')}</span>
           </button>
         ) : null}
-        <Dropdown align="end">
+        <Dropdown
+          className={session.roles.length === 1 ? styles.singleRole : undefined}
+          align="end"
+        >
           <Dropdown.Toggle
             aria-label={`Switch role. Current role: ${role.label}`}
             className={styles.roleToggle}
@@ -50,7 +60,7 @@ export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssista
             variant="light"
           >
             <UserRound aria-hidden="true" size={17} />
-            <span>{role.label}</span>
+            <span>{t(role.label)}</span>
             <ChevronDown aria-hidden="true" size={15} />
           </Dropdown.Toggle>
           <Dropdown.Menu className={styles.roleMenu}>
@@ -61,14 +71,15 @@ export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssista
                 as={Link}
                 to={'/workspace/' + item.id + '/' + item.firstPage}
               >
-                {item.label}
+                {t(item.label)}
               </Dropdown.Item>
             ))}
           </Dropdown.Menu>
         </Dropdown>
+        <LanguageToggle />
         <ThemeToggle />
         <button className={styles.roleToggle} onClick={logout} type="button">
-          Sign out
+          {t('Sign out')}
         </button>
       </div>
     </header>

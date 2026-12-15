@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Arabic workflow release
+
+Release build succeeded. Release tests passed with 62 integration and 46 unit cases. npm ci, lint, 42 frontend tests and the Vite production build succeeded with a chunk size warning. Chrome checked the English and Arabic landing page, directory, access, review and four signed-in workspaces from 320 to 1440 pixels. Corrected narrow dashboard overflow. The isolated demo reconciled EGP 400 collected and EGP 500 outstanding. Deployment still needs GitHub environment configuration and a hosted smoke test. No production data was seeded.
+
 ## Workflow review, 14 December 2026
 
 Main 4f4b387 passed `dotnet build DepiProject.sln -c Release -m:1`, `dotnet test DepiProject.sln -c Release --no-build -m:1` (61 SQL, 35 unit), `npm ci`, `npm run lint`, `npm test` (40) and `npm run build`. The fix branch passed the Release build and all 96 backend cases with expanded print assertions. Its frontend source and lockfile match main. API publish excluded App_Data. Vite reported a large production chunk. NuGet and npm reported no vulnerable packages.

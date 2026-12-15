@@ -17,7 +17,7 @@
 .content {
   width: min(100%, 1440px);
   margin-inline: auto;
-  padding: clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .welcome {
@@ -89,7 +89,7 @@
 .content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.45rem;
+  gap: 1.5rem;
   overflow-wrap: anywhere;
   padding-top: 1.75rem;
 }
@@ -144,4 +144,28 @@
   .content :global(.d-flex) {
     flex-wrap: wrap;
   }
+}
+
+.content > * {
+  min-width: 0;
+}
+.content :global(.table) :is(th, td) {
+  padding: 0.9rem 0.85rem;
+  text-align: start;
+}
+.content :global(.card-body) {
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.content :global(.form-label) {
+  margin-bottom: 0.45rem;
+  font-weight: 650;
+}
+.content :global(.form-select) {
+  padding-inline-end: 2.25rem;
+}
+.content :global(.btn) {
+  min-height: 40px;
+}
+.content :global(.mb-3):last-child {
+  margin-bottom: 0 !important;
 }
