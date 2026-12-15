@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/useToast.js';
 import AuthArtPanel from './AuthArtPanel.jsx';
 import ProfileCompletionDialog from './ProfileCompletionDialog.jsx';
 import styles from './AuthScreen.module.css';
+import { useSearchParams } from 'react-router-dom';
 
 const modes = [
   { id: 'signin', label: 'Sign in' },
@@ -14,7 +15,8 @@ const modes = [
 ];
 
 export default function AuthScreen() {
-  const [mode, setMode] = useState('signin');
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState(searchParams.get('mode') === 'recover' ? 'recover' : 'signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

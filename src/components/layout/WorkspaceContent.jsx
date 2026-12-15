@@ -1,10 +1,11 @@
-import { Button, Card } from '@/components/ui/index.js';
+import { EmptyState } from '@/components/ui/index.js';
 import AuthScreen from '@/features/auth/AuthScreen.jsx';
 import DoctorDirectory from '@/features/patient/DoctorDirectory.jsx';
 import PatientAppointments from '@/features/patient/PatientAppointments.jsx';
 import PatientHome from '@/features/patient/PatientHome.jsx';
 import PatientInbox from '@/features/patient/PatientInbox.jsx';
 import PatientProfile from '@/features/patient/PatientProfile.jsx';
+import AccountProfile from '@/features/patient/AccountProfile.jsx';
 import PatientRecords from '@/features/patient/PatientRecords.jsx';
 import ReceptionDesk from '@/features/reception/ReceptionDesk.jsx';
 import ReceptionRegistration from '@/features/reception/ReceptionRegistration.jsx';
@@ -22,7 +23,6 @@ import ManagerSchedule from '@/features/manager/ManagerSchedule.jsx';
 import ManagerFinance from '@/features/manager/ManagerFinance.jsx';
 import ManagerReports from '@/features/manager/ManagerReports.jsx';
 import ManagerSettings from '@/features/manager/ManagerSettings.jsx';
-import styles from './WorkspaceContent.module.css';
 
 export default function WorkspaceContent({ onBook, onBookFollowup, onChooseDoctor, page, role }) {
   if (page.id === 'directory') {
@@ -46,6 +46,7 @@ export default function WorkspaceContent({ onBook, onBookFollowup, onChooseDocto
     if (page.id === 'contact') return <ContactWork />;
     if (page.id === 'collections') return <ReceptionCollections />;
     if (page.id === 'inbox') return <PatientInbox />;
+    if (page.id === 'profile') return <AccountProfile role={role} />;
   }
 
   if (role.id === 'doctor') {
@@ -54,6 +55,7 @@ export default function WorkspaceContent({ onBook, onBookFollowup, onChooseDocto
     if (page.id === 'clinical') return <ClinicalWorkspace />;
     if (page.id === 'followup') return <DoctorFollowup />;
     if (page.id === 'inbox') return <PatientInbox />;
+    if (page.id === 'profile') return <AccountProfile role={role} />;
   }
 
   if (role.id === 'manager') {
@@ -67,21 +69,13 @@ export default function WorkspaceContent({ onBook, onBookFollowup, onChooseDocto
     if (page.id === 'reports') return <ManagerReports />;
     if (page.id === 'settings') return <ManagerSettings />;
     if (page.id === 'inbox') return <PatientInbox />;
+    if (page.id === 'profile') return <AccountProfile role={role} />;
   }
 
   return (
-    <section aria-labelledby="workspace-welcome" className={styles.placeholder}>
-      <p className={styles.role}>{role.label}</p>
-      <h2 id="workspace-welcome">Your next step starts here.</h2>
-      <p>{role.description}</p>
-      <Card className={styles.feature}>
-        <span>Current section</span>
-        <strong>{page.label}</strong>
-        <p>Use your role navigation to move through the clinic workspace.</p>
-        <Button onClick={onBook} variant="primary">
-          Book a visit
-        </Button>
-      </Card>
-    </section>
+    <EmptyState
+      description="Use the role navigation to open an available clinic section."
+      title="This workspace section is not available"
+    />
   );
 }

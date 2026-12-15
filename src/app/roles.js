@@ -28,6 +28,7 @@ export const roles = [
       { id: 'contact', label: 'Contact work', icon: 'MessagesSquare', group: 'Operations' },
       { id: 'collections', label: 'Collections', icon: 'WalletCards', group: 'Operations' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Operations' },
+      { id: 'profile', label: 'Account', icon: 'UserRound', group: 'Account' },
     ],
   },
   {
@@ -42,6 +43,7 @@ export const roles = [
       { id: 'clinical', label: 'Notes & prescriptions', icon: 'FileHeart' },
       { id: 'followup', label: 'Follow-up', icon: 'ClipboardPlus' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox' },
+      { id: 'profile', label: 'Account', icon: 'UserRound', group: 'Account' },
     ],
   },
   {
@@ -66,6 +68,7 @@ export const roles = [
       { id: 'reports', label: 'Reports & exports', icon: 'ChartPie', group: 'Admin' },
       { id: 'settings', label: 'Settings & staff', icon: 'Settings2', group: 'Admin' },
       { id: 'inbox', label: 'Inbox', icon: 'Inbox', group: 'Admin' },
+      { id: 'profile', label: 'Account', icon: 'UserRound', group: 'Account' },
     ],
   },
 ];
