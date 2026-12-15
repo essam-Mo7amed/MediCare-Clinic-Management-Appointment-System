@@ -383,6 +383,21 @@ public sealed class NotificationAndAssistantTests(ClinicFixture fixture)
         Assert.Contains("24h cancellation", aiRes.Answer);
         Assert.DoesNotContain("Password", aiHandler.Requests[0].Body);
 
+        var demoOptions = new AiAssistantOptions();
+        demoOptions.UseGeminiDemo("test-only");
+        var demo = new OpenAiAssistantProvider(new HttpClient(aiHandler), Options.Create(demoOptions));
+        var privateContext = new AiPromptContext("Patient", "private question", "private directory");
+        Assert.False((await demo.CompleteAsync(privateContext, default)).Handled);
+        Assert.Single(aiHandler.Requests);
+        var result = await demo.CompleteAsync(privateContext with { DemoGuidance = "Open Billing" }, default);
+        Assert.Equal("Gemini", result.ProviderLabel);
+        var sent = aiHandler.Requests.Last();
+        Assert.Equal("generativelanguage.googleapis.com", sent.Uri.Host);
+        Assert.Equal("Bearer", sent.AuthScheme);
+        Assert.Contains("Open Billing", sent.Body);
+        Assert.DoesNotContain("private", sent.Body);
+        Assert.DoesNotContain("test-only", sent.Body);
+
         // Disabled mode makes zero outbound requests and skips gracefully.
         var disabledHandler = new RecordingHandler(_ => throw new InvalidOperationException("Must not call HTTP when disabled"));
         var disabledClient = new HttpClient(disabledHandler);

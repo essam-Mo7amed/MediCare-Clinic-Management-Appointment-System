@@ -1,6 +1,8 @@
+import { useLanguage } from '@/app/language.js';
 import styles from './DoctorSummary.module.css';
 
 export default function DoctorSummary({ doctor, available }) {
+  const { t } = useLanguage();
   return (
     <div className={styles.summary}>
       <div aria-label={doctor.displayName} className={styles.avatar} role="img">
@@ -12,7 +14,7 @@ export default function DoctorSummary({ doctor, available }) {
       </div>
       <span aria-live="polite" className={styles.availability}>
         <span aria-hidden="true" className={styles.statusDot} />
-        {available ? 'Times available' : 'Clinic schedule'}
+        {t(available ? 'Times available' : 'Clinic schedule')}
       </span>
     </div>
   );

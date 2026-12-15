@@ -1,8 +1,10 @@
+import { useLanguage } from '@/app/language.js';
 import { useRef, useState } from 'react';
 import { Alert, Button, Form, Modal } from 'react-bootstrap';
 import { useAuth } from '@/app/AuthProvider.jsx';
 
 export default function BookingDialog({ review, onHide, refresh, assistedPatient }) {
+  const { ar, t } = useLanguage();
   const { request } = useAuth();
   const [consent, setConsent] = useState(false);
   const [notes, setNotes] = useState('');
@@ -61,12 +63,12 @@ export default function BookingDialog({ review, onHide, refresh, assistedPatient
       keyboard={!busy}
     >
       <Modal.Header closeButton={!busy}>
-        <Modal.Title>{receipt ? 'Appointment confirmed' : 'Review appointment'}</Modal.Title>
+        <Modal.Title>{t(receipt ? 'Appointment confirmed' : 'Review appointment')}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         <h3>{doctor.displayName}</h3>
         <p>
-          {receipt?.type || offering.name} · {agreed.durationMinutes} minutes ·{' '}
+          {receipt?.type || offering.name} · {agreed.durationMinutes} {t('minutes')} ·{' '}
           {agreed.fee.toFixed(2)} {agreed.currency}
         </p>
         <p>
@@ -74,17 +76,26 @@ export default function BookingDialog({ review, onHide, refresh, assistedPatient
           {slot.endDateTime.slice(11, 16)} ({policy.timeZoneId})
         </p>
         <p>
-          Book at least {policy.noticeHours} hours ahead and up to {policy.horizonDays} days in
-          advance. Cancellation requires {policy.cancellationHours} hours’ notice.
+          {ar ? (
+            <>
+              احجز قبل الموعد بـ {policy.noticeHours} ساعة على الأقل وحتى {policy.horizonDays} يومًا
+              مقدمًا. يجب الإلغاء قبل الموعد بـ {policy.cancellationHours} ساعة على الأقل.
+            </>
+          ) : (
+            <>
+              Book at least {policy.noticeHours} hours ahead and up to {policy.horizonDays} days in
+              advance. Cancellation requires {policy.cancellationHours} hours’ notice.
+            </>
+          )}
         </p>
         {receipt ? (
           <p>
-            Booking reference <strong>{receipt.reference}</strong>
+            {t('Booking reference')} <strong>{receipt.reference}</strong>
           </p>
         ) : (
           <>
             <Form.Group controlId="booking-notes">
-              <Form.Label>Appointment notes (optional)</Form.Label>
+              <Form.Label>{t('Appointment notes (optional)')}</Form.Label>
               <Form.Control
                 as="textarea"
                 maxLength={2000}
@@ -97,8 +108,10 @@ export default function BookingDialog({ review, onHide, refresh, assistedPatient
               id="booking-consent"
               label={
                 assistedPatient
-                  ? assistedPatient.name + ' explicitly agrees to these appointment terms'
-                  : 'I agree to these appointment terms'
+                  ? ar
+                    ? 'يوافق ' + assistedPatient.name + ' صراحة على شروط الموعد'
+                    : assistedPatient.name + ' explicitly agrees to these appointment terms'
+                  : t('I agree to these appointment terms')
               }
               checked={consent}
               disabled={!!submitted}
@@ -110,11 +123,11 @@ export default function BookingDialog({ review, onHide, refresh, assistedPatient
       </Modal.Body>
       <Modal.Footer>
         <Button variant="secondary" disabled={busy} onClick={onHide}>
-          {conflict ? 'Review updated times' : 'Close'}
+          {t(conflict ? 'Review updated times' : 'Close')}
         </Button>
         {!receipt && !conflict && (
           <Button disabled={!consent || busy} onClick={confirm}>
-            {busy ? 'Booking…' : submitted ? 'Retry booking' : 'Confirm booking'}
+            {t(busy ? 'Booking…' : submitted ? 'Retry booking' : 'Confirm booking')}
           </Button>
         )}
       </Modal.Footer>

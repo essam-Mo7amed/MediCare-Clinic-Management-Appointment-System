@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { ArrowRight, CalendarCheck2, HeartPulse, Inbox } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/AuthProvider.jsx';
@@ -7,6 +8,7 @@ import { Button, Card, MetricTile, StatusBadge } from '@/components/ui/index.js'
 import styles from './PatientHome.module.css';
 
 export default function PatientHome() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { request } = useAuth();
   const notifications = useNotifications();
@@ -16,14 +18,14 @@ export default function PatientHome() {
   return (
     <div className={styles.page}>
       <section className={styles.intro}>
-        <p>Patient overview</p>
-        <h2>Care, with a clearer next step.</h2>
-        <span>Your visits, reminders, and released information stay together.</span>
+        <p>{t('Patient overview')}</p>
+        <h2>{t('Care, with a clearer next step.')}</h2>
+        <span>{t('Your visits, reminders, and released information stay together.')}</span>
       </section>
       <div className={styles.metrics}>
         <MetricTile
-          detail="Scheduled appointments"
-          label="Upcoming visits"
+          detail={t('Scheduled appointments')}
+          label={t('Upcoming visits')}
           value={
             appointments.data
               ? appointments.data.items.length + (appointments.data.hasMore ? '+' : '')
@@ -31,18 +33,18 @@ export default function PatientHome() {
           }
         />
         <MetricTile
-          detail="Released items only"
-          label="My records"
+          detail={t('Released items only')}
+          label={t('My records')}
           value={records.data?.length ?? '—'}
         />
         <MetricTile
-          detail="Unread messages"
-          label="Inbox"
+          detail={t('Unread messages')}
+          label={t('Inbox')}
           value={notifications?.unreadCount ?? '—'}
         />
       </div>
       {nextAppointment ? (
-        <Card className={styles.nextVisit} title="Next appointment">
+        <Card className={styles.nextVisit} title={t('Next appointment')}>
           <div className={styles.visitBody}>
             <div className={styles.visitIcon}>
               <CalendarCheck2 aria-hidden="true" size={24} />
@@ -52,11 +54,11 @@ export default function PatientHome() {
               <h3>{nextAppointment.doctor}</h3>
               <p>
                 {nextAppointment.localStart.replace('T', ' ').slice(0, 16)} · {nextAppointment.type}{' '}
-                · Scheduled fee {nextAppointment.fee} {nextAppointment.currency}
+                · {t('Scheduled fee')} {nextAppointment.fee} {nextAppointment.currency}
               </p>
             </div>
             <Link
-              aria-label="View appointments"
+              aria-label={t('View appointments')}
               className={styles.arrowLink}
               to="/workspace/patient/appointments"
             >
@@ -65,14 +67,14 @@ export default function PatientHome() {
           </div>
         </Card>
       ) : (
-        <Card className={styles.nextVisit} title="Your next appointment">
+        <Card className={styles.nextVisit} title={t('Your next appointment')}>
           <p className={styles.quiet}>
             {appointments.loading
-              ? 'Loading appointments…'
-              : appointments.error || 'Nothing is scheduled yet. Start by finding a doctor.'}
+              ? t('Loading appointments…')
+              : appointments.error || t('Nothing is scheduled yet. Start by finding a doctor.')}
           </p>
           <Button onClick={() => navigate('/workspace/patient/directory')} variant="primary">
-            Book a visit
+            {t('Book a visit')}
           </Button>
         </Card>
       )}
@@ -82,8 +84,8 @@ export default function PatientHome() {
             <HeartPulse aria-hidden="true" size={20} />
           </span>
           <span>
-            <strong>Find a doctor</strong>
-            <small>Explore specialties and available times.</small>
+            <strong>{t('Find a doctor')}</strong>
+            <small>{t('Explore specialties and available times.')}</small>
           </span>
           <ArrowRight aria-hidden="true" size={18} />
         </Link>
@@ -92,8 +94,8 @@ export default function PatientHome() {
             <Inbox aria-hidden="true" size={20} />
           </span>
           <span>
-            <strong>Check your inbox</strong>
-            <small>Review reminders and contact updates.</small>
+            <strong>{t('Check your inbox')}</strong>
+            <small>{t('Review reminders and contact updates.')}</small>
           </span>
           <ArrowRight aria-hidden="true" size={18} />
         </Link>

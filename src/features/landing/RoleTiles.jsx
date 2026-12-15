@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import {
   ArrowUpRight,
   ChartNoAxesCombined,
@@ -16,11 +17,12 @@ const roleIcons = {
 };
 
 export default function RoleTiles({ onSelectRole }) {
+  const { t } = useLanguage();
   return (
     <section aria-labelledby="role-heading" className={styles.section} id="roleTiles">
       <div className={styles.intro}>
-        <p>Choose your way in</p>
-        <h2 id="role-heading">Start from your role</h2>
+        <p>{t('Choose your way in')}</p>
+        <h2 id="role-heading">{t('Start from your role')}</h2>
       </div>
       <div className={styles.grid}>
         {roles.map((role) => {
@@ -37,8 +39,8 @@ export default function RoleTiles({ onSelectRole }) {
                 <Icon aria-hidden="true" size={25} strokeWidth={1.7} />
               </span>
               <span className={styles.tileCopy}>
-                <strong>{role.label}</strong>
-                <span>{role.description}</span>
+                <strong>{t(role.label)}</strong>
+                <span>{t(role.description)}</span>
               </span>
               <ArrowUpRight aria-hidden="true" className={styles.arrow} size={20} />
             </button>

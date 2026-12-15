@@ -1,5 +1,7 @@
+import { useLanguage } from '@/app/language.js';
+import LanguageToggle from '@/components/layout/LanguageToggle.jsx';
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Button, Form } from 'react-bootstrap';
 import FormField from '@/components/ui/FormField.jsx';
 import { useAuth } from '@/app/AuthProvider.jsx';
@@ -12,6 +14,7 @@ import styles from './AuthScreen.module.css';
 
 const modes = { signin: 'Sign in', create: 'Create account', recover: 'Recover access' };
 export default function AuthScreen() {
+  const { t } = useLanguage();
   const { session, expired, login } = useAuth();
   const [mode, setMode] = useState('signin');
   const [kind, setKind] = useState('Patient');
@@ -91,7 +94,7 @@ export default function AuthScreen() {
   }
   function field(name, label, type = 'text', attrs = {}) {
     return (
-      <FormField id={'auth-' + name} label={label} required={attrs.required ?? true}>
+      <FormField id={'auth-' + name} label={t(label)} required={attrs.required ?? true}>
         <Form.Control name={name} type={type} required {...attrs} />
       </FormField>
     );
@@ -101,7 +104,11 @@ export default function AuthScreen() {
       <AuthArtPanel />
       <section className={styles.formSide}>
         <div className={styles.formCard}>
-          <h1>{mode === 'signin' ? 'Good to see you again.' : modes[mode]}</h1>
+          <div className="d-flex align-items-center justify-content-between gap-2">
+            <Link to="/">{t('Home')}</Link>
+            <LanguageToggle />
+          </div>
+          <h1>{t(mode === 'signin' ? 'Good to see you again.' : modes[mode])}</h1>
           <div className={styles.segmented} aria-label="Account access options" role="group">
             {Object.entries(modes).map(([id, label]) => (
               <button
@@ -112,19 +119,21 @@ export default function AuthScreen() {
                 className={mode === id ? styles.segmentActive : ''}
                 onClick={() => switchMode(id)}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
-          {expired && mode === 'signin' && <p role="status">Your session ended. Sign in again.</p>}
+          {expired && mode === 'signin' && (
+            <p role="status">{t('Your session ended. Sign in again.')}</p>
+          )}
           {message && <p role="status">{message}</p>}
           {error && <p role="alert">{error}</p>}
           <Form key={mode + step + kind} className={styles.form} onSubmit={submit}>
             {creating && (
-              <FormField label="Account type" id="auth-kind">
+              <FormField label={t('Account type')} id="auth-kind">
                 <Form.Select value={kind} disabled={busy} onChange={(e) => setKind(e.target.value)}>
-                  <option>Patient</option>
-                  <option>Doctor</option>
+                  <option value="Patient">{t('Patient')}</option>
+                  <option value="Doctor">{t('Doctor')}</option>
                 </Form.Select>
               </FormField>
             )}
@@ -143,10 +152,10 @@ export default function AuthScreen() {
             {doctor && (
               <>
                 {field('city', 'City (optional)', 'text', { required: false, maxLength: 100 })}
-                <FormField label="Specialization" id="auth-specialty" required>
+                <FormField label={t('Specialization')} id="auth-specialty" required>
                   <Form.Select required name="specializationId" defaultValue="">
                     <option value="">
-                      {specialties.loading ? 'Loading…' : 'Choose a specialization'}
+                      {t(specialties.loading ? 'Loading…' : 'Choose a specialization')}
                     </option>
                     {specialties.data?.map((s) => (
                       <option key={s.specializationId} value={s.specializationId}>
@@ -178,22 +187,24 @@ export default function AuthScreen() {
               className={styles.submit}
               disabled={busy || (doctor && !specialties.data?.length)}
             >
-              {busy
-                ? 'Please wait…'
-                : recovering
-                  ? { request: 'Request code', verify: 'Verify code', reset: 'Reset password' }[
-                      step
-                    ]
-                  : creating
-                    ? doctor
-                      ? 'Submit application'
-                      : 'Register patient'
-                    : 'Sign in'}
+              {t(
+                busy
+                  ? 'Please wait…'
+                  : recovering
+                    ? { request: 'Request code', verify: 'Verify code', reset: 'Reset password' }[
+                        step
+                      ]
+                    : creating
+                      ? doctor
+                        ? 'Submit application'
+                        : 'Register patient'
+                      : 'Sign in',
+              )}
             </Button>
           </Form>
           {recovering && step === 'verify' && (
             <button className={styles.recoverLink} disabled={busy} onClick={resend}>
-              Resend code
+              {t('Resend code')}
             </button>
           )}
           {recovering && step !== 'request' && (
@@ -202,7 +213,7 @@ export default function AuthScreen() {
               disabled={busy}
               onClick={() => switchMode('recover')}
             >
-              Start recovery again
+              {t('Start recovery again')}
             </button>
           )}
         </div>

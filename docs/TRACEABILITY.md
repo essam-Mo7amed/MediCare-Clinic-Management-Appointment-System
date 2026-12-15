@@ -1,5 +1,29 @@
 # Implementation trace
 
+## MonsterASP.NET release
+
+Release packaging validates the IIS entry point, static site and absence of guide markers. Arabic test cases now live with the English versions in docs. The language test checks their IDs without including them in the production bundle. Chrome verified that the old guide route redirects home.
+
+## Arabic workflow release
+
+The bilingual guide shares 41 IDs with the English walkthrough. The Arabic tests check all role menus and test instructions. DemoClinicTests covers registration, approvals, schedules, visits, released clinical data, an attachment, cash and card payments, outstanding charges, leave impact and notification processing. The persistent demo is opt-in and uses its own generated LocalDB.
+
+## Prescription print and booking verification, 14 December 2026
+
+ClinicalWorkflowTests.ClinicalRecordsRespectEncounterOwnershipAndRelease covers the assigned doctor, another doctor, unrelated patients, a linked patient, a desk-only profile and receptionist denial. Both Chrome runs checked the names on the released print view. DeskOperationsTests.CheckInSerializesAgainstCancellationOrApprovedLeave checks that competing writes produce a single valid transition. The deadlock retry itself requires SQL Server to choose the initial read as a victim, which the test does not force.
+
+## Gemini demo (16 December 2026)
+
+AI-01 and T38. AssistantService prepares booking, changes and billing guidance. The Gemini demo adapter omits raw messages, roles and directory facts. GeminiDemoUsesOnlyNavigationText and ExternalAdaptersAndAssistantEnforceContractsSafetyAndFallback cover the boundary and provider wiring.
+
+## MSG-AI (16 December 2026)
+
+T38 covers the assistant suggestions in ClinicAssistant and routing in AssistantService. NotificationAndAssistantTests covers role guidance, billing, cancellation, recovery and local lookup boundaries. T36 covers password recovery separately. SecurityTests checks reset codes and proofs.
+
+## Manual workflow coverage · 14 December 2026
+
+[Manual checks](MANUAL_TESTING.md) cover T01–08 clinic setup, T09–14 patient booking, T15–25 clinic day, T26–30 finance and reports, T31–35 leave and replacement, and T36–41 access and messages. The same IDs appear in the browser guide and downloaded results. Browser marks are tester observations, independent of automated test outcomes.
+
 The [requirements discovery ledgers](REQUIREMENTS_DISCOVERY.md#appendix-a-formal-clause-ledger) retain individual clauses, numbered stories, scenarios, source pages and contradictions. This table tracks delivery against those sources. The [audit](CURRENT_STATE_AUDIT.md#appendix-c-action-by-action-api-inventory) identifies verified API subsets at 00a6802. Update the row when a test changes its evidence.
 
 | Requirements | Implementation/evidence | Open tasks |

@@ -14,6 +14,7 @@ namespace DepiProject.DTOs
 
         [Required]
         [Phone]
+        [RegularExpression(@"^01[0125][0-9]{8}$", ErrorMessage = "Please enter a valid Egyptian phone number.")]
         public string PhoneNumber { get; set; } = null!;
 
         [Required]

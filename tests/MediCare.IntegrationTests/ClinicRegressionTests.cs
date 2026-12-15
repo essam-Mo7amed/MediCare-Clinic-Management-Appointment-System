@@ -289,6 +289,15 @@ public sealed class ClinicRegressionTests(ClinicFixture clinic) : IClassFixture<
         await using var db = clinic.OpenContext();
         var doctor = await db.Doctors.SingleAsync(d => d.DoctorId == doctorId);
         Assert.Equal(string.Empty, doctor.City);
+        foreach (var phoneNumber in new[] { "01234567890", "01300000000" })
+        {
+            using var invalid = await guest.PostAsJsonAsync("/api/Auth/apply-doctor", new
+            {
+                email = "duplicate@arc01.invalid", displayName = "Other applicant",
+                specializationId = specialty, phoneNumber, clinic.Password, confirmPassword = clinic.Password
+            });
+            Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        }
         Assert.Equal(DoctorApprovalStatus.Pending, doctor.ApprovalStatus);
     }
 
@@ -297,7 +306,8 @@ public sealed class ClinicRegressionTests(ClinicFixture clinic) : IClassFixture<
         using var response = await client.PostAsJsonAsync("/api/Auth/apply-doctor", new
         {
             email, displayName = "Test Doctor", city = "Cairo", specializationId = specialty,
-            phoneNumber = "01234567890", clinic.Password, confirmPassword = clinic.Password
+            phoneNumber = email.StartsWith("schedule") ? "01000000002" : "01000000001",
+            clinic.Password, confirmPassword = clinic.Password
         });
         var body = await Json(response, HttpStatusCode.OK);
         Assert.Equal("Pending", body.GetProperty("approvalStatus").GetString());

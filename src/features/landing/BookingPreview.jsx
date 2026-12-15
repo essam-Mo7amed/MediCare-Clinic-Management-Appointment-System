@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { CalendarDays, Clock3 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -8,6 +9,7 @@ import DoctorSummary from './DoctorSummary.jsx';
 import styles from './BookingPreview.module.css';
 
 export default function BookingPreview() {
+  const { ar, t } = useLanguage();
   const navigate = useNavigate();
   const { session } = useAuth();
   const [selectedDate, setSelectedDay] = useState('');
@@ -58,40 +60,48 @@ export default function BookingPreview() {
       {doctor ? (
         <DoctorSummary doctor={doctor} available={slots.length > 0} />
       ) : (
-        <h2 id="preview-title">Clinic directory</h2>
+        <h2 id="preview-title">{t('Clinic directory')}</h2>
       )}
       {(doctors.loading || terms.loading || schedule.loading) && (
-        <p role="status">Loading availability…</p>
+        <p role="status">{t('Loading availability…')}</p>
       )}
       {error && <p role="alert">{error}</p>}
-      {doctors.data?.length === 0 && <p>No doctors are currently listed.</p>}
+      {doctors.data?.length === 0 && <p>{t('No doctors are currently listed.')}</p>}
 
       <div className={styles.selection}>
         <div className={styles.sectionHeading}>
-          <span>Choose a day</span>
+          <span>{t('Choose a day')}</span>
           <CalendarDays aria-hidden="true" size={17} />
         </div>
-        <div aria-label="Choose a day" className={styles.days} role="group">
+        <div aria-label={t('Choose a day')} className={styles.days} role="group">
           {days.map((day) => (
             <button
               aria-pressed={selectedDay === day}
               className={`${styles.day} ${selectedDay === day ? styles.daySelected : ''}`}
-              key={new Date(day + 'T12:00:00Z').toLocaleDateString(undefined, {
-                weekday: 'short',
-                day: 'numeric',
-                timeZone: 'UTC',
-              })}
+              key={day}
               onClick={() => {
                 setSelectedDay(day);
                 selectTime('');
               }}
               type="button"
             >
-              {new Date(day + 'T12:00:00Z').toLocaleDateString(undefined, {
-                weekday: 'short',
-                day: 'numeric',
-                timeZone: 'UTC',
-              })}
+              {ar ? (
+                <>
+                  <span>
+                    {new Date(day + 'T12:00:00Z').toLocaleDateString('ar-EG', {
+                      weekday: 'long',
+                      timeZone: 'UTC',
+                    })}
+                  </span>
+                  <span>{Number(day.slice(-2)).toLocaleString('ar-EG')}</span>
+                </>
+              ) : (
+                new Date(day + 'T12:00:00Z').toLocaleDateString(undefined, {
+                  weekday: 'short',
+                  day: 'numeric',
+                  timeZone: 'UTC',
+                })
+              )}
             </button>
           ))}
         </div>
@@ -99,10 +109,14 @@ export default function BookingPreview() {
 
       <div className={styles.selection}>
         <div className={styles.sectionHeading}>
-          <span>Available times</span>
-          <span className={styles.timeZone}>Clinic time</span>
+          <span>{t('Available times')}</span>
+          <span className={styles.timeZone}>{t('Clinic time')}</span>
         </div>
-        <div aria-label="Choose an appointment time" className={styles.times} role="group">
+        <div
+          aria-label={ar ? 'اختر وقت الزيارة' : 'Choose an appointment time'}
+          className={styles.times}
+          role="group"
+        >
           {slots.map((time) => {
             const selected = slot?.startUtc === time.startUtc;
             return (
@@ -120,16 +134,16 @@ export default function BookingPreview() {
         </div>
       </div>
 
-      {schedule.data && !slots.length && <p>No available times for this date.</p>}
+      {schedule.data && !slots.length && <p>{t('No available times for this date.')}</p>}
       {offering && (
         <div className={styles.visitDetails}>
           <div>
             <span className={styles.consultation}>
-              {offering.name}, {offering.durationMinutes} min
+              {t(offering.name)}, {offering.durationMinutes} {ar ? 'دقيقة' : 'min'}
             </span>
             {slot && (
               <span className={styles.visitTime}>
-                <Clock3 aria-hidden="true" size={14} /> {selectedDay} at{' '}
+                <Clock3 aria-hidden="true" size={14} /> {selectedDay} {ar ? 'الساعة' : 'at'}{' '}
                 {slot.startDateTime.slice(11, 16)}
               </span>
             )}
@@ -147,9 +161,9 @@ export default function BookingPreview() {
           patient ? setReview({ doctor, offering, terms: terms.data, slot }) : navigate('/access')
         }
       >
-        {session ? 'Review booking' : 'Sign in to book'}
+        {t(session ? 'Review booking' : 'Sign in to book')}
       </button>
-      <Link to="/directory">Browse all doctors</Link>
+      <Link to="/directory">{t('Browse all doctors')}</Link>
       {review && patient && (
         <BookingDialog
           review={review}

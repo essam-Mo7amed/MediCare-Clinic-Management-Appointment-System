@@ -1,5 +1,31 @@
 # Engineering progress
 
+## MonsterASP.NET release
+
+Removed review links, route, guide components and review-specific authentication redirects. Switched release automation to build a manual MonsterASP.NET ZIP with separate migration SQL. Frontend lint, 42 tests, build and EF drift check passed. Vite reported a chunk size warning and EF reported a patch-version difference. SQL ran twice in a disposable LocalDB with 15 migrations and zero accounts each time. The packaged Production app passed readiness, anonymous clinical denial, both landing directions and all four role logins using synthetic accounts. Hosted SQL, email and live HTTPS remain unverified.
+
+## Arabic workflow release
+
+Release build succeeded. Release tests passed with 62 integration and 46 unit cases. npm ci, lint, 42 frontend tests and the Vite production build succeeded with a chunk size warning. Chrome checked the English and Arabic landing page, directory, access, review and four signed-in workspaces from 320 to 1440 pixels. Corrected narrow dashboard overflow. The isolated demo reconciled EGP 400 collected and EGP 500 outstanding. Deployment still needs GitHub environment configuration and a hosted smoke test. No production data was seeded.
+
+## Workflow review, 14 December 2026
+
+Main 4f4b387 passed `dotnet build DepiProject.sln -c Release -m:1`, `dotnet test DepiProject.sln -c Release --no-build -m:1` (61 SQL, 35 unit), `npm ci`, `npm run lint`, `npm test` (40) and `npm run build`. The fix branch passed the Release build and all 96 backend cases with expanded print assertions. Its frontend source and lockfile match main. API publish excluded App_Data. Vite reported a large production chunk. NuGet and npm reported no vulnerable packages.
+
+A temporary Chrome harness exercised both main and the branch API with the same built frontend. It covered account registration, access denial, approval, assisted booking, check-in, queue, consultation, amendments, prescription replacement, names on print, download, billing, profile, inbox and assistant. A disposable clinic used America/New_York because UTC had insufficient same-day slots after notice. Each completed browser run verified removal of its own LocalDB database. Live external delivery and Azure deployment were outside the review. Before merging, review the tracked upload in repository history with the owner.
+
+## Gemini demo (16 December 2026)
+
+Configured Gemini 3.1 Flash-Lite for Development only. Live synthetic checks verified the endpoint and compiled provider with local secrets. The sample reply preserved Reschedule and 24 hours. dotnet test DepiProject.sln -c Debug -m:1 --no-restore --filter FullyQualifiedName~NotificationAndAssistantTests passed 5 integration and 19 unit cases. No live browser retest with Gemini. Next rotate the key and check T38. Billing and quota are unverified.
+
+## Assistant and recovery review (16 December 2026)
+
+Expanded local workflow guidance, added role-specific prompts and corrected appointment routing. Verified with dotnet test DepiProject.sln -c Debug -m:1 --no-restore (61 integration, 45 unit), npm run lint, npm test (40), npm run build (chunk warning), and the temporary Chrome browser-to-SQL journey (12 steps, including OTP guidance and rescheduling, disposable database removed). Release output was locked by an existing preview. Live SMTP delivery and external AI were not exercised. Next, verify T36 with a designated test inbox and collect T38 feedback.
+
+## Manual UI review · 14 December 2026
+
+Added a role-filtered test guide, manager directory editing and a prescription void form using the existing API. Frontend lint, all 40 Vitest checks, production build and Release API build passed. Vite warned about bundle size. A Chrome and LocalDB run verified the mobile guide at 390px, filters, saved flags, download, sign-in routing, manager specialty creation and doctor editing, registration, booking, queue, clinical records, amendments, replacement, printing, download, billing, account profile, inbox, assistant and voiding. The automated run removed its database. The complete 41-check walkthrough is for manual review, including alternate outcomes, exports, leave and reminders. Record requested changes by test ID.
+
 **8 December 2026 · development · base 00a6802.** Entry state included two untracked audit/discovery reports and an independent working-copy change to DepiProject.csproj (net10.0/10.0.15). The prior audit's successful API and migration runs apply to the earlier net8.0 source. Seven historical migration IDs are listed in ARCHITECTURE.md.
 
 REC-01 has been accepted. ARC-01 verification below establishes the regression baseline for ARC-02. Operator rotation and the decisions register proceed independently.

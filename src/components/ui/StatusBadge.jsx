@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import styles from './StatusBadge.module.css';
 
 const tones = {
@@ -20,11 +21,12 @@ const tones = {
 };
 
 export default function StatusBadge({ status }) {
+  const { t } = useLanguage();
   const tone = tones[status.split('·')[0].trim()] ?? 'neutral';
   return (
     <span className={`${styles.badge} ${styles[tone]}`}>
       <span aria-hidden="true" className={styles.dot} />
-      <span>{status}</span>
+      <span>{t(status)}</span>
     </span>
   );
 }

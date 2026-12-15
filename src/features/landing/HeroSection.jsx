@@ -1,7 +1,9 @@
+import { useLanguage } from '@/app/language.js';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import styles from './HeroSection.module.css';
 
 export default function HeroSection({ bookingPreview, onBookVisit, onChooseRole }) {
+  const { t } = useLanguage();
   return (
     <section aria-labelledby="hero-title" className={styles.hero}>
       <div aria-hidden="true" className={styles.blobs}>
@@ -35,20 +37,21 @@ export default function HeroSection({ bookingPreview, onBookVisit, onChooseRole 
       <div className={styles.content}>
         <div className={styles.copy}>
           <h1 id="hero-title">
-            See a doctor.
+            {t('See a doctor.')}
             <br />
-            <span>Not a waiting room.</span>
+            <span>{t('Not a waiting room.')}</span>
           </h1>
           <p>
-            Pick a doctor, pick a time, and you&apos;re booked. Reminders, records, and follow-ups
-            all live in one place.
+            {t(
+              "Pick a doctor, pick a time, and you're booked. Reminders, records, and follow-ups all live in one place.",
+            )}
           </p>
           <div className={styles.actions}>
             <button className={styles.primaryAction} onClick={onBookVisit} type="button">
-              Book a visit <ArrowRight aria-hidden="true" size={19} />
+              {t('Book a visit')} <ArrowRight aria-hidden="true" size={19} />
             </button>
             <button className={styles.secondaryAction} onClick={onChooseRole} type="button">
-              I work at the clinic <ArrowDown aria-hidden="true" size={17} />
+              {t('I work at the clinic')} <ArrowDown aria-hidden="true" size={17} />
             </button>
           </div>
         </div>

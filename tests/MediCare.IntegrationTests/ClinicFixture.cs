@@ -88,6 +88,24 @@ public sealed class ClinicFixture : IAsyncLifetime
         }
     }
 
+    // Transfer only this freshly created LocalDB to the developer after the complete demo passes.
+    internal void KeepDemo(Guid run)
+    {
+        if (!created || run == Guid.Empty) throw new InvalidOperationException();
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "MediCare", "Demos", run.ToString("N"));
+        Directory.CreateDirectory(folder);
+        using (var output = File.Open(Path.Combine(folder, "accounts.json"), FileMode.CreateNew))
+            System.Text.Json.JsonSerializer.Serialize(output, new
+            {
+                Database = database, Password, Manager = ManagerEmail,
+                Doctor = "doctor@demo.invalid", Patient = "patient@demo.invalid",
+                Receptionist = "desk@demo.invalid",
+                Documents = Path.Combine(Path.GetTempPath(), database, "clinical")
+            }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        created = false;
+    }
+
     public async Task DisposeAsync()
     {
         try
@@ -125,6 +143,9 @@ public sealed class ClinicFixture : IAsyncLifetime
                     ["Jwt:Audience"] = "arc01-client",
                     ["Jwt:Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
                     ["Otp:HashKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+                    ["SendGrid:Enabled"] = "false",
+                    ["Twilio:Enabled"] = "false",
+                    ["AiAssistant:Enabled"] = "false",
                     ["Notifications:PollSeconds"] = "300"
                 });
             });

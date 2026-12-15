@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { roleIcons } from './roleIcons.js';
@@ -15,6 +16,7 @@ function getGroups(role) {
 }
 
 export default function Sidebar({ role, pageId, collapsed, onToggle }) {
+  const { ar, t } = useLanguage();
   const groups = getGroups(role);
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
@@ -39,21 +41,21 @@ export default function Sidebar({ role, pageId, collapsed, onToggle }) {
       <nav aria-label={`${role.label} navigation`} className={styles.navigation}>
         {groups.map(({ label, items }) => (
           <section aria-label={label || undefined} className={styles.group} key={label || 'main'}>
-            {label && <p className={styles.groupLabel}>{label}</p>}
+            {label && <p className={styles.groupLabel}>{t(label)}</p>}
             {items.map((item) => {
               const Icon = roleIcons[item.icon];
               const active = pageId === item.id;
               return (
                 <Link
                   aria-current={active ? 'page' : undefined}
-                  aria-label={collapsed ? item.label : undefined}
+                  aria-label={collapsed ? t(item.label) : undefined}
                   className={`${styles.navLink} ${active ? styles.active : ''}`}
                   key={item.id}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? t(item.label) : undefined}
                   to={`/workspace/${role.id}/${item.id}`}
                 >
                   <Icon aria-hidden="true" size={19} strokeWidth={1.8} />
-                  <span className={styles.navLabel}>{item.label}</span>
+                  <span className={styles.navLabel}>{t(item.label)}</span>
                 </Link>
               );
             })}
@@ -62,8 +64,8 @@ export default function Sidebar({ role, pageId, collapsed, onToggle }) {
       </nav>
       {!collapsed && (
         <div className={styles.footer}>
-          <span>One clinic</span>
-          <span>INITIAL SETTING values</span>
+          <span>{t('One clinic')}</span>
+          <span>{ar ? 'مساحة ' + t(role.label) : role.label + ' workspace'}</span>
         </div>
       )}
     </aside>

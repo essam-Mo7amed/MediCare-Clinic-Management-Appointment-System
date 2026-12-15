@@ -79,7 +79,23 @@ public sealed class ClinicalWorkflowTests(ClinicFixture fixture) : BookingTestBa
             Assert.Equal(HttpStatusCode.NotFound, (await otherPatient.GetAsync(patientPath)).StatusCode);
             if (clinicOnly) Assert.Equal(HttpStatusCode.NotFound, (await patient.GetAsync(patientPath)).StatusCode);
             else Assert.False((await patient.GetFromJsonAsync<JsonElement>(patientPath)).TryGetProperty("clinicalNotes", out _));
+            var printPath = $"/api/clinical/prescriptions/{finalized.Id}/print";
+            Assert.Equal(HttpStatusCode.NotFound, (await patient.GetAsync(printPath)).StatusCode);
             var released = await Success<PrescriptionVersionDto>(doctor.PostAsJsonAsync(rx + "/release", Target(finalized)));
+            Assert.Equal(HttpStatusCode.NotFound, (await otherPatient.GetAsync(printPath)).StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, (await otherDoctor.GetAsync(printPath)).StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, (await desk.GetAsync(printPath)).StatusCode);
+            var printed = await Success<PrescriptionVersionDto>(doctor.GetAsync(printPath));
+            Assert.Equal("Booking Doctor", printed.DoctorName);
+            Assert.Equal(clinicOnly ? "Clinical desk patient" : "Booking Patient", printed.PatientName);
+            if (clinicOnly)
+                Assert.Equal(HttpStatusCode.NotFound, (await patient.GetAsync(printPath)).StatusCode);
+            else
+            {
+                var patientCopy = await Success<PrescriptionVersionDto>(patient.GetAsync(printPath));
+                Assert.Equal(printed.PatientName, patientCopy.PatientName);
+                Assert.Equal(printed.DoctorName, patientCopy.DoctorName);
+            }
             var next = await Success<PrescriptionVersionDto>(doctor.PostAsJsonAsync(rx + "/supersede", Target(released)));
             Assert.Equal(HttpStatusCode.Conflict, (await doctor.PutAsJsonAsync(rx, rxInput with { VersionId = original.Id, ExpectedRevision = next.Revision })).StatusCode);
             var saved = await Success<PrescriptionVersionDto>(doctor.PutAsJsonAsync(rx, rxInput with { VersionId = next.Id, ExpectedRevision = next.Revision }));

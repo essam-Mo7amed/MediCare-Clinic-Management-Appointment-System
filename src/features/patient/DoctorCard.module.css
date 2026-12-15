@@ -115,3 +115,5 @@
 .bookButton {
   justify-self: start;
 }
+
+.slots {max-height:14rem;overflow-y:auto;padding:.3rem;scrollbar-width:thin;overscroll-behavior:contain}

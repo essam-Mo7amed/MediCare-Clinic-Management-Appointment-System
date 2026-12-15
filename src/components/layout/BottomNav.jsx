@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -6,6 +7,7 @@ import { roleIcons } from './roleIcons.js';
 import styles from './BottomNav.module.css';
 
 export default function BottomNav({ role, pageId }) {
+  const { ar, t } = useLanguage();
   const [openedPath, setOpenedPath] = useState(null);
   const location = useLocation();
   const moreOpen = openedPath === location.pathname;
@@ -24,7 +26,7 @@ export default function BottomNav({ role, pageId }) {
         to={`/workspace/${role.id}/${item.id}`}
       >
         <Icon aria-hidden="true" size={19} strokeWidth={1.8} />
-        <span>{item.label}</span>
+        <span>{t(item.label)}</span>
       </Link>
     );
   }
@@ -41,7 +43,7 @@ export default function BottomNav({ role, pageId }) {
             type="button"
           >
             <MoreHorizontal aria-hidden="true" size={20} />
-            <span>More</span>
+            <span>{t('More')}</span>
           </button>
         )}
       </nav>
@@ -53,7 +55,9 @@ export default function BottomNav({ role, pageId }) {
         show={moreOpen}
       >
         <Offcanvas.Header closeButton>
-          <Offcanvas.Title id="more-navigation-title">More from {role.label}</Offcanvas.Title>
+          <Offcanvas.Title id="more-navigation-title">
+            {ar ? 'المزيد' : 'More from ' + role.label}
+          </Offcanvas.Title>
         </Offcanvas.Header>
         <Offcanvas.Body>
           <nav aria-label={`${role.label} more navigation`} className={styles.moreList}>

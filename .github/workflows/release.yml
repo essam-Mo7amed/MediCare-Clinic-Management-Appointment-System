@@ -1,15 +1,10 @@
-name: MediCare release
+name: MediCare MonsterASP release
 on:
   push:
-    branches: [development]
+    branches: [main, development]
   pull_request:
-    branches: [development]
+    branches: [main, development]
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: Deploy this development revision to the approved academic Azure environment
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -50,30 +45,3 @@ jobs:
           path: artifacts/release/
           if-no-files-found: error
           retention-days: 7
-
-  deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/development'
-    needs: verify
-    runs-on: windows-2022
-    environment: academic-azure
-    concurrency: academic-azure-deploy
-    permissions:
-      contents: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: medicare-${{ github.sha }}
-          path: artifacts/release
-      - uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Deploy approved existing resources
-        shell: pwsh
-        env:
-          APP_ID: ${{ vars.ACADEMIC_APP_RESOURCE_ID }}
-          DATABASE_ID: ${{ vars.ACADEMIC_DATABASE_RESOURCE_ID }}
-        run: ./tools/Deploy-AcademicAzure.ps1
