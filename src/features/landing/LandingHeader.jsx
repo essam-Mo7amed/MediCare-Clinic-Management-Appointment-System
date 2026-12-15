@@ -11,7 +11,7 @@ export default function LandingHeader() {
     <header className={styles.header}>
       <Brand />
       <nav className={styles.links} aria-label="Clinic links">
-        <Link to="/review">{t('Test guide')}</Link>
+        <Link to="/directory">{t('Find a doctor')}</Link>
         <Link to="/access">{t('My account')}</Link>
       </nav>
       <LanguageToggle />

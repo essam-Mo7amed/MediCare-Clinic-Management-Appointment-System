@@ -1,5 +1,9 @@
 # Engineering progress
 
+## MonsterASP.NET release
+
+Removed review links, route, guide components and review-specific authentication redirects. Switched release automation to build a manual MonsterASP.NET ZIP with separate migration SQL. Frontend lint, 42 tests, build and EF drift check passed. Vite reported a chunk size warning and EF reported a patch-version difference. SQL ran twice in a disposable LocalDB with 15 migrations and zero accounts each time. The packaged Production app passed readiness, anonymous clinical denial, both landing directions and all four role logins using synthetic accounts. Hosted SQL, email and live HTTPS remain unverified.
+
 ## Arabic workflow release
 
 Release build succeeded. Release tests passed with 62 integration and 46 unit cases. npm ci, lint, 42 frontend tests and the Vite production build succeeded with a chunk size warning. Chrome checked the English and Arabic landing page, directory, access, review and four signed-in workspaces from 320 to 1440 pixels. Corrected narrow dashboard overflow. The isolated demo reconciled EGP 400 collected and EGP 500 outstanding. Deployment still needs GitHub environment configuration and a hosted smoke test. No production data was seeded.

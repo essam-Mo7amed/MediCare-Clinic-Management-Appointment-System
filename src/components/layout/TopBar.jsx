@@ -21,9 +21,6 @@ export default function TopBar({ pageTitle, role, assistantOpen, onToggleAssista
         <h1>{t(pageTitle)}</h1>
       </div>
       <div className={styles.actions}>
-        <Link className={styles.demoButton} to="/review">
-          {t('Test guide')}
-        </Link>
         <span className={styles.userName}>{session.name}</span>
         <Link
           to={'/workspace/' + role.id + '/inbox'}

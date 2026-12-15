@@ -1,5 +1,9 @@
 # Implementation trace
 
+## MonsterASP.NET release
+
+Release packaging validates the IIS entry point, static site and absence of guide markers. Arabic test cases now live with the English versions in docs. The language test checks their IDs without including them in the production bundle. Chrome verified that the old guide route redirects home.
+
 ## Arabic workflow release
 
 The bilingual guide shares 41 IDs with the English walkthrough. The Arabic tests check all role menus and test instructions. DemoClinicTests covers registration, approvals, schedules, visits, released clinical data, an attachment, cash and card payments, outstanding charges, leave impact and notification processing. The persistent demo is opt-in and uses its own generated LocalDB.

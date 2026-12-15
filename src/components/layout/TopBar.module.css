@@ -40,7 +40,6 @@
   font-weight: 700;
 }
 
-.demoButton,
 .roleToggle {
   display: inline-flex;
   min-height: 44px;
@@ -56,17 +55,6 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-}
-
-.demoButton {
-  border-color: color-mix(in srgb, var(--brand-primary) 25%, var(--border-subtle));
-  background: color-mix(in srgb, var(--brand-primary) 8%, var(--surface));
-  color: var(--brand-primary);
-  cursor: pointer;
-}
-
-.demoButton:hover {
-  background: color-mix(in srgb, var(--brand-primary) 14%, var(--surface));
 }
 
 .roleToggle::after {
@@ -120,7 +108,6 @@
     gap: 0.35rem;
   }
 
-  .demoButton,
   .roleToggle {
     gap: 0.3rem;
     padding-inline: 0.55rem;
@@ -128,9 +115,6 @@
   }
 }
 
-.demoButton {
-  text-decoration: none;
-}
 @media (max-width: 1420px) {
   .topbar {
     flex-wrap: wrap;
@@ -140,8 +124,7 @@
   .actions {
     justify-content: flex-start;
   }
-  .roleToggle,
-  .demoButton {
+  .roleToggle {
     padding: 0.4rem 0.65rem;
     min-height: 40px;
   }
@@ -197,5 +180,16 @@
 @media (max-width: 420px) {
   .actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .actions:has(.singleRole) > button:last-child {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 420px) {
+  .actions:has(.singleRole) > button:last-child {
+    grid-column: 1/-1;
   }
 }

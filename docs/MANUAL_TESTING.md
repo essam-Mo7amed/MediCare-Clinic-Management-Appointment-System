@@ -1,6 +1,6 @@
 # MediCare manual walkthrough
 
-Open `/#/review` on the UI branch. Use synthetic data in an isolated test database. The first manager account comes from the API bootstrap. Use separate browser tabs for roles and keep them open because a full reload clears the signed-in session. Review results are saved per browser and origin. Download the text report before changing ports. Add feedback beside the test ID. Keep names, credentials and medical details out of feedback.
+Use this offline checklist with synthetic data. Use separate browser profiles for the four roles. Record the test ID, observed result and requested change privately. Keep personal details and credentials out of feedback.
 
 Start with setup, then book one same-day visit and two future visits for changes and leave. Use separate appointments for no-show and arrived-but-not-seen. Leave time for the clinic notice period. If testing late, use the next clinic day. The setup and directory retirement checks should use different test accounts.
 

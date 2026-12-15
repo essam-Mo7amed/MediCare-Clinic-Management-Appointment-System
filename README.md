@@ -2,9 +2,13 @@
 
 MediCare uses a React/Vite SPA, ASP.NET Core 10 Web API, ASP.NET Identity and EF Core SQL Server. The Manager approves doctors and provisions staff. Receptionists register patients, book visits and record attendance and payments. Doctors manage their assigned consultations and clinical content. Patients book and manage appointments and view their released records, prescriptions and invoices.
 
+## Deployment
+
+[Publish the website and database on MonsterASP.NET](docs/MONSTERASP.md). The GitHub release artifact includes the IIS website ZIP and a separate SQL migration script.
+
 ## Test the release
 
-[Create an isolated Arabic demo clinic](docs/DEMO_CLINIC.md) and open `/#/review` for 41 manual workflows. The language control switches the layout and common screens between English and Arabic without signing out. Some specialist forms, provider messages and validation errors remain in English.
+[Create an isolated Arabic demo clinic](docs/DEMO_CLINIC.md) and use the [offline checklist](docs/MANUAL_TESTING.md) for 41 manual workflows. The language control switches the layout and common screens between English and Arabic without signing out. Some specialist forms, provider messages and validation errors remain in English.
 
 ## Local setup
 

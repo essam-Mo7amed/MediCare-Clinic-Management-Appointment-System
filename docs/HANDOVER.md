@@ -1,5 +1,9 @@
 # MediCare Multi-Agent Handover
 
+## MonsterASP.NET release
+
+The active release targets MonsterASP.NET. Use [the hosting guide](MONSTERASP.md) and the four files from the matching GitHub artifact. The site ZIP excludes local credentials and the manual test guide. The test cases remain in docs. Earlier Azure and review-route notes are historical. Deployment needs a hosted website, MSSQL database and private settings.
+
 ## Arabic workflow release
 
 The approved review UI is included in this release. See [Demo clinic](DEMO_CLINIC.md) for isolated Arabic data and deployment prerequisites. The language toggle mirrors the interface and covers navigation, booking, the test guide and key workspace screens. Some detailed tools and backend messages remain English. Keep private settings outside Git. Azure deployment remains manual.

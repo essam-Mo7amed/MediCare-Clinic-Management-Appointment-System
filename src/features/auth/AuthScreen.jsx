@@ -1,7 +1,7 @@
 import { useLanguage } from '@/app/language.js';
 import LanguageToggle from '@/components/layout/LanguageToggle.jsx';
 import { useState } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Button, Form } from 'react-bootstrap';
 import FormField from '@/components/ui/FormField.jsx';
 import { useAuth } from '@/app/AuthProvider.jsx';
@@ -15,7 +15,6 @@ import styles from './AuthScreen.module.css';
 const modes = { signin: 'Sign in', create: 'Create account', recover: 'Recover access' };
 export default function AuthScreen() {
   const { t } = useLanguage();
-  const { state } = useLocation();
   const { session, expired, login } = useAuth();
   const [mode, setMode] = useState('signin');
   const [kind, setKind] = useState('Patient');
@@ -30,14 +29,8 @@ export default function AuthScreen() {
   const step = recoveryStep(recovery);
   const specialties = useResource(doctor ? '/Specializations' : null);
   if (session) {
-    const role = findRole(
-      session.roles.includes(state?.reviewRole) ? state.reviewRole : session.roles[0],
-    );
-    const page =
-      role.id === state?.reviewRole && role.navigation.some((item) => item.id === state.reviewPage)
-        ? state.reviewPage
-        : role.firstPage;
-    return <Navigate replace to={'/workspace/' + role.id + '/' + page} />;
+    const role = findRole(session.roles[0]);
+    return <Navigate replace to={'/workspace/' + role.id + '/' + role.firstPage} />;
   }
   function switchMode(next) {
     setMode(next);
@@ -112,7 +105,7 @@ export default function AuthScreen() {
       <section className={styles.formSide}>
         <div className={styles.formCard}>
           <div className="d-flex align-items-center justify-content-between gap-2">
-            <Link to="/review">{t('Test guide')}</Link>
+            <Link to="/">{t('Home')}</Link>
             <LanguageToggle />
           </div>
           <h1>{t(mode === 'signin' ? 'Good to see you again.' : modes[mode])}</h1>
