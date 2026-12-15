@@ -4,6 +4,18 @@
 
 The original worktree is on main at 4f4b387. Review branch `fix/workflow-audit-20261214` adds one retry for an isolated booking ownership read selected as a SQL deadlock victim and checks prescription print access. It removes the tracked clinical upload from the index. The original blob remains in repository history. Its contents were not inspected. See [verification evidence](PROGRESS.md#workflow-review-14-december-2026).
 
+## Gemini demo (16 December 2026)
+
+Restart the UI branch API in Development. For T38 ask "How do I reschedule my appointment?" and look for the Gemini badge. Doctor listings and personal lookups stay local. GeminiDemo:Enabled and GeminiDemo:ApiKey live in .NET User Secrets. Rotate the shared key in Google AI Studio and replace locally. Disable the flag to revert to the existing provider configuration. Only use this with synthetic data in an educational demo. No clinical use.
+
+## Assistant review (16 December 2026)
+
+Use T36 with an approved test mailbox and T38 with the API restarted on the UI branch. Development loads SMTP and OTP settings from shared .NET user secrets. Keep credentials out of appsettings files and Git. A successful recovery request alone does not prove delivery because the response is uniform. The chatbot uses local role guides and appointment lookups. The optional external provider receives prepared public clinic guidance, never raw messages. Leave it disabled during local tests.
+
+## Manual UI review · 14 December 2026
+
+Branch `ui/manual-workflow-review` starts at main 4f4b387. Open `/#/review` or [the manual walkthrough](MANUAL_TESTING.md). Start with T01 for an empty clinic or T11 for a clinic with accounts and published hours. Use a separate tab per role. The downloadable report includes test IDs and spaces for actual results and requested changes. A temporary local preview uses a separate disposable database. Credentials and test mail stay outside the repository.
+
 ## Latest verified state · FINAL-01 MVP Integration Audit (11 December 2026)
 
 - **Branch & HEAD:** `development` at `bf5dc00` (working tree includes full audited MVP across Phases 1–4 + FINAL-01 integration fixes)

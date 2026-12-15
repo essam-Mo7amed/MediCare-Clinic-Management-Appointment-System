@@ -127,3 +127,25 @@
     font-size: 0.8rem;
   }
 }
+
+.demoButton {
+  text-decoration: none;
+}
+@media (max-width: 1250px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    position: relative;
+  }
+  .actions {
+    justify-content: flex-start;
+  }
+  .roleToggle,
+  .demoButton {
+    padding: 0.4rem 0.65rem;
+    min-height: 40px;
+  }
+  .userName {
+    display: none;
+  }
+}

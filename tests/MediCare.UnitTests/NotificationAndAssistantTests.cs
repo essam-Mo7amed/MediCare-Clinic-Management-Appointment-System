@@ -137,6 +137,7 @@ public class NotificationAndAssistantTests
         Assert.Equal("ConfiguredLlm", aiReply.Mode);
         Assert.NotNull(externalProvider.LastContext);
         Assert.DoesNotContain("Which doctors are available in Cardiology?", externalProvider.LastContext.Question);
+        Assert.Null(externalProvider.LastContext!.DemoGuidance);
         Assert.Contains("Dr. Omar", externalProvider.LastContext!.ClinicFacts);
         Assert.DoesNotContain("upcoming appointment", externalProvider.LastContext.ClinicFacts);
         Assert.DoesNotContain("Password", externalProvider.LastContext.ClinicFacts);
@@ -144,6 +145,40 @@ public class NotificationAndAssistantTests
         await Assert.ThrowsAsync<BookingError>(() =>
             configuredSut.AskAsync("patient-1", ["Patient"], new("   "), CancellationToken.None)
         );
+    }
+
+    [Theory]
+    [InlineData("Patient", "How do I cancel my appointment?", "Reschedule")]
+    [InlineData("Patient", "How do I pay for my booking?", "Billing")]
+    [InlineData("Patient", "How can I book and what does it cost?", "Find a doctor")]
+    [InlineData("Patient", "How can I reset my password?", "Recover access")]
+    [InlineData("Patient", "My OTP never arrived", "Resend code")]
+    [InlineData("Patient", "Where can I download my records?", "My records")]
+    [InlineData("Doctor", "Can I request time off?", "My schedule")]
+    [InlineData("Manager", "How do I approve a doctor?", "Settings & staff")]
+    [InlineData("Receptionist", "How do I check in a patient?", "Check-in desk")]
+    [InlineData("Patient", "Hi there!", "MediCare")]
+    public async Task AssistantRoutesWorkspaceQuestions(string role, string question, string expected)
+    {
+        var provider = new StubAiProvider(new(false, null, "Disabled"));
+        var reply = await BuildAssistant(provider, 1).AskAsync("user", [role], new(question), default);
+        Assert.Contains(expected, reply.Answer);
+        if (reply.Mode == "LocalGuide")
+            Assert.Null(provider.LastContext);
+    }
+
+    [Fact]
+    public async Task GeminiDemoUsesOnlyNavigationText()
+    {
+        var provider = new StubAiProvider(new(false, null, "Disabled"));
+        var sut = BuildAssistant(provider, 1);
+        await sut.AskAsync("patient-1", ["Patient"], new("How do I reschedule? private@example.invalid"), default);
+        var guidance = provider.LastContext!.DemoGuidance;
+        Assert.Contains("Reschedule", guidance);
+        Assert.DoesNotContain("private", guidance);
+        Assert.DoesNotContain("Dr. Omar", guidance);
+        await sut.AskAsync("patient-1", ["Patient"], new("How do I book Cardiology?"), default);
+        Assert.Null(provider.LastContext!.DemoGuidance);
     }
 
     private static AssistantService BuildAssistant(IAiAssistantProvider provider, int upcomingCount) =>

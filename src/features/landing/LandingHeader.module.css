@@ -11,3 +11,32 @@
   padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
     max(var(--page-gutter), env(safe-area-inset-right));
 }
+
+.header {
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+.links a {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--brand-primary);
+}
+.links a:last-child {
+  padding: 0.55rem 1rem;
+  border-radius: 1rem;
+  background: var(--brand-primary);
+  color: var(--surface);
+}
+@media (max-width: 510px) {
+  .links {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+}

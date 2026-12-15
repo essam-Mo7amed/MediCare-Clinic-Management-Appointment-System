@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Button, Form } from 'react-bootstrap';
 import FormField from '@/components/ui/FormField.jsx';
 import { useAuth } from '@/app/AuthProvider.jsx';
@@ -12,6 +12,7 @@ import styles from './AuthScreen.module.css';
 
 const modes = { signin: 'Sign in', create: 'Create account', recover: 'Recover access' };
 export default function AuthScreen() {
+  const { state } = useLocation();
   const { session, expired, login } = useAuth();
   const [mode, setMode] = useState('signin');
   const [kind, setKind] = useState('Patient');
@@ -26,8 +27,14 @@ export default function AuthScreen() {
   const step = recoveryStep(recovery);
   const specialties = useResource(doctor ? '/Specializations' : null);
   if (session) {
-    const role = findRole(session.roles[0]);
-    return <Navigate replace to={'/workspace/' + role.id + '/' + role.firstPage} />;
+    const role = findRole(
+      session.roles.includes(state?.reviewRole) ? state.reviewRole : session.roles[0],
+    );
+    const page =
+      role.id === state?.reviewRole && role.navigation.some((item) => item.id === state.reviewPage)
+        ? state.reviewPage
+        : role.firstPage;
+    return <Navigate replace to={'/workspace/' + role.id + '/' + page} />;
   }
   function switchMode(next) {
     setMode(next);
@@ -101,6 +108,7 @@ export default function AuthScreen() {
       <AuthArtPanel />
       <section className={styles.formSide}>
         <div className={styles.formCard}>
+          <Link to="/review">Test guide</Link>
           <h1>{mode === 'signin' ? 'Good to see you again.' : modes[mode]}</h1>
           <div className={styles.segmented} aria-label="Account access options" role="group">
             {Object.entries(modes).map(([id, label]) => (

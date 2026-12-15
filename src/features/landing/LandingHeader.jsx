@@ -7,7 +7,10 @@ export default function LandingHeader() {
   return (
     <header className={styles.header}>
       <Brand />
-      <Link to="/access">My account</Link>
+      <nav className={styles.links} aria-label="Clinic links">
+        <Link to="/review">Test guide</Link>
+        <Link to="/access">My account</Link>
+      </nav>
       <ThemeToggle />
     </header>
   );

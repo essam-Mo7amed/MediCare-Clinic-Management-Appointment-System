@@ -165,6 +165,12 @@ namespace DepiProject
                 builder.Configuration.GetSection("AiAssistant")
             );
 
+            if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("GeminiDemo:Enabled"))
+            {
+                builder.Services.PostConfigure<AiAssistantOptions>(options =>
+                    options.UseGeminiDemo(builder.Configuration["GeminiDemo:ApiKey"]));
+            }
+
             builder.Services.AddRateLimiter(options =>
             {
                 options.OnRejected = async (context, token) =>
@@ -267,7 +273,7 @@ namespace DepiProject
             builder.Services.AddHttpClient<
                 MediCare.Services.Assistant.IAiAssistantProvider,
                 OpenAiAssistantProvider
-            >();
+            >().ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(12));
             builder.Services.AddScoped<
                 MediCare.Services.Notifications.INotificationStore,
                 MediCare.Data.Notifications.NotificationStore

@@ -111,6 +111,39 @@ export default function PrescriptionEditor({ record, save }) {
           </button>
         )}
       </div>
+      {['Finalized', 'Released'].includes(current?.status) && (
+        <details>
+          <summary>Void prescription</summary>
+          <form
+            className="d-grid gap-2 mt-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const reason = new FormData(event.currentTarget).get('reason').trim();
+              if (
+                reason &&
+                window.confirm('Void version ' + current.version + '? This cannot be undone.')
+              )
+                save('/prescription/void', { ...target, reason });
+            }}
+          >
+            <label>
+              Reason for voiding version {current.version}
+              <textarea
+                className="form-control"
+                name="reason"
+                maxLength={1000}
+                required
+                onChange={(event) =>
+                  event.target.setCustomValidity(event.target.value.trim() ? '' : 'Enter a reason.')
+                }
+              />
+            </label>
+            <button type="submit" className="btn btn-outline-danger">
+              Confirm void
+            </button>
+          </form>
+        </details>
+      )}
     </section>
   );
 }
