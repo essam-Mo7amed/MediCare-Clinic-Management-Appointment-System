@@ -116,7 +116,7 @@ export default function Shell() {
         <main className={styles.content}>
           {assistantOpen ? (
             <div className="mb-3">
-              <ClinicAssistant onClose={() => setAssistantOpen(false)} />
+              <ClinicAssistant key={roleId} role={roleId} onClose={() => setAssistantOpen(false)} />
             </div>
           ) : null}
           {content}

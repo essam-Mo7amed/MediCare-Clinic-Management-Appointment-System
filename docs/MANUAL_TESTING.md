@@ -316,7 +316,7 @@ Keep Inbox open during booking changes in a second session. Check connection sta
 
 **Patient** · `#/workspace/patient/home`
 
-Open Assistant and ask which specialties are available, then ask about cancellation policy.
+Open Assistant. Try the next visit and rescheduling suggestions. Ask which specialties are available and how to pay. Try the OTP help button without entering a real code. Switch roles to check staff suggestions.
 
 **Expected** — Answers reflect the clinic directory and policy. The assistant cannot change a booking.
 

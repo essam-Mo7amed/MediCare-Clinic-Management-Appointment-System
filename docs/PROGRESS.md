@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Assistant and recovery review (16 December 2026)
+
+Expanded local workflow guidance, added role-specific prompts and corrected appointment routing. Verified with dotnet test DepiProject.sln -c Debug -m:1 --no-restore (61 integration, 45 unit), npm run lint, npm test (40), npm run build (chunk warning), and the temporary Chrome browser-to-SQL journey (12 steps, including OTP guidance and rescheduling, disposable database removed). Release output was locked by an existing preview. Live SMTP delivery and external AI were not exercised. Next, verify T36 with a designated test inbox and collect T38 feedback.
+
 ## Manual UI review · 14 December 2026
 
 Added a role-filtered test guide, manager directory editing and a prescription void form using the existing API. Frontend lint, all 40 Vitest checks, production build and Release API build passed. Vite warned about bundle size. A Chrome and LocalDB run verified the mobile guide at 390px, filters, saved flags, download, sign-in routing, manager specialty creation and doctor editing, registration, booking, queue, clinical records, amendments, replacement, printing, download, billing, account profile, inbox, assistant and voiding. The automated run removed its database. The complete 41-check walkthrough is for manual review, including alternate outcomes, exports, leave and reminders. Record requested changes by test ID.

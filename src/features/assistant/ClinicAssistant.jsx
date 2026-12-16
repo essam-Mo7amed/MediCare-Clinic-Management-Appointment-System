@@ -1,17 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/app/AuthProvider.jsx';
 import { Button, Card } from '@/components/ui/index.js';
 
-export default function ClinicAssistant({ onClose }) {
+const suggestions = {
+  patient: [
+    'When is my next visit?',
+    'How do I reschedule my appointment?',
+    'Where are my records?',
+    'How do I pay?',
+  ],
+  doctor: ['How do I start a consultation?', 'How can I request leave?'],
+  manager: ['How do I approve a doctor?', 'Where can I export reports?', 'How do I review leave?'],
+  receptionist: [
+    'How do I check in a patient?',
+    'Where do I collect payment?',
+    'How do I arrange a replacement?',
+  ],
+};
+
+export default function ClinicAssistant({ role = 'patient', onClose }) {
   const { request } = useAuth();
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function ask(e) {
-    e.preventDefault();
-    const trimmed = question.trim();
+  const history = useRef(null);
+  useEffect(() => {
+    if (history.current) history.current.scrollTop = history.current.scrollHeight;
+  }, [messages]);
+
+  async function ask(prompt) {
+    const trimmed = prompt.trim();
     if (!trimmed || busy) return;
     setBusy(true);
     setError('');
@@ -30,7 +50,6 @@ export default function ClinicAssistant({ onClose }) {
           mode: reply.mode,
           isFallback: reply.isFallback,
           refused: reply.refused,
-          disclaimer: reply.disclaimer,
         },
       ]);
     } catch (err) {
@@ -54,13 +73,26 @@ export default function ClinicAssistant({ onClose }) {
         )}
       </div>
 
-      <div className="d-grid gap-2 mb-3">
-        {messages.length === 0 && (
-          <p>
-            Ask about specialties, approved doctors, booking steps, or cancellation and rescheduling
-            policies.
-          </p>
-        )}
+      <div className="d-flex flex-wrap gap-2 my-3">
+        {[...suggestions[role], 'My OTP never arrived'].map((prompt) => (
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-primary rounded-pill"
+            key={prompt}
+            disabled={busy}
+            onClick={() => ask(prompt)}
+          >
+            {prompt}
+          </button>
+        ))}
+      </div>
+      <div
+        ref={history}
+        role="log"
+        aria-label="Conversation"
+        className="d-grid gap-2 mb-3 overflow-auto"
+        style={{ maxHeight: '40vh' }}
+      >
         {messages.map((m, i) => (
           <div
             key={i}
@@ -70,23 +102,26 @@ export default function ClinicAssistant({ onClose }) {
             <strong>{m.role === 'user' ? 'You' : 'Assistant'}</strong>
             {m.role === 'assistant' && (
               <span className="ms-2 badge text-bg-secondary">
-                {m.refused
-                  ? 'Safety boundary'
-                  : m.isFallback
-                    ? 'FAQ fallback mode active'
-                    : m.mode}
+                {m.refused ? 'Outside my scope' : m.isFallback ? 'Clinic guide' : m.mode}
               </span>
             )}
-            <p className="mb-1 mt-1">{m.text}</p>
-            {m.disclaimer && <small className="text-muted">{m.disclaimer}</small>}
+            <p className="mb-1 mt-1 text-break" style={{ whiteSpace: 'pre-line' }}>
+              {m.text}
+            </p>
           </div>
         ))}
       </div>
 
-      {busy && <p role="status">Thinking…</p>}
+      {busy && <p role="status">Thinking...</p>}
       {error && <p role="alert">{error}</p>}
 
-      <form className="d-flex gap-2" onSubmit={ask}>
+      <form
+        className="d-flex gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          ask(question);
+        }}
+      >
         <label className="visually-hidden" htmlFor="assistant-question">
           Ask clinic assistant
         </label>
@@ -94,7 +129,7 @@ export default function ClinicAssistant({ onClose }) {
           id="assistant-question"
           className="form-control"
           maxLength={500}
-          placeholder="Ask about specialties, doctors, booking, or policies…"
+          placeholder="Ask about MediCare. Keep passwords and codes private."
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />

@@ -146,6 +146,26 @@ public class NotificationAndAssistantTests
         );
     }
 
+    [Theory]
+    [InlineData("Patient", "How do I cancel my appointment?", "Reschedule")]
+    [InlineData("Patient", "How do I pay for my booking?", "Billing")]
+    [InlineData("Patient", "How can I book and what does it cost?", "Find a doctor")]
+    [InlineData("Patient", "How can I reset my password?", "Recover access")]
+    [InlineData("Patient", "My OTP never arrived", "Resend code")]
+    [InlineData("Patient", "Where can I download my records?", "My records")]
+    [InlineData("Doctor", "Can I request time off?", "My schedule")]
+    [InlineData("Manager", "How do I approve a doctor?", "Settings & staff")]
+    [InlineData("Receptionist", "How do I check in a patient?", "Check-in desk")]
+    [InlineData("Patient", "Hi there!", "MediCare")]
+    public async Task AssistantRoutesWorkspaceQuestions(string role, string question, string expected)
+    {
+        var provider = new StubAiProvider(new(false, null, "Disabled"));
+        var reply = await BuildAssistant(provider, 1).AskAsync("user", [role], new(question), default);
+        Assert.Contains(expected, reply.Answer);
+        if (reply.Mode == "LocalGuide")
+            Assert.Null(provider.LastContext);
+    }
+
     private static AssistantService BuildAssistant(IAiAssistantProvider provider, int upcomingCount) =>
         new(
             new StubDirectory(),

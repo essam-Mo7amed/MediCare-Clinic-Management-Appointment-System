@@ -1,5 +1,9 @@
 # Implementation trace
 
+## MSG-AI (16 December 2026)
+
+T38 covers the assistant suggestions in ClinicAssistant and routing in AssistantService. NotificationAndAssistantTests covers role guidance, billing, cancellation, recovery and local lookup boundaries. T36 covers password recovery separately. SecurityTests checks reset codes and proofs.
+
 ## Manual workflow coverage · 14 December 2026
 
 [Manual checks](MANUAL_TESTING.md) cover T01–08 clinic setup, T09–14 patient booking, T15–25 clinic day, T26–30 finance and reports, T31–35 leave and replacement, and T36–41 access and messages. The same IDs appear in the browser guide and downloaded results. Browser marks are tester observations, independent of automated test outcomes.

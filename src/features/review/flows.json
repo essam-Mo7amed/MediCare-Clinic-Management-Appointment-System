@@ -338,7 +338,7 @@
     "role": "patient",
     "page": "home",
     "title": "Ask the assistant",
-    "steps": "Open Assistant and ask which specialties are available, then ask about cancellation policy.",
+    "steps": "Open Assistant. Try the next visit and rescheduling suggestions. Ask which specialties are available and how to pay. Try the OTP help button without entering a real code. Switch roles to check staff suggestions.",
     "expected": "Answers reflect the clinic directory and policy. The assistant cannot change a booking."
   },
   {

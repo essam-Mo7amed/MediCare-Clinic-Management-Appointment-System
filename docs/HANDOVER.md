@@ -1,5 +1,9 @@
 # MediCare Multi-Agent Handover
 
+## Assistant review (16 December 2026)
+
+Use T36 with an approved test mailbox and T38 with the API restarted on the UI branch. Development loads SMTP and OTP settings from shared .NET user secrets. Keep credentials out of appsettings files and Git. A successful recovery request alone does not prove delivery because the response is uniform. The chatbot uses local role guides and appointment lookups. The optional external provider receives prepared public clinic guidance, never raw messages. Leave it disabled during local tests.
+
 ## Manual UI review · 14 December 2026
 
 Branch `ui/manual-workflow-review` starts at main 4f4b387. Open `/#/review` or [the manual walkthrough](MANUAL_TESTING.md). Start with T01 for an empty clinic or T11 for a clinic with accounts and published hours. Use a separate tab per role. The downloadable report includes test IDs and spaces for actual results and requested changes. A temporary local preview uses a separate disposable database. Credentials and test mail stay outside the repository.
