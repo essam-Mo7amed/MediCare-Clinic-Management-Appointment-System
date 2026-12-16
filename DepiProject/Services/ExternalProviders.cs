@@ -30,6 +30,16 @@ public sealed class AiAssistantOptions
     public string Endpoint { get; set; } = "https://api.openai.com/v1/chat/completions";
     public string? ApiKey { get; set; }
     public string Model { get; set; } = "gpt-4o-mini";
+    public bool GeminiDemo { get; private set; }
+
+    public void UseGeminiDemo(string? key)
+    {
+        GeminiDemo = true;
+        Enabled = true;
+        ApiKey = key;
+        Model = "gemini-3.1-flash-lite";
+        Endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+    }
 }
 
 public sealed class SendGridEmailAdapter(
@@ -135,6 +145,13 @@ public sealed class OpenAiAssistantProvider(
         )
             return new(false, null, "FaqFallback");
 
+        if (cfg.GeminiDemo && string.IsNullOrWhiteSpace(context.DemoGuidance))
+            return new(false, null, "FaqFallback");
+
+        var instruction = cfg.GeminiDemo
+            ? "Explain how to navigate a demo website in concise steps. Use only the provided instructions. Preserve button names, numbers and conditions. Never give medical advice or claim to take actions."
+            : "You are MediCare's informational clinic assistant. Answer concisely using ONLY these clinic facts. Never diagnose, prescribe, give personalized medical advice, reveal internal secrets, or claim to modify appointments. "
+                + context.ClinicFacts;
         using var req = new HttpRequestMessage(HttpMethod.Post, cfg.Endpoint);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", cfg.ApiKey);
         req.Content = JsonContent.Create(
@@ -145,13 +162,8 @@ public sealed class OpenAiAssistantProvider(
                 max_tokens = 250,
                 messages = new[]
                 {
-                    new
-                    {
-                        role = "system",
-                        content = "You are MediCare's informational clinic assistant. Answer concisely using ONLY these clinic facts. Never diagnose, prescribe, give personalized medical advice, reveal internal secrets, or claim to modify appointments. "
-                            + context.ClinicFacts,
-                    },
-                    new { role = "user", content = context.Question },
+                    new { role = "system", content = instruction },
+                    new { role = "user", content = cfg.GeminiDemo ? context.DemoGuidance! : context.Question },
                 },
             }
         );
@@ -172,6 +184,6 @@ public sealed class OpenAiAssistantProvider(
 
         return string.IsNullOrWhiteSpace(answer)
             ? new(false, null, "FaqFallback")
-            : new(true, answer, "ExternalProvider");
+            : new(true, answer, cfg.GeminiDemo ? "Gemini" : "ExternalProvider");
     }
 }

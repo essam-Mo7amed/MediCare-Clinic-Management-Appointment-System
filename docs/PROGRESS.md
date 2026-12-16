@@ -1,5 +1,9 @@
 # Engineering progress
 
+## Gemini demo (16 December 2026)
+
+Configured Gemini 3.1 Flash-Lite for Development only. Live synthetic checks verified the endpoint and compiled provider with local secrets. The sample reply preserved Reschedule and 24 hours. dotnet test DepiProject.sln -c Debug -m:1 --no-restore --filter FullyQualifiedName~NotificationAndAssistantTests passed 5 integration and 19 unit cases. No live browser retest with Gemini. Next rotate the key and check T38. Billing and quota are unverified.
+
 ## Assistant and recovery review (16 December 2026)
 
 Expanded local workflow guidance, added role-specific prompts and corrected appointment routing. Verified with dotnet test DepiProject.sln -c Debug -m:1 --no-restore (61 integration, 45 unit), npm run lint, npm test (40), npm run build (chunk warning), and the temporary Chrome browser-to-SQL journey (12 steps, including OTP guidance and rescheduling, disposable database removed). Release output was locked by an existing preview. Live SMTP delivery and external AI were not exercised. Next, verify T36 with a designated test inbox and collect T38 feedback.

@@ -19,7 +19,8 @@ public sealed record AssistantReply(
 public sealed record AiPromptContext(
     string UserRole,
     string Question,
-    string ClinicFacts
+    string ClinicFacts,
+    string? DemoGuidance = null
 );
 
 public sealed record AiProviderResponse(bool Handled, string? Answer, string ProviderLabel);
@@ -132,7 +133,7 @@ public sealed class AssistantService(
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var faqAnswer = BuildFaqFallback(lower, policy, specialties, doctors, changing, billing);
+        var faqAnswer = BuildFaqFallback(lower, policy, specialties, doctors, changing, billing, out var demoGuidance);
         if (faqAnswer == null)
             return Guide("I can help you use MediCare. Try asking about a doctor, a booking, payments, records, email codes or your workspace. Which task are you working on?");
 
@@ -142,7 +143,7 @@ public sealed class AssistantService(
         try
         {
             var external = await provider.CompleteAsync(
-                new AiPromptContext(roleLabel, "Explain this public clinic guidance: " + faqAnswer, facts),
+                new AiPromptContext(roleLabel, "Explain this public clinic guidance: " + faqAnswer, facts, demoGuidance),
                 ct
             );
             if (external.Handled && !string.IsNullOrWhiteSpace(external.Answer))
@@ -220,7 +221,8 @@ public sealed class AssistantService(
         IReadOnlyList<string> specialties,
         IReadOnlyList<DoctorListResponse> doctors,
         bool changing,
-        bool billing
+        bool billing,
+        out string? demoGuidance
     )
     {
         var answers = new List<string>();
@@ -230,6 +232,8 @@ public sealed class AssistantService(
         if (billing)
             answers.Add($"Check the fee in {policy.Currency} on the doctor's profile. Pay at the clinic desk after your consultation by cash, card or bank transfer. Open Billing to review your balance. Ask the desk about refunds.");
 
+        // Only public navigation templates qualify for the demo. Directory results stay local.
+        var navigationCount = answers.Count;
         if (ContainsAny(lower, "specialt", "specialit", "service", "department"))
             answers.Add(specialties.Count == 0
                 ? "No specialties with approved doctors are published yet."
@@ -244,11 +248,14 @@ public sealed class AssistantService(
                 : $"Find a doctor shows profiles and available times. Listings include {string.Join("; ", matches.Take(10).Select(d => $"{d.DisplayName} - {d.SpecializationName} ({d.City})"))}.");
         }
 
+        bool includesDirectory = answers.Count != navigationCount;
         if (!changing && (ContainsAny(lower, "book", "slot", "schedule a", "make a visit")
             || (answers.Count == 0 && lower.Contains("appointment"))))
             answers.Add($"Open Find a doctor, choose a doctor and visit type, then select an available time at least {policy.NoticeHours} hours ahead and up to {policy.HorizonDays} days out ({policy.TimeZoneId}). Review the fee and terms, then confirm consent.");
 
-        return answers.Count == 0 ? null : string.Join("\n\n", answers);
+        var answer = answers.Count == 0 ? null : string.Join("\n\n", answers);
+        demoGuidance = includesDirectory ? null : answer;
+        return answer;
     }
 
     private const string Recovery =

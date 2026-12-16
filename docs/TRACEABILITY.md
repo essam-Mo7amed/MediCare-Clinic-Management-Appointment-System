@@ -1,5 +1,9 @@
 # Implementation trace
 
+## Gemini demo (16 December 2026)
+
+AI-01 and T38. AssistantService prepares booking, changes and billing guidance. The Gemini demo adapter omits raw messages, roles and directory facts. GeminiDemoUsesOnlyNavigationText and ExternalAdaptersAndAssistantEnforceContractsSafetyAndFallback cover the boundary and provider wiring.
+
 ## MSG-AI (16 December 2026)
 
 T38 covers the assistant suggestions in ClinicAssistant and routing in AssistantService. NotificationAndAssistantTests covers role guidance, billing, cancellation, recovery and local lookup boundaries. T36 covers password recovery separately. SecurityTests checks reset codes and proofs.

@@ -137,6 +137,7 @@ public class NotificationAndAssistantTests
         Assert.Equal("ConfiguredLlm", aiReply.Mode);
         Assert.NotNull(externalProvider.LastContext);
         Assert.DoesNotContain("Which doctors are available in Cardiology?", externalProvider.LastContext.Question);
+        Assert.Null(externalProvider.LastContext!.DemoGuidance);
         Assert.Contains("Dr. Omar", externalProvider.LastContext!.ClinicFacts);
         Assert.DoesNotContain("upcoming appointment", externalProvider.LastContext.ClinicFacts);
         Assert.DoesNotContain("Password", externalProvider.LastContext.ClinicFacts);
@@ -164,6 +165,20 @@ public class NotificationAndAssistantTests
         Assert.Contains(expected, reply.Answer);
         if (reply.Mode == "LocalGuide")
             Assert.Null(provider.LastContext);
+    }
+
+    [Fact]
+    public async Task GeminiDemoUsesOnlyNavigationText()
+    {
+        var provider = new StubAiProvider(new(false, null, "Disabled"));
+        var sut = BuildAssistant(provider, 1);
+        await sut.AskAsync("patient-1", ["Patient"], new("How do I reschedule? private@example.invalid"), default);
+        var guidance = provider.LastContext!.DemoGuidance;
+        Assert.Contains("Reschedule", guidance);
+        Assert.DoesNotContain("private", guidance);
+        Assert.DoesNotContain("Dr. Omar", guidance);
+        await sut.AskAsync("patient-1", ["Patient"], new("How do I book Cardiology?"), default);
+        Assert.Null(provider.LastContext!.DemoGuidance);
     }
 
     private static AssistantService BuildAssistant(IAiAssistantProvider provider, int upcomingCount) =>

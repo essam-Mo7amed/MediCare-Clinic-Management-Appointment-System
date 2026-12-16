@@ -1,5 +1,9 @@
 # MediCare Multi-Agent Handover
 
+## Gemini demo (16 December 2026)
+
+Restart the UI branch API in Development. For T38 ask "How do I reschedule my appointment?" and look for the Gemini badge. Doctor listings and personal lookups stay local. GeminiDemo:Enabled and GeminiDemo:ApiKey live in .NET User Secrets. Rotate the shared key in Google AI Studio and replace locally. Disable the flag to revert to the existing provider configuration. Only use this with synthetic data in an educational demo. No clinical use.
+
 ## Assistant review (16 December 2026)
 
 Use T36 with an approved test mailbox and T38 with the API restarted on the UI branch. Development loads SMTP and OTP settings from shared .NET user secrets. Keep credentials out of appsettings files and Git. A successful recovery request alone does not prove delivery because the response is uniform. The chatbot uses local role guides and appointment lookups. The optional external provider receives prepared public clinic guidance, never raw messages. Leave it disabled during local tests.
