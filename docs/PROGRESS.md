@@ -1,4 +1,7 @@
 # Engineering progress
+## Trying MediCare · 17 December 2026
+
+The workspace styling release is live at https://caremediclinic.runasp.net/. The hosted directory and specialties were empty during the README review. Use [the local demo](DEMO_CLINIC.md) for the four roles. The new -Start option seeds a separate LocalDB clinic and serves the UI and API together. The seed passed and local checks returned three doctors, four specialties, four successful logins, HTTP 404 for the private manifest and HTTP 401 for anonymous clinical records. No public staff passwords or hosted test records were created.
 ## Workspace styling review · 17 December 2026
 
 Branch fix/ui-styles-main starts at 350a0fd. Review the responsive registration, staff, reporting, contact, leave, billing and calendar layouts before release. The main release and API are unchanged. Lint, production build and 49 frontend tests passed. Chrome checked 43 workspace routes at 320, 360, 768 and 1360 pixels. Additional English and RTL checks covered the revised header and forms. Reception search, select and change passed with a synthetic patient. No new patient was created. The Vite bundle size warning remains.

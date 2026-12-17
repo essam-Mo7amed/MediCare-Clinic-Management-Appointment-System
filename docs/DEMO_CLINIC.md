@@ -1,5 +1,17 @@
 # Local clinic demo
 
+## Try the app in one terminal
+
+Follow the [Windows prerequisites](../README.md#run-the-local-demo) or the [Arabic guide](TRY_AR.md). From the repository root run the following command.
+
+~~~powershell
+pwsh -NoProfile -File ./tools/New-DemoClinic.ps1 -Start
+~~~
+
+Wait for the server to listen and open [the demo](http://127.0.0.1:55144/#/access). Copy the printed resume command and the path to the private account file. This mode serves the built UI and API at the same address. Only the web subfolder is public. For the same clinic on another port, change the port in the resume command.
+
+## Two terminals for frontend development
+
 Run from the repository root in PowerShell 7 on Windows with .NET 10 and SQL Server LocalDB. Start the LocalDB instance first if needed.
 
 ~~~powershell

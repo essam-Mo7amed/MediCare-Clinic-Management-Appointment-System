@@ -1,4 +1,7 @@
 # Implementation trace
+## Trying MediCare · 17 December 2026
+
+The workspace styling release is live at https://caremediclinic.runasp.net/. The hosted directory and specialties were empty during the README review. Use [the local demo](DEMO_CLINIC.md) for the four roles. The new -Start option seeds a separate LocalDB clinic and serves the UI and API together. The seed passed and local checks returned three doctors, four specialties, four successful logins, HTTP 404 for the private manifest and HTTP 401 for anonymous clinical records. No public staff passwords or hosted test records were created.
 
 ## MonsterASP.NET release
 
