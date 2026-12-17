@@ -1,4 +1,7 @@
 # MediCare Multi-Agent Handover
+## Workspace styling review · 17 December 2026
+
+Branch fix/ui-styles-main starts at 350a0fd. Review the responsive registration, staff, reporting, contact, leave, billing and calendar layouts before release. The main release and API are unchanged. Lint, production build and 49 frontend tests passed. Chrome checked 43 workspace routes at 320, 360, 768 and 1360 pixels. Additional English and RTL checks covered the revised header and forms. Reception search, select and change passed with a synthetic patient. No new patient was created. The Vite bundle size warning remains.
 ## Main deployment verification · 15 December 2026
 
 Keep Essam's merged main at 777aabf as the baseline. The proposed rollback was shelved. Backend tests on that revision passed (62 integration and 46 unit). The release failed on missing Arabic menu labels. Restored translations, removed the duplicate manager directory link and connected existing directory and profile screens to the staff menus. Lint, 49 frontend tests and production build passed. Chrome opened all 43 workspace entries against the matching local API with synthetic accounts and checked assistant replies in all four roles. This verifies navigation only for the other screens. Use the new successful main artifact with docs/MONSTERASP.md. Live deployment remains pending.

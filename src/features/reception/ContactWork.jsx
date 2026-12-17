@@ -92,7 +92,7 @@ function Contact({ item, editable, refresh, notify }) {
       {attempts.error && <p role="alert">{attempts.error}</p>}
       {editable && !item.resolvedUtc && (
         <>
-          <fieldset disabled={!!retry || busy} className="d-grid gap-2">
+          <fieldset disabled={!!retry || busy} className="workspace-fields mb-3">
             <label>
               Contact channel{' '}
               <select value={channel} onChange={(e) => setChannel(e.target.value)}>
@@ -195,7 +195,11 @@ function Contact({ item, editable, refresh, notify }) {
               </>
             )}
           </fieldset>
-          <Button disabled={busy || (accept && (!agreement || !start || !offering))} onClick={save}>
+          <Button
+            variant="primary"
+            disabled={busy || (accept && (!agreement || !start || !offering))}
+            onClick={save}
+          >
             {retry ? 'Retry contact outcome' : 'Save contact outcome'}
           </Button>
         </>
@@ -217,22 +221,24 @@ export default function ContactWork({ editable }) {
   return (
     <section className={styles.page}>
       <h2>Clinic cancellation contacts</h2>
-      <label>
-        Contact queue{' '}
-        <select
-          value={closed ? 'closed' : 'open'}
-          onChange={(e) => {
-            setClosed(e.target.value === 'closed');
-            setPage(1);
-          }}
-        >
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
-        </select>
-      </label>
-      <Button variant="secondary" onClick={refresh}>
-        Refresh contacts
-      </Button>
+      <div className="workspace-filters">
+        <label>
+          Contact queue{' '}
+          <select
+            value={closed ? 'closed' : 'open'}
+            onChange={(e) => {
+              setClosed(e.target.value === 'closed');
+              setPage(1);
+            }}
+          >
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+          </select>
+        </label>
+        <Button variant="secondary" onClick={refresh}>
+          Refresh contacts
+        </Button>
+      </div>
       {notice && <p role="status">{notice}</p>}
       {list.loading && <p role="status">Loading contacts…</p>}
       {list.error && <p role="alert">{list.error}</p>}

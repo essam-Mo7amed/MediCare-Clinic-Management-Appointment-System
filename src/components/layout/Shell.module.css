@@ -168,3 +168,73 @@
 .content :global(.mb-3):last-child {
   margin-bottom: 0 !important;
 }
+
+.content
+  label:has(
+    > :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='hidden']))
+  ) {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+.content
+  label
+  > :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='hidden'])) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 400;
+  border-color: color-mix(in srgb, var(--text-muted) 38%, transparent);
+}
+.content label > :is(input, select, textarea):focus {
+  border-color: var(--brand-primary);
+  outline: 3px solid color-mix(in srgb, var(--brand-primary) 15%, transparent);
+}
+.content input:is([type='checkbox'], [type='radio']) {
+  accent-color: var(--brand-primary);
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+.content :global(.justify-self-start) {
+  justify-self: start;
+}
+.content :where(h3) {
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+}
+.content :where(section > p:last-child) {
+  margin-bottom: 0;
+}
+.content :where(section > button + button) {
+  margin-inline-start: 0.45rem;
+}
+.content :where(label:global(.d-block)) > input {
+  margin-block: 0.4rem 0.8rem;
+}
+
+.content :global(.fc) {
+  --fc-border-color: var(--border-subtle);
+  --fc-today-bg-color: color-mix(in srgb, var(--brand-primary) 5%, var(--surface));
+  --fc-page-bg-color: var(--surface);
+  --fc-event-bg-color: var(--brand-primary);
+  --fc-event-border-color: var(--brand-primary);
+  --fc-event-text-color: var(--surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  background: var(--surface);
+}
+.content :global(.fc-col-header-cell-cushion) {
+  padding: 0.75rem 0.2rem;
+  color: var(--brand-primary);
+  text-decoration: none;
+}
+.content :global(.fc-timegrid-slot-label-cushion) {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}

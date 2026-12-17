@@ -1,3 +1,4 @@
+import { useLanguage } from '@/app/language.js';
 import { useState } from 'react';
 import { useAuth } from '@/app/AuthProvider.jsx';
 import { useResource } from '@/hooks/useResource.js';
@@ -5,6 +6,7 @@ import { Button, Card } from '@/components/ui/index.js';
 import styles from './ManagerStaffAdmin.module.css';
 
 export default function ManagerStaffAdmin() {
+  const { t } = useLanguage();
   const { request } = useAuth();
   const [revision, refresh] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -105,31 +107,31 @@ export default function ManagerStaffAdmin() {
         <p role="alert">{error || pending.error || users.error}</p>
       )}
 
-      <Card className={styles.card} title="Create receptionist account">
-        <form className="d-grid gap-2" onSubmit={createReceptionist}>
+      <Card className={styles.card} title={t('Create receptionist account')}>
+        <form className="workspace-fields workspace-fields-pairs" onSubmit={createReceptionist}>
           <label>
-            Full name <input name="fullName" required />
+            {t('Full name')} <input name="fullName" required />
           </label>
           <label>
-            Email <input name="email" type="email" required />
+            {t('Email')} <input name="email" type="email" required />
           </label>
           <label>
-            Phone number <input name="phoneNumber" type="tel" />
+            {t('Phone number')} <input name="phoneNumber" type="tel" />
           </label>
           <label>
-            Password <input name="password" type="password" minLength={8} required />
+            {t('Password')} <input name="password" type="password" minLength={8} required />
           </label>
           <div>
-            <Button type="submit" disabled={busy}>
-              Create receptionist
+            <Button type="submit" variant="primary" disabled={busy}>
+              {t('Create receptionist')}
             </Button>
           </div>
         </form>
       </Card>
 
-      <Card className={styles.card} title="Doctor applications">
+      <Card className={styles.card} title={t('Doctor applications')}>
         {pending.loading && <p role="status">Loading applications…</p>}
-        {pending.data?.length === 0 && <p>No pending applications.</p>}
+        {pending.data?.length === 0 && <p>{t('No pending applications.')}</p>}
         {pending.data?.map((d) => (
           <form className={styles.row} key={d.doctorId} onSubmit={(e) => decide(e, d.doctorId)}>
             <div>
@@ -153,49 +155,49 @@ export default function ManagerStaffAdmin() {
         ))}
       </Card>
 
-      <Card className={styles.card} title="User and staff accounts">
-        <div className="d-flex flex-wrap gap-2 align-items-end mb-3">
+      <Card className={styles.card} title={t('User and staff accounts')}>
+        <div className="workspace-fields mb-3">
           <label>
-            Role{' '}
+            {t('Role')}{' '}
             <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
-              <option value="">All roles</option>
-              <option value="Patient">Patient</option>
-              <option value="Doctor">Doctor</option>
-              <option value="Receptionist">Receptionist</option>
-              <option value="Manager">Manager</option>
+              <option value="">{t('All roles')}</option>
+              <option value="Patient">{t('Patient')}</option>
+              <option value="Doctor">{t('Doctor')}</option>
+              <option value="Receptionist">{t('Receptionist')}</option>
+              <option value="Manager">{t('Manager')}</option>
             </select>
           </label>
           <label>
-            Account status{' '}
+            {t('Account status')}{' '}
             <select value={activeFilter} onChange={(e) => setActiveFilter(e.target.value)}>
-              <option value="">All statuses</option>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
+              <option value="">{t('All statuses')}</option>
+              <option value="true">{t('Active')}</option>
+              <option value="false">{t('Inactive')}</option>
             </select>
           </label>
           <label>
-            Search name or email{' '}
+            {t('Search name or email')}{' '}
             <input value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
           </label>
           <Button type="button" onClick={() => setQuery(searchInput.trim())}>
-            Search users
+            {t('Search users')}
           </Button>
           <Button variant="secondary" type="button" onClick={() => refresh((n) => n + 1)}>
-            Refresh
+            {t('Refresh')}
           </Button>
         </div>
-        {users.loading && <p role="status">Loading accounts…</p>}
-        {users.data?.length === 0 && <p>No matching user accounts.</p>}
+        {users.loading && <p role="status">{t('Loading accounts…')}</p>}
+        {users.data?.length === 0 && <p>{t('No matching user accounts.')}</p>}
         {users.data?.length > 0 && (
           <div style={{ overflowX: 'auto' }}>
             <table className="table">
               <thead>
                 <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Roles</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
+                  <th scope="col">{t('Name')}</th>
+                  <th scope="col">{t('Email')}</th>
+                  <th scope="col">{t('Roles')}</th>
+                  <th scope="col">{t('Status')}</th>
+                  <th scope="col">{t('Action')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -204,17 +206,17 @@ export default function ManagerStaffAdmin() {
                     <td>{u.fullName}</td>
                     <td>{u.email}</td>
                     <td>
-                      {u.roles.join(', ') || 'Pending'}
+                      {u.roles.map(t).join(', ') || 'Pending'}
                       {u.doctorApprovalStatus ? ` (${u.doctorApprovalStatus})` : ''}
                     </td>
-                    <td>{u.isActive ? 'Active' : 'Inactive'}</td>
+                    <td>{t(u.isActive ? 'Active' : 'Inactive')}</td>
                     <td>
                       <Button
                         variant={u.isActive ? 'danger' : 'secondary'}
                         disabled={busy}
                         onClick={() => toggleStatus(u)}
                       >
-                        {u.isActive ? 'Deactivate' : 'Activate'}
+                        {t(u.isActive ? 'Deactivate' : 'Activate')}
                       </Button>
                     </td>
                   </tr>

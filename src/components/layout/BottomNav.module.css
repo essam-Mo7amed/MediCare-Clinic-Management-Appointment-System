@@ -34,7 +34,10 @@
   font: 600 0.67rem var(--font-body);
   text-decoration: none;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
   cursor: pointer;
 }
 

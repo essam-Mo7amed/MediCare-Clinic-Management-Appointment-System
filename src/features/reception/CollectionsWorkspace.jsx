@@ -172,7 +172,7 @@ export default function CollectionsWorkspace() {
   return (
     <section className="d-grid gap-3">
       <h2>Appointment billing and collections</h2>
-      <div className="d-flex flex-wrap gap-2 align-items-end">
+      <div className="workspace-filters">
         <label>
           Payment status{' '}
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -186,7 +186,7 @@ export default function CollectionsWorkspace() {
           Search patient, doctor or reference{' '}
           <input value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
-        <Button type="button" onClick={() => setSearch(q.trim())}>
+        <Button variant="primary" type="button" onClick={() => setSearch(q.trim())}>
           Filter charges
         </Button>
         <Button variant="secondary" type="button" onClick={refresh}>

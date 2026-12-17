@@ -103,22 +103,6 @@
   }
 }
 
-@media (max-width: 390px) {
-  .actions {
-    gap: 0.35rem;
-  }
-
-  .roleToggle {
-    gap: 0.3rem;
-    padding-inline: 0.55rem;
-    font-size: 0.8rem;
-  }
-
-  .roleToggle span {
-    display: none;
-  }
-}
-
 @media (max-width: 1420px) {
   .topbar {
     flex-wrap: wrap;
@@ -142,58 +126,32 @@
 }
 @media (max-width: 767px) {
   .topbar {
-    padding-inline: var(--page-gutter);
+    padding: 1rem var(--page-gutter);
   }
   .actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-    gap: 0.5rem;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.45rem;
   }
-  .actions > *,
-  .actions .roleToggle {
-    min-width: 0;
-    width: 100%;
-    font-size: 0.8rem;
-    padding-inline: 0.25rem;
+  .actions :is(.roleToggle, button) {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.5rem;
+    gap: 0.3rem;
   }
-  .actions :global(.dropdown) {
-    padding: 0;
-  }
-  .actions .roleToggle {
-    white-space: normal;
-    line-height: 1.35;
-  }
-  .actions :global(.language-toggle) {
-    min-height: 40px;
-  }
-}
-
-@media (max-width: 767px) {
-  .actions .singleRole {
-    display: none;
-  }
-  .actions > * {
-    min-height: 42px;
-  }
-  .actions > a svg,
-  .actions > button svg {
+  .roleToggle svg {
     flex-shrink: 0;
   }
 }
-@media (max-width: 420px) {
-  .actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 610px) {
+  .actions > button span,
+  .roleToggle span:not(:global(.badge)) {
+    display: none;
   }
-}
-
-@media (max-width: 767px) {
-  .actions:has(.singleRole) > button:last-child {
-    grid-column: span 2;
+  .actions > button:last-child {
+    margin-inline-start: auto;
   }
-}
-@media (max-width: 420px) {
-  .actions:has(.singleRole) > button:last-child {
-    grid-column: 1/-1;
+  .actions :global(.dropdown-toggle) svg:last-child {
+    display: none;
   }
 }

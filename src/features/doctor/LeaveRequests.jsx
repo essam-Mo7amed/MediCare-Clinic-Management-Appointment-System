@@ -165,7 +165,7 @@ export default function LeaveRequests({ manager = false }) {
       <h2>{manager ? 'Leave impact review' : 'My leave requests'}</h2>
       {!manager && (
         <Card>
-          <form className="d-grid gap-2" onSubmit={submit}>
+          <form className="workspace-fields" onSubmit={submit}>
             <label>
               Leave start (clinic time) <input required type="datetime-local" name="localStart" />
             </label>
@@ -175,13 +175,13 @@ export default function LeaveRequests({ manager = false }) {
             <label>
               Private leave reason <input required maxLength={500} name="reason" />
             </label>
-            <Button type="submit" disabled={busy}>
+            <Button variant="primary" type="submit" disabled={busy}>
               Submit leave request
             </Button>
           </form>
         </Card>
       )}
-      <Button variant="secondary" onClick={refresh}>
+      <Button className="justify-self-start" variant="secondary" onClick={refresh}>
         Refresh requests
       </Button>
       {notice && <p role="status">{notice}</p>}

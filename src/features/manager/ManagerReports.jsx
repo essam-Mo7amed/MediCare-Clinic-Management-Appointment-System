@@ -71,7 +71,7 @@ export default function ManagerReports() {
       </section>
 
       <Card className={styles.filters} title="Report filters">
-        <form className="d-flex flex-wrap gap-3 align-items-end" onSubmit={applyFilters}>
+        <form className="workspace-fields" onSubmit={applyFilters}>
           <label>
             Report type{' '}
             <select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -118,7 +118,7 @@ export default function ManagerReports() {
           {data.rows.length === 0 ? (
             <p>No records in the selected date range.</p>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
+            <div className={styles.tableRegion}>
               <table className="table">
                 <thead>
                   {kind === 'appointments' ? (

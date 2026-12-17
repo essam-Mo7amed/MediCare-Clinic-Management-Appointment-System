@@ -79,3 +79,30 @@ html[dir='rtl']
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.workspace-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  min-width: 0;
+}
+.workspace-fields > label {
+  flex: 1 1 13rem;
+}
+.workspace-fields-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workspace-fields-pairs > div {
+  grid-column: 1 / -1;
+}
+@media (max-width: 620px) {
+  .workspace-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-fields > div > button:only-child {
+    width: 100%;
+  }
+}

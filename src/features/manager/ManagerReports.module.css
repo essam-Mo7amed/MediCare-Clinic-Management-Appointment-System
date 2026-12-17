@@ -20,23 +20,13 @@
   color: var(--text-muted);
 }
 
-.filters {
-  display: grid;
-  max-width: 70rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: end;
-  gap: 1rem;
-}
-
-.filters :global(.card-header) {
-  grid-column: 1 / -1;
-}
-
-.filters > button {
-  margin-bottom: 1px;
+.filters,
+.report {
+  min-width: 0;
 }
 
 .report {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   max-width: 74rem;
   gap: 1rem;
@@ -51,7 +41,7 @@
 
 .tableRegion table {
   width: 100%;
-  min-width: 38rem;
+  min-width: 55rem;
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -113,23 +103,17 @@
   gap: 0.5rem;
 }
 
-@media (max-width: 750px) {
-  .filters {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .filters :global(.card-header) {
-    grid-column: auto;
-  }
-
-  .filters > button {
-    justify-self: start;
-  }
-}
-
 @media (max-width: 520px) {
   .chart > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.3rem;
   }
+}
+
+.tableRegion td:not(:nth-child(2)) {
+  white-space: nowrap;
+}
+.tableRegion td:nth-child(2) {
+  min-width: 10rem;
+  font-variant-numeric: tabular-nums;
 }
